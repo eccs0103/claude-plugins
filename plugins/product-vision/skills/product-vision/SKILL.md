@@ -45,7 +45,7 @@ A product with many rules is still described in **few** records. Merge rules tha
    **Done when** each kept candidate has a status (accepted, rejected, deprecated, proposed), a date or "unknown", at least one evidence line, and Stated or Inferred.
 
 4. **Write.** Produce the folder exactly as [formats.md](references/formats.md) shows: `README.md`, `decisions/README.md`, one MADR record per decision, `CHANGELOG.md`; `ROADMAP.md` and `GLOSSARY.md` only when they have content.
-   Keep `README.md` plus the decisions index under 8,000 characters, because the hooks inject both. On a refresh, follow *Refresh* below.
+   Keep `README.md` plus one line per rejected or proposed record under 9,000 characters: the hooks inject those, and only those. Superseded and deprecated records cost nothing in what agents load, so history never needs trimming. On a refresh, follow *Refresh* below.
    **Done when** every kept candidate is a record, every accepted record is reachable from the README's *Rules in force*, and the size budget holds.
 
 5. **Report.** Reply with:

@@ -56,7 +56,7 @@ Updated YYYY-MM-DD · [Decisions](decisions/README.md) · [Changelog](CHANGELOG.
 
 - Drop any clause of the elevator statement that no source supports; never invent the alternative.
 - *Rules in force* lists every `accepted` record, one line each.
-- Keep this file and `decisions/README.md` together under 8,000 characters. The hooks inject both.
+- Keep this file plus one line per rejected or proposed record under 9,000 characters. The hooks inject this file and those lines; links shrink to the bare record number. Over Claude Code's 10,000-character hook limit, the hooks fall back to the elevator statement, *Non-goals* and *Rules in force*, then to one line per accepted record, so nothing binding is ever dropped.
 
 ## decisions/README.md
 

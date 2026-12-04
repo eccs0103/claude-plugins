@@ -26,6 +26,10 @@ Agents follow your product decisions instead of guessing them.
 
 The Desktop **Chat** tab is not supported: it runs no hooks and can't see your project folder.
 
+## Update
+
+Claude Code does not update plugins from this marketplace by itself. Send `/plugin marketplace update eccs0103` to update now, or turn on auto-update once: `/plugin` → **Marketplaces** → **eccs0103** → enable auto-update. Your `docs/product/` folders need no change between versions.
+
 ## How it works
 
 1. **Collect.** Ask Claude for the project's product vision (or run `/product-vision:product-vision`). It reads the project's docs, changelog, git history, agent instruction files and Claude Code memory. It keeps only the decisions a user would notice: who the product is for, what it promises, what it refuses to be, what was dropped and why. How the product is built is left out.
@@ -40,6 +44,6 @@ The Desktop **Chat** tab is not supported: it runs no hooks and can't see your p
 		CHANGELOG.md       Keep a Changelog: how the vision changed
 	```
 
-3. **Guard.** On every session start and every subagent start, the plugin injects `docs/product/README.md` and the decisions index. An agent whose task breaks an accepted decision stops and asks you instead of working around it. Declined ideas stay declined.
+3. **Guard.** On every session start and every subagent start, the plugin injects `docs/product/README.md` and the declined and open decisions. Superseded and deprecated records stay on disk but are not loaded, so the guard stays small however long the history grows. An agent whose task breaks an accepted decision stops and asks you instead of working around it. Declined ideas stay declined.
 
 Running it again refreshes the folder. Changed decisions get a new record that supersedes the old one; nothing is deleted.
