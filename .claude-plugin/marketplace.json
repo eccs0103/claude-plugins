@@ -10,6 +10,36 @@
 			"name": "product-vision",
 			"source": "./plugins/product-vision",
 			"description": "Collects a project's product decisions into docs/product/ and makes every session and subagent follow them."
+		},
+		{
+			"name": "policy",
+			"source": "./plugins/policy",
+			"description": "Always-on working rules loaded into every session and subagent: safe-agent (read-only git, MCP and PC), standard-first (search before custom), working-agreement."
+		},
+		{
+			"name": "inheritance",
+			"source": "./plugins/inheritance",
+			"description": "Lets your own skills extend plugin skills: every session learns which of your skills to load together with each parent."
+		},
+		{
+			"name": "workflow",
+			"source": "./plugins/workflow",
+			"description": "Procedures for code and repositories: refactor, entire refactor, deep simplification, golden split, optimize, ordering, user traverse, version release, LF convert, layered stash, atomic commits, long job watch."
+		},
+		{
+			"name": "code",
+			"source": "./plugins/code",
+			"description": "Language rules that extend one shared core: core, TypeScript, C#, Go, ASP.NET Core, web pages, Bruno collections."
+		},
+		{
+			"name": "tools",
+			"source": "./plugins/tools",
+			"description": "How to drive your own tools safely: browser, browser sites, VS Code, portable toolchains, Windows cleanup, Cloudflare (live answers and WAF blocklist), ~/.claude sync and refactor, and question pages of cards."
+		},
+		{
+			"name": "adaptive-extender",
+			"source": "./plugins/adaptive-extender",
+			"description": "Rules for projects built on the adaptive-extender library: runtime imports, TS environments per entry, Models with @Field, portable data, URI, schema evolution."
 		}
 	]
 }

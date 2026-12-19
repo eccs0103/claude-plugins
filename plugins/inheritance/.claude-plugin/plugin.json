@@ -1,0 +1,13 @@
+{
+	"name": "inheritance",
+	"version": "1.2.0",
+	"description": "Lets your own skills extend plugin skills: every session learns which of your skills to load together with each parent.",
+	"author": {
+		"name": "eccs0103",
+		"url": "https://github.com/eccs0103"
+	},
+	"homepage": "https://github.com/eccs0103/claude-plugins",
+	"repository": "https://github.com/eccs0103/claude-plugins",
+	"license": "Apache-2.0",
+	"keywords": ["skills", "inheritance", "extends", "override"]
+}

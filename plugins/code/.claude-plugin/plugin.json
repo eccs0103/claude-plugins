@@ -1,0 +1,12 @@
+{
+	"name": "code",
+	"version": "1.2.0",
+	"description": "Language rules that extend one shared core: core, TypeScript, C#, Go, ASP.NET Core, web pages, Bruno collections.",
+	"author": {
+		"name": "eccs0103",
+		"url": "https://github.com/eccs0103"
+	},
+	"homepage": "https://github.com/eccs0103/claude-plugins",
+	"repository": "https://github.com/eccs0103/claude-plugins",
+	"license": "Apache-2.0"
+}

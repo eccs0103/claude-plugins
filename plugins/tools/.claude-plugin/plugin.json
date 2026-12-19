@@ -1,0 +1,12 @@
+{
+	"name": "tools",
+	"version": "1.2.0",
+	"description": "How to drive your own tools safely: browser, browser sites, VS Code, portable toolchains, Windows cleanup, Cloudflare (live answers and WAF blocklist), ~/.claude sync and refactor, and question pages of cards.",
+	"author": {
+		"name": "eccs0103",
+		"url": "https://github.com/eccs0103"
+	},
+	"homepage": "https://github.com/eccs0103/claude-plugins",
+	"repository": "https://github.com/eccs0103/claude-plugins",
+	"license": "Apache-2.0"
+}

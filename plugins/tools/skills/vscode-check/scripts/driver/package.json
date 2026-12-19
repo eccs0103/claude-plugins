@@ -1,0 +1,9 @@
+{
+	"name": "vscode-check-driver",
+	"publisher": "scratch",
+	"version": "0.0.1",
+	"type": "commonjs",
+	"engines": { "vscode": "^1.100.0" },
+	"main": "./main.js",
+	"activationEvents": [ "onStartupFinished" ]
+}

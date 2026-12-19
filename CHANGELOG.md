@@ -1,3 +1,11 @@
+## 1.2.0 (20.12.2026)
+- Added [policy](./plugins/policy/): `safe-agent`, `standard-first` and `working-agreement`, each loaded into every session and subagent by its own hook.
+- Added [inheritance](./plugins/inheritance/): your own skill extends a plugin skill with `> **Extends:** <plugin>:<skill>`; every session learns which of your skills to load with each parent, and the child wins where they differ.
+- Added [workflow](./plugins/workflow/): `refactor`, `entire-refactor` (with the `refactor-step` agent), `deep-simplification`, `golden-split`, `optimize`, `ordering`, `user-traverse`, `version-release`, `lf-convert`, `layered-stash`, `atomic-commits`, `long-job-watch`.
+- Added [code](./plugins/code/): `core`, `ts`, `cs`, `go`, `aspnet`, `web`, `bruno`; each language skill extends `code:core`.
+- Added [tools](./plugins/tools/): `browser-check`, `browser-sites`, `vscode-check`, `portable-tooling`, `windows-cleanup`, `cloudflare-live`, `cloudflare-waf-blocklist`, `dotclaude-sync`, `dotclaude-refactor`, `showing-examples`.
+- Added [adaptive-extender](./plugins/adaptive-extender/): `rules` for projects built on the adaptive-extender library.
+
 ## 1.1.0 (05.12.2026)
 - **product-vision** loads only the decisions that bind: the vision, the rules in force, and the declined and open ideas. Superseded and deprecated records stay on disk but are no longer loaded, and record links shrink to their number. A 32-decision project now loads 4,221 characters instead of 11,005.
 - **product-vision** stays within Claude Code's 10,000-character hook limit at any size: a large project falls back to the rules in force, then to one line per accepted record, so no rule is ever cut. Before, a project over the limit reached agents as a 2,000-character preview.

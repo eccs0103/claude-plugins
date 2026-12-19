@@ -1,0 +1,12 @@
+{
+	"name": "workflow",
+	"version": "1.2.0",
+	"description": "Procedures for code and repositories: refactor, entire refactor, deep simplification, golden split, optimize, ordering, user traverse, version release, LF convert, layered stash, atomic commits, long job watch.",
+	"author": {
+		"name": "eccs0103",
+		"url": "https://github.com/eccs0103"
+	},
+	"homepage": "https://github.com/eccs0103/claude-plugins",
+	"repository": "https://github.com/eccs0103/claude-plugins",
+	"license": "Apache-2.0"
+}

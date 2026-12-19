@@ -1,0 +1,230 @@
+<title>Disk Cleanup Picks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* One column of sections; each section is a ticked list with its total. A sticky bar at the bottom sums what is ticked. */
+:root {
+	--bg: #f6f7f5; --panel: #ffffff; --fg: #1d2321; --muted: #5f6b66; --line: #d9dfdb;
+	--accent: #2f6f5e; --win: #2f7d4f; --cost: #a4492f; --chip: #e7ece9;
+	--sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #141917; --panel: #1b2220; --fg: #e3e9e6; --muted: #9aa8a2; --line: #2c3633; --accent: #6cc0a5; --win: #74c995; --cost: #e3896d; --chip: #26302d; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #141917; --panel: #1b2220; --fg: #e3e9e6; --muted: #9aa8a2; --line: #2c3633; --accent: #6cc0a5; --win: #74c995; --cost: #e3896d; --chip: #26302d; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 96px }
+main { max-width: 980px; margin: 0 auto; display: grid; gap: 28px }
+h1 { font-size: 26px; margin: 0; text-wrap: balance }
+h2 { font-size: 19px; margin: 0; text-wrap: balance }
+p { margin: 0; max-width: 70ch }
+.lead { display: grid; gap: 8px }
+.muted { color: var(--muted) }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 12px; min-width: 0 }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline }
+.total { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 500 }
+.wrap { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px }
+table { border-collapse: collapse; width: 100%; font-size: 14px }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { position: sticky; top: 0; background: var(--panel); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap }
+td.path { font-family: var(--mono); font-size: 12.5px; word-break: break-all; color: var(--muted) }
+td.name { font-weight: 500 }
+.chip { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 10px; background: var(--chip); color: var(--muted); white-space: nowrap }
+.chip.recent { color: var(--cost) }
+.win { color: var(--win) } .cost { color: var(--cost) }
+.tools { display: flex; flex-wrap: wrap; gap: 8px }
+button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer }
+button:hover { border-color: var(--accent) }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600 }
+input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent) }
+details summary { cursor: pointer; font-weight: 500 }
+details { display: grid; gap: 10px }
+.wc { width: 100%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.bar .in { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between }
+textarea { width: 100%; min-height: 90px; font-family: var(--mono); font-size: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-sizing: border-box }
+</style>
+
+<main>
+	<div class="lead">
+		<h1>What to remove from C: and D:</h1>
+		<p>Tick what goes. Ticked folders are first <b>renamed</b> to <code>name.cleanup-quarantine</code> (instant, undone by one rename). After a day of normal use the quarantine is deleted. Windows and each tool clean their own items with their own commands.</p>
+		<p class="muted">Every folder below passed the link test: no running program, no PATH entry, no service, task, autorun or junction, and 50 or fewer registry mentions of its full path. Defaults: ticked when the program is gone and the folder has been untouched for 3 months or more.</p>
+	</div>
+
+	<section>
+		<div class="head"><h2>Result, now and after</h2></div>
+		<div class="wc"><table id="tableResult"><thead><tr><th>Drive</th><th class="num">Free now</th><th class="num">Free after picks</th><th class="num">Change</th></tr></thead><tbody></tbody></table></div>
+		<p class="muted">Space comes back in two steps: system items and tool caches at once, quarantined folders one day later.</p>
+	</section>
+
+	<section id="sectionLeftovers">
+		<div class="head"><h2>1. Leftovers of removed programs</h2><span class="total" data-total="leftover"></span></div>
+		<p class="muted">The folder's name matches no installed program, even with spaces and punctuation ignored. <span class="chip recent">recent</span> marks a folder written in the last 3 months: maybe a portable tool you still use, so it starts unticked.</p>
+		<div class="tools"><button data-all="leftover" data-value="1">Tick all</button><button data-all="leftover" data-value="0">Untick all</button></div>
+		<div class="wrap"><table><thead><tr><th></th><th>Folder</th><th class="num">MB</th><th>Last written</th><th class="num">Reg. refs</th><th>Where</th></tr></thead><tbody data-kind="leftover"></tbody></table></div>
+	</section>
+
+	<section id="sectionCaches">
+		<div class="head"><h2>2. Download and crash caches</h2><span class="total" data-total="cache"></span></div>
+		<p class="muted">Updater downloads (`*-updater`: an app's old installer copies), crash dumps, and Adobe or Qt caches. Nothing reads them after the install. npm, go and Cyberpunk's shader cache are still in use, so they start unticked here and are cleaned by their own command in section 3.</p>
+		<div class="wrap"><table><thead><tr><th></th><th>Folder</th><th class="num">MB</th><th>Last written</th><th class="num">Reg. refs</th><th>Where</th></tr></thead><tbody data-kind="cache"></tbody></table></div>
+	</section>
+
+	<section id="sectionSystem">
+		<div class="head"><h2>3. What Windows and tools keep after use</h2><span class="total" data-total="system"></span></div>
+		<p class="muted">These are cleaned by their own tool, never by deleting files by hand.</p>
+		<div class="wrap"><table><thead><tr><th></th><th>Item</th><th class="num">GB</th><th>How</th><th>Cost</th></tr></thead><tbody data-kind="system"></tbody></table></div>
+	</section>
+
+	<section id="sectionGames">
+		<div class="head"><h2>4. Games (you pick, nothing ticked)</h2><span class="total" data-total="game"></span></div>
+		<p class="muted">Uninstalled through Steam or the game's own uninstaller. Saves in the cloud or in Documents stay. "never" means Steam has no play date.</p>
+		<div class="wrap"><table><thead><tr><th></th><th>Game</th><th class="num">GB</th><th>Last played</th><th>Library</th></tr></thead><tbody data-kind="game"></tbody></table></div>
+	</section>
+
+	<section id="sectionBig">
+		<div class="head"><h2>5. Large items you excluded earlier</h2><span class="total" data-total="big"></span></div>
+		<p class="muted">Shown again only because they are large. Ticking one counts as your explicit ask for that exact command.</p>
+		<div class="wrap"><table><thead><tr><th></th><th>Item</th><th class="num">GB</th><th>How</th><th>Cost</th></tr></thead><tbody data-kind="big"></tbody></table></div>
+	</section>
+
+	<section>
+		<details>
+			<summary>Kept, no tick possible: <span id="spanKept"></span></summary>
+			<p class="muted">Game saves and settings (LocalLow, emulator saves), Windows' own folders, tools in use (Claude, Playwright, Antigravity, Docker, Logitech, Parsec, OBS), and folders of installed programs.</p>
+			<div class="wrap"><table><thead><tr><th>Group</th><th>Folder</th><th class="num">MB</th><th>Last written</th></tr></thead><tbody id="tbodyKept"></tbody></table></div>
+		</details>
+	</section>
+
+	<section>
+		<div class="head"><h2>Send your picks</h2></div>
+		<p class="muted">Press Copy, then paste the text into the chat.</p>
+		<textarea id="textareaPicks" readonly></textarea>
+	</section>
+</main>
+
+<div class="bar"><div class="in"><span>Ticked: <b class="total" id="spanSum"></b></span><button class="primary" id="buttonCopy">Copy my picks</button></div></div>
+
+<script>
+class Review {
+	#free;
+	#system;
+	#games;
+	#big;
+	#recent = new Date(Date.now() - 92 * 864e5).toISOString().slice(0, 10);
+	#folders;
+	#ticks = new Map();
+
+	constructor(folders, data) {
+		this.#free = data.free;
+		this.#system = data.system;
+		this.#games = data.games.map(row => ({ ...row, id: row.name }));
+		this.#big = data.big;
+		this.#folders = folders.map((row, index) => ({ ...row, id: `f${index}`, name: row.folder.split("\\").pop(), gb: row.mb / 1024, drive: row.folder.slice(0, 2) }));
+		this.#folders.forEach(row => this.#ticks.set(row.id, row.pick));
+		this.#system.forEach(row => this.#ticks.set(row.id, true));
+		this.#games.forEach(row => this.#ticks.set(row.id, false));
+		this.#big.forEach(row => this.#ticks.set(row.id, false));
+	}
+
+	render() {
+		this.#renderFolders("leftover");
+		this.#renderFolders("cache");
+		this.#renderPlain("system", this.#system, row => [this.#cell(row.name, "name"), this.#cell(`${row.estimate ? "~" : ""}${row.gb.toFixed(1)}`, "num"), this.#cell(row.how), this.#cell(row.cost, "cost")]);
+		this.#renderPlain("game", this.#games, row => [this.#cell(row.name, "name"), this.#cell(row.gb.toFixed(1), "num"), this.#cell(row.played), this.#cell(row.library)]);
+		this.#renderPlain("big", this.#big, row => [this.#cell(row.name, "name"), this.#cell(row.gb.toFixed(1), "num"), this.#cell(row.how), this.#cell(row.cost, "cost")]);
+		this.#renderKept();
+		this.update();
+	}
+
+	#cell(text, kind) {
+		const td = document.createElement("td");
+		td.textContent = text;
+		if (kind) td.className = kind;
+		return td;
+	}
+
+	#row(id, cells) {
+		const tr = document.createElement("tr");
+		const td = document.createElement("td");
+		const input = document.createElement("input");
+		input.type = "checkbox";
+		input.id = `input-${id}`;
+		input.checked = this.#ticks.get(id);
+		input.addEventListener("change", () => { this.#ticks.set(id, input.checked); this.update(); });
+		td.append(input);
+		tr.append(td, ...cells);
+		return tr;
+	}
+
+	#renderFolders(kind) {
+		const tbody = document.querySelector(`tbody[data-kind="${kind}"]`);
+		this.#folders.filter(row => row.kind === kind).sort((a, b) => b.mb - a.mb).forEach(row => {
+			const date = this.#cell(row.newest);
+			if (row.newest >= this.#recent) { date.textContent = ""; const chip = document.createElement("span"); chip.className = "chip recent"; chip.textContent = `${row.newest} recent`; date.append(chip); }
+			tbody.append(this.#row(row.id, [this.#cell(row.name, "name"), this.#cell(row.mb.toFixed(1), "num"), date, this.#cell(String(row.references), "num"), this.#cell(row.folder, "path")]));
+		});
+	}
+
+	#renderPlain(kind, rows, cells) {
+		const tbody = document.querySelector(`tbody[data-kind="${kind}"]`);
+		rows.forEach(row => tbody.append(this.#row(row.id, cells(row))));
+	}
+
+	#renderKept() {
+		const kept = this.#folders.filter(row => !["leftover", "cache"].includes(row.kind)).sort((a, b) => a.kind.localeCompare(b.kind) || b.mb - a.mb);
+		const labels = { saves: "game save", windows: "Windows", live: "in use", installed: "installed" };
+		const tbody = document.getElementById("tbodyKept");
+		kept.forEach(row => { const tr = document.createElement("tr"); tr.append(this.#cell(labels[row.kind]), this.#cell(row.folder, "path"), this.#cell(row.mb.toFixed(1), "num"), this.#cell(row.newest)); tbody.append(tr); });
+		document.getElementById("spanKept").textContent = `${kept.length} folders, ${(kept.reduce((sum, row) => sum + row.mb, 0) / 1024).toFixed(2)} GB`;
+	}
+
+	#groups() {
+		return { leftover: this.#folders.filter(row => row.kind === "leftover"), cache: this.#folders.filter(row => row.kind === "cache"), system: this.#system, game: this.#games, big: this.#big };
+	}
+
+	update() {
+		const groups = this.#groups();
+		let sum = 0;
+		const drives = Object.fromEntries(Object.keys(this.#free).map(drive => [drive, 0]));
+		for (const [kind, rows] of Object.entries(groups)) {
+			const picked = rows.filter(row => this.#ticks.get(row.id));
+			const gb = picked.reduce((total, row) => total + row.gb, 0);
+			picked.forEach(row => drives[row.drive] = (drives[row.drive] ?? 0) + row.gb);
+			sum += gb;
+			document.querySelector(`[data-total="${kind}"]`).textContent = `${picked.length} of ${rows.length} ticked · ${gb.toFixed(1)} GB`;
+		}
+		document.getElementById("spanSum").textContent = `${sum.toFixed(1)} GB`;
+		const tbody = document.querySelector("#tableResult tbody");
+		tbody.replaceChildren(...Object.entries(this.#free).map(([drive, free]) => { const tr = document.createElement("tr"); const change = this.#cell(`+${drives[drive].toFixed(1)} GB`, "num"); change.classList.add("win"); tr.append(this.#cell(drive, "name"), this.#cell(`${free.toFixed(1)} GB`, "num"), this.#cell(`${(free + drives[drive]).toFixed(1)} GB`, "num"), change); return tr; }));
+		document.getElementById("textareaPicks").value = this.#picks(groups);
+	}
+
+	#picks(groups) {
+		const lines = [];
+		for (const kind of ["leftover", "cache"]) {
+			const rows = groups[kind];
+			const added = rows.filter(row => this.#ticks.get(row.id) && !row.pick).map(row => row.folder);
+			const removed = rows.filter(row => !this.#ticks.get(row.id) && row.pick).map(row => row.folder);
+			lines.push(`${kind}: defaults${added.length ? ` +[${added.join("; ")}]` : ""}${removed.length ? ` -[${removed.join("; ")}]` : ""}`);
+		}
+		for (const kind of ["system", "game", "big"]) lines.push(`${kind}: ${groups[kind].filter(row => this.#ticks.get(row.id)).map(row => row.id).join(", ") || "none"}`);
+		return lines.join("\n");
+	}
+
+	setAll(kind, value) {
+		this.#folders.filter(row => row.kind === kind).forEach(row => { this.#ticks.set(row.id, value); document.getElementById(`input-${row.id}`).checked = value; });
+		this.update();
+	}
+}
+
+Promise.all(["folders.json", "review.json"].map(file => fetch(file).then(response => response.json()))).then(([folders, data]) => {
+	const review = new Review(folders, data);
+	review.render();
+	document.querySelectorAll("[data-all]").forEach(button => button.addEventListener("click", () => review.setAll(button.dataset.all, button.dataset.value === "1")));
+	document.getElementById("buttonCopy").addEventListener("click", () => {
+		const textarea = document.getElementById("textareaPicks");
+		navigator.clipboard.writeText(textarea.value).catch(() => textarea.select());
+	});
+});
+</script>

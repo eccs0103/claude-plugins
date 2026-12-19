@@ -1,0 +1,53 @@
+{
+	"hooks": {
+		"SessionStart": [
+			{
+				"matcher": "startup|resume|clear|compact|fork",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SessionStart standard-first",
+						"timeout": 5,
+						"statusMessage": "Loading standard-first rules..."
+					},
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SessionStart safe-agent",
+						"timeout": 5,
+						"statusMessage": "Loading safe-agent rules..."
+					},
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SessionStart working-agreement",
+						"timeout": 5,
+						"statusMessage": "Loading working-agreement rules..."
+					}
+				]
+			}
+		],
+		"SubagentStart": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SubagentStart standard-first",
+						"timeout": 5,
+						"statusMessage": "Loading standard-first rules..."
+					},
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SubagentStart safe-agent",
+						"timeout": 5,
+						"statusMessage": "Loading safe-agent rules..."
+					},
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SubagentStart working-agreement",
+						"timeout": 5,
+						"statusMessage": "Loading working-agreement rules..."
+					}
+				]
+			}
+		]
+	}
+}
