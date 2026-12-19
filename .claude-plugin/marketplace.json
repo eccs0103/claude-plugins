@@ -14,7 +14,7 @@
 		{
 			"name": "policy",
 			"source": "./plugins/policy",
-			"description": "Always-on working rules loaded into every session and subagent: safe-agent (read-only git, MCP and PC), standard-first (search before custom), working-agreement."
+			"description": "Always-on working rules loaded into every session and subagent: uniform-basis (one shape per family, fewest independent primitives), safe-agent (read-only git, MCP and PC), standard-first (search before custom), working-agreement."
 		},
 		{
 			"name": "inheritance",

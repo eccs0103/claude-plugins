@@ -6,6 +6,12 @@
 				"hooks": [
 					{
 						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SessionStart uniform-basis",
+						"timeout": 5,
+						"statusMessage": "Loading uniform-basis rules..."
+					},
+					{
+						"type": "command",
 						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SessionStart standard-first",
 						"timeout": 5,
 						"statusMessage": "Loading standard-first rules..."
@@ -28,6 +34,12 @@
 		"SubagentStart": [
 			{
 				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SubagentStart uniform-basis",
+						"timeout": 5,
+						"statusMessage": "Loading uniform-basis rules..."
+					},
 					{
 						"type": "command",
 						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SubagentStart standard-first",

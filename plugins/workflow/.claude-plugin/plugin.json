@@ -1,6 +1,6 @@
 {
 	"name": "workflow",
-	"version": "1.2.0",
+	"version": "1.3.0",
 	"description": "Procedures for code and repositories: refactor, entire refactor, deep simplification, golden split, optimize, ordering, user traverse, version release, LF convert, layered stash, atomic commits, long job watch.",
 	"author": {
 		"name": "eccs0103",

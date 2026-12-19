@@ -1,3 +1,7 @@
+## 1.3.0 (20.12.2026)
+- Added `uniform-basis` to [policy](./plugins/policy/skills/uniform-basis/SKILL.md), loaded first into every session and subagent: similar things share one shape, every solution is the fewest independent primitives that cover every case, and every design answer carries its proof (coverage and independence tables).
+- **workflow** `refactor`: the *Uniform surface* guardrail now points to `policy:uniform-basis` and keeps only its refactor-specific part.
+
 ## 1.2.0 (20.12.2026)
 - Added [policy](./plugins/policy/): `safe-agent`, `standard-first` and `working-agreement`, each loaded into every session and subagent by its own hook.
 - Added [inheritance](./plugins/inheritance/): your own skill extends a plugin skill with `> **Extends:** <plugin>:<skill>`; every session learns which of your skills to load with each parent, and the child wins where they differ.
