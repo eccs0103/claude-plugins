@@ -1,3 +1,11 @@
+## 1.4.0 (20.12.2026)
+- **tools** `showing-examples`: cards can be written as JSON in the [card page](./plugins/tools/skills/showing-examples/card-page.html)'s `<script type="application/json" id="cards">` block; the page builds the grid, ids, column counts, win and cost colours and number deltas from it. HTML cards still work beside JSON ones.
+- **tools** `showing-examples`: a code row's solution can be a list of `{ "old", "new" }` edits applied to Now, so every diff is the exact before/after.
+- **tools** `showing-examples`: the page checks itself and lists every mistake in a red bar at the top: missing cells, wrong letters or `--count`, no single recommended column, a losing solution with no cost, a card of text rows only, reused code ids, edits that do not match, numbers used twice, broken JSON.
+- **tools** `showing-examples`: added a Stop [hook](./plugins/tools/hooks/options-table.mjs) that sends a reply back when it holds a table of options and nothing was published that turn.
+- **tools** `showing-examples`: columns keep their order (Now, A, B, C…) whatever order the letters are pressed in.
+- **tools** `showing-examples`: every losing solution must show its cost, and text rows come only after diff, output, number, diagram and render were tried.
+
 ## 1.3.0 (20.12.2026)
 - Added `uniform-basis` to [policy](./plugins/policy/skills/uniform-basis/SKILL.md), loaded first into every session and subagent: similar things share one shape, every solution is the fewest independent primitives that cover every case, and every design answer carries its proof (coverage and independence tables).
 - **workflow** `refactor`: the *Uniform surface* guardrail now points to `policy:uniform-basis` and keeps only its refactor-specific part.

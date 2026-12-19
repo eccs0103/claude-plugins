@@ -103,6 +103,8 @@ main > .group + .group { border-top: 1px solid var(--line); padding-top: 24px; }
 details[open] summary { margin-bottom: 8px; }
 .solved { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .solved b { font-family: var(--mono); color: var(--fg); font-weight: 600; margin-right: 8px; }
+.check { background: var(--cost-bg); color: var(--cost); border: 1px solid var(--cost); border-radius: 6px; padding: 8px 12px; font-size: 13px; }
+.check ul { margin: 4px 0 0; padding-left: 20px; }
 @media (max-width: 700px) {
   body { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
   .rail { position: static; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; max-height: none; }
@@ -966,37 +968,15 @@ window.themeVs2019 =
       <div class="v w" data-case="D">6 <span class="win">−2</span></div>
       <div class="v w" data-case="E">3 <span class="win">−5</span></div>
       <div class="v w" data-case="F">1 <span class="win">−7</span></div>
-    </div>
-  </section>
 
-  <section class="card" style="--count:3">
-    <header class="head">
-    <div class="top"><span class="num">2</span><span class="problem">InvoicePdf.Download: renders on every request</span>
-      <div class="switch"><button data-case="A" aria-pressed="false">A</button><button data-case="B" aria-pressed="false">B</button></div>
-    </div>
-    <div class="about">Each download renders the PDF again, 840 ms per click.</div>
-    <div class="grid">
-      <div class="h corner"></div>
-      <div class="h" data-case="now">Now · render each time</div>
-      <div class="h" data-case="A" data-recommended>A · memory cache<div class="idea">Keyed by invoice id and version.</div><mark class="tag">recommended<span class="reason">Fastest; an edit changes the key.</span></mark></div>
-      <div class="h" data-case="B">B · disk cache<div class="idea">One file per invoice under cache/.</div></div>
-    </div>
-    </header>
-    <div class="grid">
-      <div class="l">time per download</div>
-      <div class="v" data-case="now">840 ms</div>
-      <div class="v w" data-case="A">3 ms <span class="win">−837</span></div>
-      <div class="v w" data-case="B">41 ms <span class="win">−799</span></div>
-
-      <div class="l">memory</div>
-      <div class="v" data-case="now">0 MB</div>
-      <div class="v c" data-case="A">38 MB <span class="cost">+38</span></div>
-      <div class="v" data-case="B">0 MB</div>
-
-      <div class="l">after an edit</div>
-      <div data-case="now">always fresh</div>
-      <div data-case="A">fresh: version in key</div>
-      <div class="c" data-case="B">stale until purged</div>
+      <div class="l">catch</div>
+      <div data-case="now">none</div>
+      <div data-case="A">none</div>
+      <div class="c" data-case="B">needs an IList</div>
+      <div class="c" data-case="C">needs a List&lt;T&gt;</div>
+      <div class="c" data-case="D">extra continue statement</div>
+      <div class="c" data-case="E">second LINQ syntax</div>
+      <div class="c" data-case="F">needs C# 12</div>
     </div>
   </section>
   </section>
@@ -1030,42 +1010,16 @@ window.themeVs2019 =
       <div class="code" data-case="now" data-source="c3now" data-language="css"><div class="editor"></div><div class="say"></div></div>
       <div class="code" data-case="A" data-base="c3now" data-source="c3a" data-language="css"><div class="editor"></div><div class="say"></div></div>
       <div class="code" data-case="B" data-base="c3now" data-source="c3b" data-language="css"><div class="editor"></div><div class="say">Drops the border.</div></div>
+
+      <div class="l">reads as</div>
+      <div data-case="now">a hint</div>
+      <div data-case="A">an error</div>
+      <div class="c" data-case="B">a crash</div>
     </div>
   </section>
   </section>
 
-  <section class="group" aria-label="Behaviour">
-  <section class="card" style="--count:3">
-    <header class="head">
-    <div class="top"><span class="num">4</span><span class="problem">Slug.From: titles with accents</span>
-      <div class="switch"><button data-case="A" aria-pressed="false">A</button><button data-case="B" aria-pressed="false">B</button></div>
-    </div>
-    <div class="about">Accented letters are dropped, so URLs lose letters.</div>
-    <div class="grid">
-      <div class="h corner"></div>
-      <div class="h" data-case="now">Now · ASCII filter</div>
-      <div class="h" data-case="A" data-recommended>A · normalize first<div class="idea">Split accents off, then drop them.</div><mark class="tag">recommended<span class="reason">Platform does it; no table to keep.</span></mark></div>
-      <div class="h" data-case="B">B · letter table<div class="idea">A hand-written map per letter.</div></div>
-    </div>
-    </header>
-    <div class="grid">
-      <div class="l">output · Crème brûlée!</div>
-      <div class="v" data-case="now">crm-brle</div>
-      <div class="v w" data-case="A">creme-brulee</div>
-      <div class="v w" data-case="B">creme-brulee</div>
-
-      <div class="l">output · Straße 5</div>
-      <div class="v" data-case="now">strae-5</div>
-      <div class="v" data-case="A">strae-5</div>
-      <div class="v w" data-case="B">strasse-5</div>
-
-      <div class="l">code · Slug.cs</div>
-      <div class="code" data-case="now" data-source="c4now" data-language="csharp"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="A" data-base="c4now" data-source="c4a" data-language="csharp"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="B" data-base="c4now" data-source="c4b" data-language="csharp"><div class="editor"></div><div class="say">Letters is a new 60-entry table.</div></div>
-    </div>
-  </section>
-  </section>
+  <section class="group" aria-label="Behaviour"></section>
 
   <section class="group" aria-label="Structure">
   <section class="card" style="--count:3">
@@ -1096,6 +1050,11 @@ window.themeVs2019 =
       <div class="v" data-case="now">1</div>
       <div class="v" data-case="A">1</div>
       <div class="v c" data-case="B">4 <span class="cost">+3</span></div>
+
+      <div class="l">files moved</div>
+      <div class="v" data-case="now">0</div>
+      <div class="v c" data-case="A">4 <span class="cost">+4</span></div>
+      <div class="v c" data-case="B">4 <span class="cost">+4</span></div>
     </div>
   </section>
   </section>
@@ -1169,6 +1128,67 @@ window.themeVs2019 =
   <button class="answer" type="button">Copy</button>
 </main>
 
+<script type="application/json" id="cards">
+{
+  "groups": [
+    {
+      "topic": "Speed",
+      "cards": [
+        {
+          "number": 2,
+          "problem": "InvoicePdf.Download: renders on every request",
+          "about": "Each download renders the PDF again, 840 ms per click.",
+          "solutions": {
+            "now": { "title": "render each time" },
+            "A": { "title": "memory cache", "idea": "Keyed by invoice id and version.", "recommended": "Fastest; an edit changes the key." },
+            "B": { "title": "disk cache", "idea": "One file per invoice under cache/." }
+          },
+          "rows": [
+            { "kind": "number", "label": "time per download", "unit": "ms", "better": "lower", "now": 840, "A": 3, "B": 41 },
+            { "kind": "number", "label": "memory", "unit": "MB", "better": "lower", "now": 0, "A": 38, "B": 0 },
+            { "label": "after an edit", "now": "always fresh", "A": "fresh: version in key", "B": { "text": "stale until purged", "mark": "cost" } }
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Behaviour",
+      "cards": [
+        {
+          "number": 4,
+          "problem": "Slug.From: titles with accents",
+          "about": "Accented letters are dropped, so URLs lose letters.",
+          "solutions": {
+            "now": { "title": "ASCII filter" },
+            "A": { "title": "normalize first", "idea": "Split accents off, then drop them.", "recommended": "Platform does it; no table to keep." },
+            "B": { "title": "letter table", "idea": "A hand-written map per letter." }
+          },
+          "rows": [
+            { "kind": "output", "label": "output · Crème brûlée!", "now": "crm-brle", "A": { "text": "creme-brulee", "mark": "win" }, "B": { "text": "creme-brulee", "mark": "win" } },
+            { "kind": "output", "label": "output · Straße 5", "now": "strae-5", "A": "strae-5", "B": { "text": "strasse-5", "mark": "win" } },
+            {
+              "kind": "code",
+              "label": "code · Slug.cs",
+              "language": "csharp",
+              "now": "var slug = new string(title.ToLowerInvariant()\n    .Where(character => character < 128)\n    .ToArray());\nreturn Regex.Replace(slug, \"[^a-z0-9]+\", \"-\").Trim('-');",
+              "A": [
+                { "old": "title.ToLowerInvariant()", "new": "title.Normalize(NormalizationForm.FormD).ToLowerInvariant()" },
+                { "old": "    .Where(character => character < 128)", "new": "    .Where(character => CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)\n    .Where(character => character < 128)" }
+              ],
+              "B": [
+                { "old": "new string(title.ToLowerInvariant()\n    .Where(character => character < 128)\n    .ToArray());", "new": "string.Concat(title.ToLowerInvariant().Select(Letters.Transliterate));" }
+              ],
+              "say": { "B": "Letters is a new 60-entry table." }
+            },
+            { "kind": "number", "label": "lines incl. tables", "better": "lower", "now": 4, "A": 5, "B": 62 }
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+
 <script type="text/plain" id="c1now">var names = new List<string>();
 foreach (var user in users)
 {
@@ -1216,17 +1236,6 @@ foreach (var user in users)
     color: #ffffff;
 }</script>
 
-<script type="text/plain" id="c4now">var slug = new string(title.ToLowerInvariant()
-    .Where(character => character < 128)
-    .ToArray());
-return Regex.Replace(slug, "[^a-z0-9]+", "-").Trim('-');</script>
-<script type="text/plain" id="c4a">var slug = new string(title.Normalize(NormalizationForm.FormD).ToLowerInvariant()
-    .Where(character => CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
-    .Where(character => character < 128)
-    .ToArray());
-return Regex.Replace(slug, "[^a-z0-9]+", "-").Trim('-');</script>
-<script type="text/plain" id="c4b">var slug = string.Concat(title.ToLowerInvariant().Select(Letters.Transliterate));
-return Regex.Replace(slug, "[^a-z0-9]+", "-").Trim('-');</script>
 
 <script type="text/plain" id="c5now">Billing/
   Controllers/InvoiceController.cs
@@ -1295,6 +1304,237 @@ class Settings {
 }
 Settings.start(document.forms.settings);
 
+class Renderer {
+  static #element(tag, name, text) {
+    const element = document.createElement(tag);
+    if (name !== null) element.className = name;
+    if (text !== null) element.textContent = text;
+    return element;
+  }
+
+  static #fail(errors, card, message) {
+    errors.push(`card ${card.number}: ${message}`);
+  }
+
+  static #head(letter, solution) {
+    const divHead = Renderer.#element("div", "h", `${letter === "now" ? "Now" : letter} · ${solution.title}`);
+    divHead.dataset.case = letter;
+    if (solution.idea !== undefined) divHead.append(Renderer.#element("div", "idea", solution.idea));
+    if (solution.recommended === undefined) return divHead;
+    divHead.toggleAttribute("data-recommended", true);
+    const markTag = Renderer.#element("mark", "tag", "recommended");
+    markTag.append(Renderer.#element("span", "reason", solution.recommended));
+    divHead.append(markTag);
+    return divHead;
+  }
+
+  static #delta(value, base) {
+    const delta = Number((value - base).toFixed(10));
+    if (delta < 0) return `−${-delta}`;
+    return `+${delta}`;
+  }
+
+  static #number(row, value, base) {
+    const unit = row.unit === undefined ? "" : ` ${row.unit}`;
+    const divCell = Renderer.#element("div", "v", `${value}${unit}`);
+    if (value === base) return divCell;
+    const better = row.better === "higher" ? value > base : value < base;
+    divCell.classList.add(better ? "w" : "c");
+    divCell.append(" ", Renderer.#element("span", better ? "win" : "cost", Renderer.#delta(value, base)));
+    return divCell;
+  }
+
+  static #text(row, cell) {
+    const text = typeof cell === "string" ? cell : cell.text;
+    const divCell = Renderer.#element("div", row.kind === "output" ? "v" : null, text);
+    if (cell.mark === "win") divCell.classList.add("w");
+    if (cell.mark === "cost") divCell.classList.add("c");
+    return divCell;
+  }
+
+  static #result(cell) {
+    const divCell = Renderer.#element("div", null, null);
+    divCell.setHTMLUnsafe(cell);
+    return divCell;
+  }
+
+  static #edit(card, letter, text, edits, errors) {
+    let result = text;
+    for (const { old, new: replacement } of edits) {
+      const found = result.split(old).length - 1;
+      if (found !== 1) {
+        Renderer.#fail(errors, card, `${letter} old text found ${found} times: ${old}`);
+        continue;
+      }
+      result = result.replace(old, () => replacement);
+    }
+    return result;
+  }
+
+  static #code(card, row, letter, cell, errors) {
+    const id = `card${card.number}-${card.rows.indexOf(row)}-${letter}`;
+    const text = Array.isArray(cell) ? Renderer.#edit(card, letter, row.now, cell, errors) : cell;
+    const scriptSource = Renderer.#element("script", null, text);
+    scriptSource.type = "text/plain";
+    scriptSource.id = id;
+    document.body.append(scriptSource);
+    const divCell = Renderer.#element("div", "code", null);
+    divCell.dataset.source = id;
+    divCell.dataset.language = row.language;
+    if (letter !== "now") divCell.dataset.base = `card${card.number}-${card.rows.indexOf(row)}-now`;
+    divCell.append(Renderer.#element("div", "editor", null), Renderer.#element("div", "say", row.say?.[letter] ?? ""));
+    return divCell;
+  }
+
+  static #cell(card, row, letter, errors) {
+    const divCell = Renderer.#build(card, row, letter, errors);
+    divCell.dataset.case = letter;
+    return divCell;
+  }
+
+  static #build(card, row, letter, errors) {
+    const cell = row[letter];
+    if (cell === undefined) {
+      Renderer.#fail(errors, card, `row "${row.label}" has no cell for ${letter}`);
+      return Renderer.#element("div", null, null);
+    }
+    switch (row.kind ?? "text") {
+    case "number": return Renderer.#number(row, cell, row.now);
+    case "code": return Renderer.#code(card, row, letter, cell, errors);
+    case "result": return Renderer.#result(cell);
+    default: return Renderer.#text(row, cell);
+    }
+  }
+
+  static #card(card, errors) {
+    const letters = Object.keys(card.solutions);
+    const sectionCard = Renderer.#element("section", "card", null);
+    sectionCard.style.setProperty("--count", String(letters.length));
+    const headerCard = Renderer.#element("header", "head", null);
+    const divTop = Renderer.#element("div", "top", null);
+    const divSwitch = Renderer.#element("div", "switch", null);
+    for (const letter of letters.filter(letter => letter !== "now")) {
+      const buttonCase = Renderer.#element("button", null, letter);
+      buttonCase.dataset.case = letter;
+      buttonCase.setAttribute("aria-pressed", "false");
+      divSwitch.append(buttonCase);
+    }
+    divTop.append(Renderer.#element("span", "num", String(card.number)), Renderer.#element("span", "problem", card.problem), divSwitch);
+    const divHeads = Renderer.#element("div", "grid", null);
+    divHeads.append(Renderer.#element("div", "h corner", null), ...letters.map(letter => Renderer.#head(letter, card.solutions[letter])));
+    headerCard.append(divTop, Renderer.#element("div", "about", card.about), divHeads);
+    const divRows = Renderer.#element("div", "grid", null);
+    for (const row of card.rows) divRows.append(Renderer.#element("div", "l", row.label), ...letters.map(letter => Renderer.#cell(card, row, letter, errors)));
+    sectionCard.append(headerCard, divRows);
+    return sectionCard;
+  }
+
+  static #group(main, topic) {
+    const found = [...main.querySelectorAll(":scope > section.group")].find(sectionGroup => sectionGroup.ariaLabel === topic);
+    if (found !== undefined) return found;
+    const sectionGroup = Renderer.#element("section", "group", null);
+    sectionGroup.ariaLabel = topic;
+    main.insertBefore(sectionGroup, main.querySelector(":scope > details.group, :scope > button.answer"));
+    return sectionGroup;
+  }
+
+  static #solved(main, line) {
+    let detailsSolved = main.querySelector(":scope > details.group");
+    if (detailsSolved === null) {
+      detailsSolved = Renderer.#element("details", "group", null);
+      detailsSolved.ariaLabel = "Solved";
+      detailsSolved.append(Renderer.#element("summary", null, "Solved"), Renderer.#element("div", "solved", null));
+      main.insertBefore(detailsSolved, main.querySelector(":scope > button.answer"));
+    }
+    const divLine = Renderer.#element("div", null, line.text);
+    divLine.prepend(Renderer.#element("b", null, String(line.number)));
+    detailsSolved.querySelector(".solved").append(divLine);
+    detailsSolved.querySelector("summary").textContent = `Solved · ${detailsSolved.querySelectorAll(".solved > div").length}`;
+  }
+
+  static start(main, scriptCards) {
+    const errors = [];
+    if (scriptCards === null) return errors;
+    let deck = null;
+    try {
+      deck = JSON.parse(scriptCards.textContent);
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      errors.push(`cards JSON: ${error.message}`);
+      return errors;
+    }
+    for (const group of deck.groups ?? []) {
+      const sectionGroup = Renderer.#group(main, group.topic);
+      for (const card of group.cards) sectionGroup.append(Renderer.#card(card, errors));
+    }
+    for (const line of deck.solved ?? []) Renderer.#solved(main, line);
+    return errors;
+  }
+}
+
+class Check {
+  static #rows(divGrid) {
+    const rows = [];
+    for (const cell of divGrid.children) {
+      if (cell.classList.contains("l")) rows.push({ label: cell.textContent, cells: [] });
+      else rows.at(-1)?.cells.push(cell);
+    }
+    return rows;
+  }
+
+  static #plain(cell) {
+    return !cell.classList.contains("v") && !cell.classList.contains("code") && cell.childElementCount === 0;
+  }
+
+  static #card(sectionCard, sources, errors) {
+    const number = sectionCard.querySelector(".num")?.textContent ?? "?";
+    const fail = message => errors.push(`card ${number}: ${message}`);
+    const heads = [...sectionCard.querySelectorAll(".head .h[data-case]")];
+    const letters = heads.map(divHead => divHead.dataset.case);
+    const buttons = [...sectionCard.querySelectorAll(".switch button")].map(buttonCase => buttonCase.dataset.case);
+    if (buttons.join() !== letters.filter(letter => letter !== "now").join()) fail(`switch letters ${buttons.join(", ")} differ from columns ${letters.join(", ")}`);
+    if (sectionCard.style.getPropertyValue("--count") !== String(letters.length)) fail(`--count is ${sectionCard.style.getPropertyValue("--count")}, columns are ${letters.length}`);
+    const recommended = heads.filter(divHead => divHead.hasAttribute("data-recommended"));
+    if (recommended.length !== 1) fail(`${recommended.length} recommended columns, expected 1`);
+    const rows = Check.#rows(sectionCard.querySelector(":scope > .grid"));
+    for (const row of rows) {
+      const found = row.cells.map(cell => cell.dataset.case);
+      if (found.join() !== letters.join()) fail(`row "${row.label}" has cells ${found.join(", ")}, columns are ${letters.join(", ")}`);
+    }
+    for (const divHead of heads.filter(divHead => divHead.dataset.case !== "now" && !divHead.hasAttribute("data-recommended"))) {
+      const costs = sectionCard.querySelectorAll(`:scope > .grid > .c[data-case='${divHead.dataset.case}']`);
+      if (costs.length === 0) fail(`${divHead.dataset.case} has no cost but is not recommended`);
+    }
+    if (rows.length > 0 && rows.every(row => row.cells.every(Check.#plain))) fail("only text rows: show a diff, output, number, diagram or render");
+    for (const divCode of sectionCard.querySelectorAll(".code[data-source]")) {
+      const { source, base } = divCode.dataset;
+      if (sources.has(source)) fail(`data-source "${source}" is used twice`);
+      sources.add(source);
+      if (document.getElementById(source) === null) fail(`no text block with id "${source}"`);
+      if (base !== undefined && document.getElementById(base) === null) fail(`no Now block with id "${base}"`);
+    }
+    return number;
+  }
+
+  static start(main, errors) {
+    const sources = new Set();
+    const numbers = [];
+    for (const sectionCard of main.querySelectorAll(".card")) numbers.push(Check.#card(sectionCard, sources, errors));
+    for (const divLine of main.querySelectorAll(".solved > div")) numbers.push(divLine.querySelector("b")?.textContent ?? "?");
+    const twice = numbers.filter((number, index) => numbers.indexOf(number) !== index);
+    if (twice.length > 0) errors.push(`numbers used twice: ${[...new Set(twice)].join(", ")}`);
+    if (errors.length === 0) return;
+    const asideCheck = document.createElement("aside");
+    asideCheck.className = "check";
+    asideCheck.setAttribute("role", "alert");
+    const ulErrors = document.createElement("ul");
+    for (const error of errors) ulErrors.append(Object.assign(document.createElement("li"), { textContent: error }));
+    asideCheck.append(Object.assign(document.createElement("b"), { textContent: `${errors.length} mistakes on this page` }), ulErrors);
+    main.prepend(asideCheck);
+  }
+}
+Check.start(document.querySelector("main"), Renderer.start(document.querySelector("main"), document.getElementById("cards")));
+
 class Card {
   #picks = [];
 
@@ -1332,23 +1572,13 @@ class Card {
     section.dispatchEvent(new Event("pick"));
   }
 
-  // Columns are reordered with CSS order (row × 100 + position), never by moving cells, so the Monaco editors and their fill zones stay intact.
   static #arrange(grid, shown) {
     const latest = shown.at(-1);
-    let row = 0;
     for (const cell of grid.children) {
       const name = cell.dataset.case ?? null;
-      if (name === null) row++;
       cell.classList.toggle("off", name !== null && name !== "now" && !shown.includes(name));
       cell.classList.toggle("earlier", name !== latest && shown.includes(name));
-      cell.style.order = String(row * 100 + Card.#position(shown, name));
     }
-  }
-
-  static #position(shown, name) {
-    if (name === null) return 0;
-    if (name === "now") return 1;
-    return shown.indexOf(name) + 2;
   }
 }
 for (const section of document.querySelectorAll(".card")) new Card(section);
