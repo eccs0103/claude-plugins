@@ -1,3 +1,10 @@
+## 2.0.0 (22.12.2026)
+- **product-vision**: a new or changed decision is compared with every rule in force. Claude shows the ones it contradicts or whose wording it makes outdated, and waits for your yes before writing.
+- **product-vision**: added a [check script](./plugins/product-vision/skills/product-vision/scripts/check.mjs) that the skill runs after every write: dead links, rules in force that lean on ended ones, one-way relations, an index or README that differs from the records, pointers outside the repository.
+- **product-vision**: every sentence must come from you or a project source, and the folder never points at a chat, agent memory or a local note, so it reads the same on any PC.
+- **product-vision**: a session that opens a project with a folder in the older format says so once; the folder still binds.
+- **Breaking:** **product-vision** records hold only `Context` and `Decision`, linked by `supersedes` and `related`. Considered options, consequences, confirmation, evidence, confidence and the folder's `CHANGELOG.md` are gone. Commit `docs/product/`, then use the skill in that project: it remasters the folder first ([migrations](./plugins/product-vision/skills/product-vision/references/migrations.md)) and lists every sentence it removed.
+
 ## 1.5.0 (22.12.2026)
 - **tools** `showing-examples`: any columns of a card can be compared, not only against Now. `Now` is a button like the letters; the leftmost shown column is the base, and the diffs, marks and deltas of the others follow it (A and B on, Now off: B against A).
 - **tools** `showing-examples`: every column can be turned off; the card then folds to its number, problem, about line and buttons, and keeps its pick.

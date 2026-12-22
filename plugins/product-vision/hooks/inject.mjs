@@ -3,50 +3,13 @@
 import FileSystem from "node:fs/promises";
 import Path from "node:path";
 import Process from "node:process";
-
-//#region Decision
-class Decision {
-	static #open = Object.freeze(["rejected", "proposed"]);
-	#number;
-	#title;
-	#status;
-
-	constructor(number, title, status) {
-		this.#number = number;
-		this.#title = title;
-		this.#status = status;
-	}
-
-	static parse(index) {
-		if (index === null) return [];
-		return index.split("\n").filter(line => /^\|\s*\[\d{4}\]/.test(line)).map(Decision.#row);
-	}
-
-	static #row(line) {
-		const [, number, , title, status] = line.split("|").map(cell => cell.trim());
-		return new Decision(number.slice(1, 5), title, status.replace(/\[(\d{4})\]\([^)]*\)/g, "$1"));
-	}
-
-	get accepted() {
-		return this.#status === "accepted";
-	}
-
-	get open() {
-		return Decision.#open.includes(this.#status);
-	}
-
-	line(status) {
-		const head = `- ${this.#number} ${this.#title}`;
-		if (!status) return head;
-		return `${head} (${this.#status})`;
-	}
-}
-//#endregion
+import { Index } from "../shared/index.mjs";
 
 //#region Injection
 class Injection {
 	static #events = Object.freeze(["SessionStart", "SubagentStart"]);
 	static #limit = 9500;
+	static #notice = "docs/product/ is in an older format. It still binds. The next product-vision skill run remasters it first; other work leaves it as it is.";
 
 	static #preamble(folder) {
 		return [
@@ -75,9 +38,11 @@ class Injection {
 		return await Injection.#find(parent);
 	}
 
-	static async #read(path) {
+	static async #index(folder) {
+		const path = Path.join(folder, "decisions", "README.md");
 		if (!await Injection.#exists(path)) return null;
-		return await FileSystem.readFile(path, "utf8");
+		const text = await FileSystem.readFile(path, "utf8");
+		return new Index(text.replaceAll("\r\n", "\n"));
 	}
 
 	static #compact(line) {
@@ -96,7 +61,7 @@ class Injection {
 	}
 
 	static #compose(folder, readme, index) {
-		const decisions = Decision.parse(index);
+		const decisions = index?.decisions ?? [];
 		const preamble = Injection.#preamble(folder);
 		const vision = Injection.#shorten(readme);
 		const open = decisions.filter(decision => decision.open).map(decision => decision.line(true));
@@ -117,8 +82,10 @@ class Injection {
 		const folder = await Injection.#find(Process.cwd());
 		if (folder === null) return;
 		const readme = await FileSystem.readFile(Path.join(folder, "README.md"), "utf8");
-		const index = await Injection.#read(Path.join(folder, "decisions", "README.md"));
-		const output = { hookSpecificOutput: { hookEventName: event, additionalContext: Injection.#compose(folder, readme, index) } };
+		const index = await Injection.#index(folder);
+		const parts = [Injection.#compose(folder, readme, index)];
+		if (event === "SessionStart" && index?.outdated) parts.push(Injection.#notice);
+		const output = { hookSpecificOutput: { hookEventName: event, additionalContext: parts.join("\n\n") } };
 		Process.stdout.write(JSON.stringify(output));
 	}
 }
