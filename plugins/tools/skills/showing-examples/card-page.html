@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: plain page; each card is a grid, columns = solutions, rows = wins and costs; code row is one flush VS Code diff strip */
+/* Layout: plain page; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
 :root {
   --bg: #f3f3f3; --fg: #1f2328; --muted: #6e7681; --line: #dcdcdc; --win: #1a7f37; --cost: #cf222e; --win-bg: #e6f4ea; --cost-bg: #fdecea; --pick: #0b5cad; --pick-bg: #e3eefb; --shadow: rgb(0 0 0 / 0.25);
   --text: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace; --summary: 36px;
@@ -28,14 +28,14 @@ main { min-width: 0; display: grid; gap: 40px; }
 .switch { display: flex; margin-left: auto; gap: 2px; font-family: var(--mono); }
 .switch button { font: inherit; border: 0; background: none; color: var(--muted); padding: 4px 6px; min-width: 24px; cursor: pointer; }
 .switch button[aria-pressed="true"] { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
-.grid { display: grid; grid-template-columns: 96px repeat(var(--count), minmax(0, 1fr)); }
+.grid { display: grid; grid-template-columns: 96px repeat(var(--shown), minmax(0, 1fr)); }
 @media (min-width: 701px) {
   .grid { grid-template-columns: 96px repeat(var(--shown), minmax(340px, 1fr)); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; scroll-padding-inline-start: calc(96px + 340px); }
   main { padding-bottom: calc(100vh - 48px); }
   .head > .grid { overflow-x: hidden; scrollbar-width: none; }
   .grid > * { position: relative; z-index: 0; }
   .grid > .l, .grid > .corner { position: sticky; left: 0; z-index: 2; background: var(--bg); }
-  .grid > [data-case="now"] { position: sticky; left: 96px; z-index: 2; background: var(--bg); box-shadow: 1px 0 0 var(--line); animation: stuck-left linear both; animation-timeline: scroll(nearest inline); animation-range: 0 16px; }
+  .grid > .base { position: sticky; left: 96px; z-index: 2; background: var(--bg); box-shadow: 1px 0 0 var(--line); animation: stuck-left linear both; animation-timeline: scroll(nearest inline); animation-range: 0 16px; }
 }
 @keyframes stuck-left {
   to { box-shadow: 1px 0 0 var(--line), 8px 0 8px -8px var(--shadow); }
@@ -68,16 +68,22 @@ kbd { white-space: nowrap; padding: 0.15em 0.35em !important; font-family: 'Cons
 .grid > .h { border-top: 0; font: 600 13px var(--mono); }
 .grid > .code { padding: 0; }
 .grid > .code .editor { border-left: 1px solid transparent; }
-.grid > .code + .code .editor { border-left-color: #444; }
+.grid > .code:not(.base) .editor { border-left-color: #444; }
 .l { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .v { font: 13px var(--mono); font-variant-numeric: tabular-nums; }
-.win { color: var(--win); }
-.cost { color: var(--cost); }
+.w > .delta { color: var(--win); }
+.c > .delta { color: var(--cost); }
+.grid > :is(.w, .c):not(.v) > .say { display: block; }
+.w:not(.v) > .say::before { content: "win"; color: var(--win); font-weight: 600; }
+.c:not(.v) > .say::before { content: "cost"; color: var(--cost); font-weight: 600; }
+:is(.w, .c):not(.v) > .say:not(:empty)::before { margin-right: 8px; }
 .grid > .w { background: var(--win-bg); }
 .grid > .c { background: var(--cost-bg); }
 .about { color: var(--muted); font-size: 13px; }
 .editor { min-height: 20px; }
-.say { font: 13px var(--text); color: var(--muted); padding: 6px 10px; }
+.diff { height: 400px; }
+.say { font: 13px var(--text); color: var(--muted); padding-top: 6px; }
+.code > .say { padding: 6px 10px; }
 .say:empty { display: none; }
 mark.tag { font: 600 11px var(--text); color: var(--pick); background: var(--pick-bg); border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
 .why { font: 12px var(--text); color: var(--muted); margin-top: 4px; }
@@ -110,7 +116,7 @@ details[open] summary { margin-bottom: 8px; }
   .rail { position: static; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; max-height: none; }
   .rail .topic { margin-top: 0; }
   .switch { display: flex; }
-  .grid { grid-template-columns: 1fr 1fr; }
+  .grid { grid-template-columns: repeat(var(--narrow), minmax(0, 1fr)); }
   .grid > .l { grid-column: 1 / -1; padding-bottom: 0; }
   .grid > *:not(.l):not(.h) { border-top: 0; }
   .grid > .corner { display: none; }
@@ -932,199 +938,6 @@ window.themeVs2019 =
         <fieldset><legend>Wrap lines · <kbd>Alt</kbd>+<kbd>Z</kbd></legend><label><input type="radio" name="wrap" value="off"> off</label><label><input type="radio" name="wrap" value="on"> on</label></fieldset>
     </form>
 
-  <section class="group" aria-label="Speed">
-  <section class="card" style="--count:7">
-    <header class="head">
-    <div class="top"><span class="num">1</span><span class="problem">UserService.ActiveNames: shorter loop</span>
-      <div class="switch"><button data-case="A" aria-pressed="false">A</button><button data-case="B" aria-pressed="false">B</button><button data-case="C" aria-pressed="false">C</button><button data-case="D" aria-pressed="false">D</button><button data-case="E" aria-pressed="false">E</button><button data-case="F" aria-pressed="false">F</button></div>
-    </div>
-    <div class="about">An 8-line loop with nested ifs for a one-line idea.</div>
-    <div class="grid">
-      <div class="h corner"></div>
-      <div class="h" data-case="now">Now · foreach + if</div>
-      <div class="h" data-case="A" data-recommended>A · Where + Select<div class="idea">One LINQ chain.</div><mark class="tag">recommended<span class="reason">Reads as the idea.</span></mark></div>
-      <div class="h" data-case="B">B · indexed for<div class="idea">List sized up front.</div></div>
-      <div class="h" data-case="C">C · FindAll + ConvertAll<div class="idea">List&lt;T&gt; methods, no LINQ.</div></div>
-      <div class="h" data-case="D">D · foreach + guard<div class="idea">continue instead of nesting.</div></div>
-      <div class="h" data-case="E">E · query syntax<div class="idea">from, where, select.</div></div>
-      <div class="h" data-case="F">F · collection expression<div class="idea">Spread into a list literal.</div></div>
-    </div>
-    </header>
-    <div class="grid">
-      <div class="l">code · UserService.cs</div>
-      <div class="code" data-case="now" data-source="c1now" data-language="csharp"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="A" data-base="c1now" data-source="c1a" data-language="csharp"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="B" data-base="c1now" data-source="c1b" data-language="csharp"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="C" data-base="c1now" data-source="c1c" data-language="csharp"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="D" data-base="c1now" data-source="c1d" data-language="csharp"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="E" data-base="c1now" data-source="c1e" data-language="csharp"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="F" data-base="c1now" data-source="c1f" data-language="csharp"><div class="editor"></div><div class="say"></div></div>
-
-      <div class="l">lines</div>
-      <div class="v" data-case="now">8</div>
-      <div class="v w" data-case="A">4 <span class="win">−4</span></div>
-      <div class="v" data-case="B">8</div>
-      <div class="v w" data-case="C">1 <span class="win">−7</span></div>
-      <div class="v w" data-case="D">6 <span class="win">−2</span></div>
-      <div class="v w" data-case="E">3 <span class="win">−5</span></div>
-      <div class="v w" data-case="F">1 <span class="win">−7</span></div>
-
-      <div class="l">catch</div>
-      <div data-case="now">none</div>
-      <div data-case="A">none</div>
-      <div class="c" data-case="B">needs an IList</div>
-      <div class="c" data-case="C">needs a List&lt;T&gt;</div>
-      <div class="c" data-case="D">extra continue statement</div>
-      <div class="c" data-case="E">second LINQ syntax</div>
-      <div class="c" data-case="F">needs C# 12</div>
-    </div>
-  </section>
-  </section>
-
-  <section class="group" aria-label="Screen">
-  <section class="card" style="--count:3">
-    <header class="head">
-    <div class="top"><span class="num">3</span><span class="problem">Sign-up form: error message is hard to see</span>
-      <div class="switch"><button data-case="A" aria-pressed="false">A</button><button data-case="B" aria-pressed="false">B</button></div>
-    </div>
-    <div class="about">The password error is pale beige, so people miss it.</div>
-    <div class="grid">
-      <div class="h corner"></div>
-      <div class="h" data-case="now">Now · beige</div>
-      <div class="h" data-case="A" data-recommended>A · soft red<div class="idea">Light red box, dark red text, thin border.</div><mark class="tag">recommended<span class="reason">Reads as an error, not a crash.</span></mark></div>
-      <div class="h" data-case="B">B · solid red<div class="idea">Solid red box, white text, no border.</div></div>
-    </div>
-    </header>
-    <div class="grid">
-      <div class="l">result</div>
-      <div data-case="now"><div class="alert now">Password is too short</div></div>
-      <div data-case="A"><div class="alert a">Password is too short</div></div>
-      <div data-case="B"><div class="alert b">Password is too short</div></div>
-
-      <div class="l">contrast</div>
-      <div class="v" data-case="now">2.1 : 1</div>
-      <div class="v w" data-case="A">7.4 : 1 <span class="win">+5.3</span></div>
-      <div class="v w" data-case="B">6.6 : 1 <span class="win">+4.5</span></div>
-
-      <div class="l">css · signup.css</div>
-      <div class="code" data-case="now" data-source="c3now" data-language="css"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="A" data-base="c3now" data-source="c3a" data-language="css"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="B" data-base="c3now" data-source="c3b" data-language="css"><div class="editor"></div><div class="say">Drops the border.</div></div>
-
-      <div class="l">reads as</div>
-      <div data-case="now">a hint</div>
-      <div data-case="A">an error</div>
-      <div class="c" data-case="B">a crash</div>
-    </div>
-  </section>
-  </section>
-
-  <section class="group" aria-label="Behaviour"></section>
-
-  <section class="group" aria-label="Structure">
-  <section class="card" style="--count:3">
-    <header class="head">
-    <div class="top"><span class="num">5</span><span class="problem">Billing: where invoice code lives</span>
-      <div class="switch"><button data-case="A" aria-pressed="false">A</button><button data-case="B" aria-pressed="false">B</button></div>
-    </div>
-    <div class="about">One invoice change touches three layer folders.</div>
-    <div class="grid">
-      <div class="h corner"></div>
-      <div class="h" data-case="now" data-recommended>Now · by layer<div class="idea">Controllers, services, repositories.</div><mark class="tag">recommended<span class="reason">Small module; a move costs more.</span></mark></div>
-      <div class="h" data-case="A">A · by feature<div class="idea">Everything of invoices in one folder.</div></div>
-      <div class="h" data-case="B">B · project per layer<div class="idea">Api, Domain, Data, Tests.</div></div>
-    </div>
-    </header>
-    <div class="grid">
-      <div class="l">tree · Billing/</div>
-      <div class="code" data-case="now" data-source="c5now" data-language="plaintext"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="A" data-base="c5now" data-source="c5a" data-language="plaintext"><div class="editor"></div><div class="say"></div></div>
-      <div class="code" data-case="B" data-base="c5now" data-source="c5b" data-language="plaintext"><div class="editor"></div><div class="say"></div></div>
-
-      <div class="l">folders per change</div>
-      <div class="v" data-case="now">3</div>
-      <div class="v w" data-case="A">1 <span class="win">−2</span></div>
-      <div class="v" data-case="B">3</div>
-
-      <div class="l">projects</div>
-      <div class="v" data-case="now">1</div>
-      <div class="v" data-case="A">1</div>
-      <div class="v c" data-case="B">4 <span class="cost">+3</span></div>
-
-      <div class="l">files moved</div>
-      <div class="v" data-case="now">0</div>
-      <div class="v c" data-case="A">4 <span class="cost">+4</span></div>
-      <div class="v c" data-case="B">4 <span class="cost">+4</span></div>
-    </div>
-  </section>
-  </section>
-
-  <section class="group" aria-label="Flow">
-  <section class="card" style="--count:3">
-    <header class="head">
-    <div class="top"><span class="num">6</span><span class="problem">Sign-up: when the welcome email is sent</span>
-      <div class="switch"><button data-case="A" aria-pressed="false">A</button><button data-case="B" aria-pressed="false">B</button></div>
-    </div>
-    <div class="about">The email is sent inside the request; a slow mail server stalls sign-up.</div>
-    <div class="grid">
-      <div class="h corner"></div>
-      <div class="h" data-case="now">Now · send inline</div>
-      <div class="h" data-case="A" data-recommended>A · outbox table<div class="idea">Saved with the user, sent by a worker.</div><mark class="tag">recommended<span class="reason">Fast and never lost.</span></mark></div>
-      <div class="h" data-case="B">B · fire and forget<div class="idea">Task.Run after the response.</div></div>
-    </div>
-    </header>
-    <div class="grid">
-      <div class="l">flow</div>
-      <div data-case="now"><svg class="flow" viewBox="0 0 320 64" role="img" aria-label="Request, save user, send email, response, in one line">
-        <rect x="1" y="8" width="70" height="26" rx="4"/><text x="36" y="25">Request</text>
-        <rect x="83" y="8" width="70" height="26" rx="4"/><text x="118" y="25">Save user</text>
-        <rect x="165" y="8" width="70" height="26" rx="4"/><text x="200" y="25">Send email</text>
-        <rect x="247" y="8" width="70" height="26" rx="4"/><text x="282" y="25">Response</text>
-        <path d="M71 21h12M153 21h12M235 21h12"/>
-      </svg></div>
-      <div data-case="A"><svg class="flow" viewBox="0 0 320 64" role="img" aria-label="Request, save user and outbox, response; a worker sends the email later">
-        <rect x="1" y="8" width="70" height="26" rx="4"/><text x="36" y="25">Request</text>
-        <rect x="83" y="8" width="152" height="26" rx="4"/><text x="159" y="25">Save user + outbox row</text>
-        <rect x="247" y="8" width="70" height="26" rx="4"/><text x="282" y="25">Response</text>
-        <rect x="165" y="38" width="70" height="24" rx="4" class="later"/><text x="200" y="54">Worker: email</text>
-        <path d="M71 21h12M235 21h12"/><path class="later" d="M159 34v16h6"/>
-      </svg></div>
-      <div data-case="B"><svg class="flow" viewBox="0 0 320 64" role="img" aria-label="Request, save user, response; a background task sends the email">
-        <rect x="1" y="8" width="70" height="26" rx="4"/><text x="36" y="25">Request</text>
-        <rect x="83" y="8" width="70" height="26" rx="4"/><text x="118" y="25">Save user</text>
-        <rect x="165" y="8" width="70" height="26" rx="4"/><text x="200" y="25">Response</text>
-        <rect x="165" y="38" width="70" height="24" rx="4" class="later"/><text x="200" y="54">Task: email</text>
-        <path d="M71 21h12M153 21h12"/><path class="later" d="M118 34v16h47"/>
-      </svg></div>
-
-      <div class="l">sign-up time</div>
-      <div class="v" data-case="now">2.1 s</div>
-      <div class="v w" data-case="A">0.12 s <span class="win">−1.98</span></div>
-      <div class="v w" data-case="B">0.11 s <span class="win">−1.99</span></div>
-
-      <div class="l">crash after save</div>
-      <div data-case="now">email sent</div>
-      <div data-case="A">email sent</div>
-      <div class="c" data-case="B">email lost</div>
-    </div>
-  </section>
-  </section>
-
-  <details class="group" aria-label="Solved">
-    <summary>Solved · 10</summary>
-    <div class="solved">
-      <div><b>7</b>What a card holds: number, problem, wins, costs and a recommendation.</div>
-      <div><b>8</b>How things are named: problems 1, 2, 3 and solutions A, B, C, so "1A" is one cell.</div>
-      <div><b>9</b>Card layout: one column per solution with Now first, one row per thing that changes.</div>
-      <div><b>10</b>Where numbers go: as table rows, green for a win and red for a cost.</div>
-      <div><b>11</b>How code is shown: one VS Code diff strip in a VS Code theme.</div>
-      <div><b>12</b>How cards are grouped: topics in the left rail, solved ones folded at the bottom.</div>
-      <div><b>13</b>How many solutions a card holds: every real one; columns keep 340px and scroll, Now and the labels pinned.</div>
-      <div><b>14</b>Where the idea goes: the column title, a grey description under it, the reason inside the recommended tag.</div>
-      <div><b>15</b>What the settings start at: description under title, reason shown, wrap off; <kbd>Alt</kbd>+<kbd>Z</kbd> toggles wrap.</div>
-      <div><b>16</b>How much prose: ~25 words per card; code, results and numbers carry the rest.</div>
-    </div>
-  </details>
   <button class="answer" type="button">Copy</button>
 </main>
 
@@ -1135,6 +948,61 @@ window.themeVs2019 =
       "topic": "Speed",
       "cards": [
         {
+          "number": 1,
+          "problem": "UserService.ActiveNames: shorter loop",
+          "about": "An 8-line loop with nested ifs for a one-line idea.",
+          "solutions": {
+            "now": { "title": "foreach + if" },
+            "A": { "title": "Where + Select", "idea": "One LINQ chain.", "recommended": "Reads as the idea, half the memory." },
+            "B": { "title": "indexed for", "idea": "List sized up front." },
+            "C": { "title": "FindAll + ConvertAll", "idea": "List<T> methods, no LINQ." },
+            "D": { "title": "foreach + guard", "idea": "continue instead of nesting." },
+            "E": { "title": "query syntax", "idea": "from, where, select." },
+            "F": { "title": "collection expression", "idea": "Spread into a list literal." }
+          },
+          "rows": [
+            {
+              "kind": "code",
+              "label": "code · UserService.cs",
+              "language": "csharp",
+              "rank": [["A", "C", "F"], ["D", "E"], ["now", "B"]],
+              "now": "var names = new List<string>();\nforeach (var user in users)\n{\n    if (user.IsActive)\n    {\n        names.Add(user.Name);\n    }\n}",
+              "A": "var names = users\n    .Where(user => user.IsActive)\n    .Select(user => user.Name)\n    .ToList();",
+              "B": "var names = new List<string>(users.Count);\nfor (var index = 0; index < users.Count; index++)\n{\n    if (users[index].IsActive)\n    {\n        names.Add(users[index].Name);\n    }\n}",
+              "C": "var names = users.FindAll(user => user.IsActive).ConvertAll(user => user.Name);",
+              "D": [{ "old": "    if (user.IsActive)\n    {\n        names.Add(user.Name);\n    }", "new": "    if (!user.IsActive) continue;\n    names.Add(user.Name);" }],
+              "E": "var names = (from user in users\n             where user.IsActive\n             select user.Name).ToList();",
+              "F": "List<string> names = [.. users.Where(user => user.IsActive).Select(user => user.Name)];",
+              "say": { "E": "A second LINQ syntax in the project." }
+            },
+            {
+              "kind": "output",
+              "label": "output · users is an IEnumerable",
+              "rank": [["now", "A", "D", "E", "F"], ["B", "C"]],
+              "now": "Ada",
+              "A": "Ada",
+              "B": "error CS0021: Cannot apply indexing with [] to an expression of type 'IEnumerable<User>'",
+              "C": "error CS1061: 'IEnumerable<User>' does not contain a definition for 'FindAll'",
+              "D": "Ada",
+              "E": "Ada",
+              "F": "Ada"
+            },
+            {
+              "kind": "output",
+              "label": "output · build with C# 11",
+              "rank": [["now", "A", "B", "C", "D", "E"], ["F"]],
+              "now": "Build succeeded.",
+              "A": "Build succeeded.",
+              "B": "Build succeeded.",
+              "C": "Build succeeded.",
+              "D": "Build succeeded.",
+              "E": "Build succeeded.",
+              "F": "error CS9058: Feature 'collection expressions' is not available in C# 11.0."
+            },
+            { "kind": "number", "label": "allocated, 1000 users", "unit": "B", "better": "lower", "now": 8384, "A": 4208, "B": 8056, "C": 12440, "D": 8384, "E": 4208, "F": 4208 }
+          ]
+        },
+        {
           "number": 2,
           "problem": "InvoicePdf.Download: renders on every request",
           "about": "Each download renders the PDF again, 840 ms per click.",
@@ -1144,9 +1012,63 @@ window.themeVs2019 =
             "B": { "title": "disk cache", "idea": "One file per invoice under cache/." }
           },
           "rows": [
+            {
+              "kind": "code",
+              "label": "code · InvoicePdf.cs",
+              "language": "csharp",
+              "rank": [["now"], ["A", "B"]],
+              "now": "return Render(invoice);",
+              "A": "var key = (invoice.Id, invoice.Version);\nreturn cache.GetOrCreate(key, entry => Render(invoice));",
+              "B": "var path = $\"cache/{invoice.Id}.pdf\";\nif (!File.Exists(path)) File.WriteAllBytes(path, Render(invoice));\nreturn File.ReadAllBytes(path);",
+              "say": { "A": "Lost on restart.", "B": "Files need a cleanup job." }
+            },
+            {
+              "kind": "output",
+              "label": "output · download, edit to 250, download",
+              "rank": [["now", "A"], ["B"]],
+              "now": "Total: 200\nTotal: 250",
+              "A": "Total: 200\nTotal: 250",
+              "B": "Total: 200\nTotal: 200",
+              "say": { "B": "Stale until the file is deleted." }
+            },
             { "kind": "number", "label": "time per download", "unit": "ms", "better": "lower", "now": 840, "A": 3, "B": 41 },
-            { "kind": "number", "label": "memory", "unit": "MB", "better": "lower", "now": 0, "A": 38, "B": 0 },
-            { "label": "after an edit", "now": "always fresh", "A": "fresh: version in key", "B": { "text": "stale until purged", "mark": "cost" } }
+            { "kind": "number", "label": "memory", "unit": "MB", "better": "lower", "now": 0, "A": 38, "B": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Screen",
+      "cards": [
+        {
+          "number": 3,
+          "problem": "Sign-up form: error message is hard to see",
+          "about": "The password error is pale beige, so people miss it.",
+          "solutions": {
+            "now": { "title": "beige" },
+            "A": { "title": "soft red", "idea": "Light red box, dark red text, thin border.", "recommended": "Reads as an error, not a crash." },
+            "B": { "title": "solid red", "idea": "Solid red box, white text, no border." }
+          },
+          "rows": [
+            {
+              "kind": "code",
+              "label": "code · signup.css",
+              "language": "css",
+              "rank": [["now", "A", "B"]],
+              "now": ".alert {\n    background: #fff4e5;\n    color: #b0a08a;\n    border: 1px solid #f3e3c7;\n}",
+              "A": [{ "old": "#fff4e5", "new": "#fdecea" }, { "old": "#b0a08a", "new": "#8a1c12" }, { "old": "#f3e3c7", "new": "#f5c2bc" }],
+              "B": [{ "old": "#fff4e5", "new": "#b42318" }, { "old": "#b0a08a", "new": "#ffffff" }, { "old": "\n    border: 1px solid #f3e3c7;", "new": "" }]
+            },
+            {
+              "kind": "result",
+              "label": "result · short password",
+              "rank": [["A"], ["B"], ["now"]],
+              "now": "<div class='alert now'>Password is too short</div>",
+              "A": "<div class='alert a'>Password is too short</div>",
+              "B": "<div class='alert b'>Password is too short</div>",
+              "say": { "now": "Reads as a hint.", "A": "Reads as an error.", "B": "Seen, but reads as a crash." }
+            },
+            { "kind": "number", "label": "contrast", "unit": ": 1", "better": "higher", "now": 2.3, "A": 8.1, "B": 6.6 }
           ]
         }
       ]
@@ -1164,94 +1086,120 @@ window.themeVs2019 =
             "B": { "title": "letter table", "idea": "A hand-written map per letter." }
           },
           "rows": [
-            { "kind": "output", "label": "output · Crème brûlée!", "now": "crm-brle", "A": { "text": "creme-brulee", "mark": "win" }, "B": { "text": "creme-brulee", "mark": "win" } },
-            { "kind": "output", "label": "output · Straße 5", "now": "strae-5", "A": "strae-5", "B": { "text": "strasse-5", "mark": "win" } },
             {
               "kind": "code",
               "label": "code · Slug.cs",
               "language": "csharp",
+              "rank": [["now", "A"], ["B"]],
               "now": "var slug = new string(title.ToLowerInvariant()\n    .Where(character => character < 128)\n    .ToArray());\nreturn Regex.Replace(slug, \"[^a-z0-9]+\", \"-\").Trim('-');",
-              "A": [
-                { "old": "title.ToLowerInvariant()", "new": "title.Normalize(NormalizationForm.FormD).ToLowerInvariant()" },
-                { "old": "    .Where(character => character < 128)", "new": "    .Where(character => CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)\n    .Where(character => character < 128)" }
-              ],
-              "B": [
-                { "old": "new string(title.ToLowerInvariant()\n    .Where(character => character < 128)\n    .ToArray());", "new": "string.Concat(title.ToLowerInvariant().Select(Letters.Transliterate));" }
-              ],
+              "A": [{ "old": "title.ToLowerInvariant()", "new": "title.Normalize(NormalizationForm.FormD).ToLowerInvariant()" }],
+              "B": [{ "old": "new string(title.ToLowerInvariant()\n    .Where(character => character < 128)\n    .ToArray());", "new": "string.Concat(title.ToLowerInvariant().Select(Letters.Transliterate));" }],
               "say": { "B": "Letters is a new 60-entry table." }
             },
-            { "kind": "number", "label": "lines incl. tables", "better": "lower", "now": 4, "A": 5, "B": 62 }
+            { "kind": "output", "label": "output · Crème brûlée!", "rank": [["A", "B"], ["now"]], "now": "crme-brle", "A": "creme-brulee", "B": "creme-brulee" },
+            { "kind": "output", "label": "output · Straße 5", "rank": [["B"], ["now", "A"]], "now": "strae-5", "A": "strae-5", "B": "strasse-5" },
+            { "kind": "number", "label": "lines incl. tables", "better": "lower", "now": 4, "A": 4, "B": 62 }
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Structure",
+      "cards": [
+        {
+          "number": 5,
+          "problem": "Billing: where invoice code lives",
+          "about": "One invoice change touches three layer folders.",
+          "solutions": {
+            "now": { "title": "by layer", "idea": "Controllers, services, repositories.", "recommended": "Small module; a move costs more." },
+            "A": { "title": "by feature", "idea": "Everything of invoices in one folder." },
+            "B": { "title": "project per layer", "idea": "Api, Domain, Data." }
+          },
+          "rows": [
+            {
+              "kind": "code",
+              "label": "tree · Billing/",
+              "rank": [["now", "A", "B"]],
+              "now": "Billing/\n  Controllers/InvoiceController.cs\n  Services/InvoiceService.cs\n  Repositories/InvoiceRepository.cs\n  Models/Invoice.cs",
+              "A": "Billing/\n  Features/Invoices/\n    InvoiceEndpoint.cs\n    InvoiceHandler.cs\n    InvoiceRepository.cs\n    Invoice.cs",
+              "B": "Billing.Api/InvoiceController.cs\nBilling.Domain/InvoiceService.cs\nBilling.Domain/Invoice.cs\nBilling.Data/InvoiceRepository.cs"
+            },
+            {
+              "kind": "output",
+              "label": "output · controller calls the repository",
+              "rank": [["B"], ["now", "A"]],
+              "now": "Build succeeded.",
+              "A": "Build succeeded.",
+              "B": "error CS0246: The type or namespace name 'InvoiceRepository' could not be found",
+              "say": { "B": "The build guards the layers." }
+            },
+            { "kind": "number", "label": "folders per change", "better": "lower", "now": 3, "A": 1, "B": 3 },
+            { "kind": "number", "label": "projects", "better": "lower", "now": 1, "A": 1, "B": 3 },
+            { "kind": "number", "label": "files moved", "better": "lower", "now": 0, "A": 4, "B": 4 }
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "Flow",
+      "cards": [
+        {
+          "number": 6,
+          "problem": "Sign-up: when the welcome email is sent",
+          "about": "The email is sent inside the request; a slow mail server stalls sign-up.",
+          "solutions": {
+            "now": { "title": "send inline" },
+            "A": { "title": "outbox table", "idea": "Saved with the user, sent by a worker.", "recommended": "Fast and never lost." },
+            "B": { "title": "fire and forget", "idea": "Task.Run after the response." }
+          },
+          "rows": [
+            {
+              "kind": "code",
+              "label": "code · SignUp.cs",
+              "language": "csharp",
+              "rank": [["now", "B"], ["A"]],
+              "now": "users.Add(user);\nawait database.SaveChangesAsync();\nawait mail.SendWelcomeAsync(user);",
+              "A": [{ "old": "users.Add(user);", "new": "users.Add(user);\noutbox.Add(new WelcomeEmail(user.Id));" }, { "old": "\nawait mail.SendWelcomeAsync(user);", "new": "" }],
+              "B": [{ "old": "await mail.SendWelcomeAsync(user);", "new": "_ = Task.Run(() => mail.SendWelcomeAsync(user));" }],
+              "say": { "A": "Needs a table and a worker." }
+            },
+            {
+              "kind": "result",
+              "label": "result · flow",
+              "rank": [["A", "B"], ["now"]],
+              "now": "<svg class='flow' viewBox='0 0 320 64' role='img' aria-label='Request, save user, send email, response, in one line'><rect x='1' y='8' width='70' height='26' rx='4'/><text x='36' y='25'>Request</text><rect x='83' y='8' width='70' height='26' rx='4'/><text x='118' y='25'>Save user</text><rect x='165' y='8' width='70' height='26' rx='4'/><text x='200' y='25'>Send email</text><rect x='247' y='8' width='70' height='26' rx='4'/><text x='282' y='25'>Response</text><path d='M71 21h12M153 21h12M235 21h12'/></svg>",
+              "A": "<svg class='flow' viewBox='0 0 320 64' role='img' aria-label='Request, save user and outbox, response; a worker sends the email later'><rect x='1' y='8' width='70' height='26' rx='4'/><text x='36' y='25'>Request</text><rect x='83' y='8' width='152' height='26' rx='4'/><text x='159' y='25'>Save user + outbox row</text><rect x='247' y='8' width='70' height='26' rx='4'/><text x='282' y='25'>Response</text><rect x='165' y='38' width='70' height='24' rx='4' class='later'/><text x='200' y='54'>Worker: email</text><path d='M71 21h12M235 21h12'/><path class='later' d='M159 34v16h6'/></svg>",
+              "B": "<svg class='flow' viewBox='0 0 320 64' role='img' aria-label='Request, save user, response; a background task sends the email'><rect x='1' y='8' width='70' height='26' rx='4'/><text x='36' y='25'>Request</text><rect x='83' y='8' width='70' height='26' rx='4'/><text x='118' y='25'>Save user</text><rect x='165' y='8' width='70' height='26' rx='4'/><text x='200' y='25'>Response</text><rect x='165' y='38' width='70' height='24' rx='4' class='later'/><text x='200' y='54'>Task: email</text><path d='M71 21h12M153 21h12'/><path class='later' d='M118 34v16h47'/></svg>"
+            },
+            {
+              "kind": "output",
+              "label": "output · restart right after the response",
+              "rank": [["now", "A"], ["B"]],
+              "now": "user saved\nemail sent",
+              "A": "user saved\nemail sent",
+              "B": "user saved\nemail lost",
+              "say": { "A": "Sent after the restart." }
+            },
+            { "kind": "number", "label": "sign-up time", "unit": "s", "better": "lower", "now": 2.1, "A": 0.12, "B": 0.11 }
           ]
         }
       ]
     }
+  ],
+  "solved": [
+    { "number": 7, "text": "What a card holds: number, problem, wins, costs and a recommendation." },
+    { "number": 8, "text": "How things are named: problems 1, 2, 3 and solutions A, B, C, so \"1A\" is one cell." },
+    { "number": 9, "text": "Card layout: one column per solution with Now first, one row per thing that changes." },
+    { "number": 10, "text": "Where numbers go: as table rows, green for a win and red for a cost." },
+    { "number": 11, "text": "How code is shown: one VS Code diff strip in a VS Code theme." },
+    { "number": 12, "text": "How cards are grouped: topics in the left rail, solved ones folded at the bottom." },
+    { "number": 13, "text": "How many solutions a card holds: every real one; columns keep 340px and scroll, the base and the labels pinned." },
+    { "number": 14, "text": "Where the idea goes: the column title, a grey description under it, the reason inside the recommended tag." },
+    { "number": 15, "text": "What the settings start at: description under title, reason shown, wrap off; Alt+Z toggles wrap." },
+    { "number": 16, "text": "How much prose: ~25 words per card; code, results and numbers carry the rest." }
   ]
 }
 </script>
-
-<script type="text/plain" id="c1now">var names = new List<string>();
-foreach (var user in users)
-{
-    if (user.IsActive)
-    {
-        names.Add(user.Name);
-    }
-}</script>
-<script type="text/plain" id="c1a">var names = users
-    .Where(user => user.IsActive)
-    .Select(user => user.Name)
-    .ToList();</script>
-<script type="text/plain" id="c1b">var names = new List<string>(users.Count);
-for (var index = 0; index < users.Count; index++)
-{
-    if (users[index].IsActive)
-    {
-        names.Add(users[index].Name);
-    }
-}</script>
-<script type="text/plain" id="c1c">var names = users.FindAll(user => user.IsActive).ConvertAll(user => user.Name);</script>
-<script type="text/plain" id="c1d">var names = new List<string>();
-foreach (var user in users)
-{
-    if (!user.IsActive) continue;
-    names.Add(user.Name);
-}</script>
-<script type="text/plain" id="c1e">var names = (from user in users
-             where user.IsActive
-             select user.Name).ToList();</script>
-<script type="text/plain" id="c1f">List<string> names = [.. users.Where(user => user.IsActive).Select(user => user.Name)];</script>
-
-<script type="text/plain" id="c3now">.alert {
-    background: #fff4e5;
-    color: #b0a08a;
-    border: 1px solid #f3e3c7;
-}</script>
-<script type="text/plain" id="c3a">.alert {
-    background: #fdecea;
-    color: #8a1c12;
-    border: 1px solid #f5c2bc;
-}</script>
-<script type="text/plain" id="c3b">.alert {
-    background: #b42318;
-    color: #ffffff;
-}</script>
-
-
-<script type="text/plain" id="c5now">Billing/
-  Controllers/InvoiceController.cs
-  Services/InvoiceService.cs
-  Repositories/InvoiceRepository.cs
-  Models/Invoice.cs</script>
-<script type="text/plain" id="c5a">Billing/
-  Features/Invoices/
-    InvoiceEndpoint.cs
-    InvoiceHandler.cs
-    InvoiceRepository.cs
-    Invoice.cs</script>
-<script type="text/plain" id="c5b">Billing.Api/InvoiceController.cs
-Billing.Domain/InvoiceService.cs
-Billing.Domain/Invoice.cs
-Billing.Data/InvoiceRepository.cs</script>
 
 <script>
 class Settings {
@@ -1302,7 +1250,156 @@ class Settings {
     });
   }
 }
-Settings.start(document.forms.settings);
+class Row {
+  static #kinds = ["code", "output", "number", "result"];
+  #data;
+  #letters;
+  #id;
+
+  constructor(data, letters, id) {
+    this.#data = data;
+    this.#letters = letters;
+    this.#id = id;
+  }
+
+  get id() {
+    return this.#id;
+  }
+
+  get kind() {
+    return this.#data.kind;
+  }
+
+  get label() {
+    return this.#data.label;
+  }
+
+  get language() {
+    return this.#data.language ?? "plaintext";
+  }
+
+  get unit() {
+    const { unit } = this.#data;
+    return unit === undefined ? "" : ` ${unit}`;
+  }
+
+  say(letter) {
+    return this.#data.say?.[letter] ?? "";
+  }
+
+  value(letter) {
+    return this.#data[letter];
+  }
+
+  text(letter) {
+    const cell = this.#data[letter] ?? "";
+    if (!Array.isArray(cell)) return String(cell);
+    return cell.reduce((text, edit) => text.replace(edit.old, () => edit.new), String(this.#data.now));
+  }
+
+  #levels() {
+    const data = this.#data;
+    if (data.kind !== "number") return new Map((data.rank ?? []).flatMap((tie, level) => tie.map(letter => [letter, level])));
+    const sign = data.better === "higher" ? -1 : 1;
+    return new Map(this.#letters.map(letter => [letter, sign * data[letter]]));
+  }
+
+  level(letter) {
+    return this.#levels().get(letter) ?? null;
+  }
+
+  beats(letter, letter2) {
+    const level = this.level(letter);
+    const level2 = this.level(letter2);
+    return level !== null && level2 !== null && level < level2;
+  }
+
+  *#edits() {
+    for (const letter of this.#letters) {
+      const cell = this.#data[letter];
+      if (!Array.isArray(cell)) continue;
+      let text = String(this.#data.now);
+      for (const edit of cell) {
+        const found = text.split(edit.old).length - 1;
+        if (found !== 1) yield `${letter} old text found ${found} times: ${edit.old}`;
+        text = text.replace(edit.old, () => edit.new);
+      }
+    }
+  }
+
+  *#number() {
+    const { better } = this.#data;
+    if (better !== "lower" && better !== "higher") yield `better is "${better}", expected lower or higher`;
+    for (const letter of this.#letters) {
+      if (typeof this.#data[letter] !== "number") yield `${letter} is not a number`;
+    }
+  }
+
+  *#rank() {
+    const letters = this.#letters;
+    const { rank } = this.#data;
+    if (rank === undefined) return yield "no rank";
+    const ranked = rank.flat();
+    if (ranked.toSorted().join() !== letters.toSorted().join()) yield `rank holds ${ranked.join(", ")}, columns are ${letters.join(", ")}`;
+    for (const [index, letter] of letters.entries()) {
+      for (const letter2 of letters.slice(index + 1)) {
+        if (this.text(letter) === this.text(letter2) && this.level(letter) !== this.level(letter2)) yield `${letter} and ${letter2} are equal but ranked differently`;
+      }
+    }
+  }
+
+  *mistakes() {
+    const { kind } = this;
+    const letters = this.#letters;
+    if (!Row.#kinds.includes(kind)) return yield `kind is "${kind}", expected ${Row.#kinds.join(", ")}`;
+    const missing = letters.filter(letter => this.#data[letter] === undefined);
+    if (missing.length > 0) return yield `no cell for ${missing.join(", ")}`;
+    yield* this.#edits();
+    if (kind === "number") yield* this.#number();
+    else yield* this.#rank();
+    if (new Set(letters.map(letter => this.text(letter))).size === 1) yield "every cell is equal, so it shows no diff";
+    else if (kind !== "code" && new Set(letters.map(letter => this.level(letter))).size === 1) yield "a result row ranks everything equal";
+  }
+}
+
+class Check {
+  static #rows(rows, letters, best) {
+    const mistakes = rows.flatMap(row => [...row.mistakes()].map(mistake => `row "${row.label}": ${mistake}`));
+    if (!rows.some(row => row.kind === "output" || row.kind === "result")) mistakes.push("no output or result row: show what each solution gives");
+    for (const letter of letters.filter(letter => letter !== "now")) {
+      if (!rows.some(row => row.beats(letter, "now"))) mistakes.push(`${letter} never beats Now: drop it, or add the row with its win`);
+      if (best === null || letter === best) continue;
+      if (!rows.some(row => row.beats(best, letter))) mistakes.push(`${letter} never loses to the recommended ${best}: add the row with its cost`);
+    }
+    return mistakes;
+  }
+
+  static card(card, rows) {
+    const letters = Object.keys(card.solutions);
+    const mistakes = [];
+    if (letters[0] !== "now" || letters.length < 2) mistakes.push(`columns are ${letters.join(", ")}, expected now first, then A, B…`);
+    const recommended = letters.filter(letter => card.solutions[letter].recommended !== undefined);
+    if (recommended.length !== 1) mistakes.push(`${recommended.length} recommended columns, expected 1`);
+    return [...mistakes, ...Check.#rows(rows, letters, recommended[0] ?? null)].map(mistake => `card ${card.number}: ${mistake}`);
+  }
+
+  static numbers(deck) {
+    const numbers = [...deck.groups.flatMap(group => group.cards), ...deck.solved ?? []].map(item => item.number);
+    const twice = numbers.filter((number, index) => numbers.indexOf(number) !== index);
+    return twice.length === 0 ? [] : [`numbers used twice: ${[...new Set(twice)].join(", ")}`];
+  }
+
+  static show(main, mistakes) {
+    if (mistakes.length === 0) return;
+    const asideCheck = document.createElement("aside");
+    asideCheck.className = "check";
+    asideCheck.setAttribute("role", "alert");
+    const ulMistakes = document.createElement("ul");
+    for (const mistake of mistakes) ulMistakes.append(Object.assign(document.createElement("li"), { textContent: mistake }));
+    asideCheck.append(Object.assign(document.createElement("b"), { textContent: `${mistakes.length} mistakes on this page` }), ulMistakes);
+    main.prepend(asideCheck);
+  }
+}
 
 class Renderer {
   static #element(tag, name, text) {
@@ -1312,12 +1409,12 @@ class Renderer {
     return element;
   }
 
-  static #fail(errors, card, message) {
-    errors.push(`card ${card.number}: ${message}`);
+  static #title(letter) {
+    return letter === "now" ? "Now" : letter;
   }
 
   static #head(letter, solution) {
-    const divHead = Renderer.#element("div", "h", `${letter === "now" ? "Now" : letter} · ${solution.title}`);
+    const divHead = Renderer.#element("div", "h", `${Renderer.#title(letter)} · ${solution.title}`);
     divHead.dataset.case = letter;
     if (solution.idea !== undefined) divHead.append(Renderer.#element("div", "idea", solution.idea));
     if (solution.recommended === undefined) return divHead;
@@ -1328,215 +1425,119 @@ class Renderer {
     return divHead;
   }
 
-  static #delta(value, base) {
-    const delta = Number((value - base).toFixed(10));
-    if (delta < 0) return `−${-delta}`;
-    return `+${delta}`;
-  }
-
-  static #number(row, value, base) {
-    const unit = row.unit === undefined ? "" : ` ${row.unit}`;
-    const divCell = Renderer.#element("div", "v", `${value}${unit}`);
-    if (value === base) return divCell;
-    const better = row.better === "higher" ? value > base : value < base;
-    divCell.classList.add(better ? "w" : "c");
-    divCell.append(" ", Renderer.#element("span", better ? "win" : "cost", Renderer.#delta(value, base)));
-    return divCell;
-  }
-
-  static #text(row, cell) {
-    const text = typeof cell === "string" ? cell : cell.text;
-    const divCell = Renderer.#element("div", row.kind === "output" ? "v" : null, text);
-    if (cell.mark === "win") divCell.classList.add("w");
-    if (cell.mark === "cost") divCell.classList.add("c");
-    return divCell;
-  }
-
-  static #result(cell) {
-    const divCell = Renderer.#element("div", null, null);
-    divCell.setHTMLUnsafe(cell);
-    return divCell;
-  }
-
-  static #edit(card, letter, text, edits, errors) {
-    let result = text;
-    for (const { old, new: replacement } of edits) {
-      const found = result.split(old).length - 1;
-      if (found !== 1) {
-        Renderer.#fail(errors, card, `${letter} old text found ${found} times: ${old}`);
-        continue;
-      }
-      result = result.replace(old, () => replacement);
-    }
-    return result;
-  }
-
-  static #code(card, row, letter, cell, errors) {
-    const id = `card${card.number}-${card.rows.indexOf(row)}-${letter}`;
-    const text = Array.isArray(cell) ? Renderer.#edit(card, letter, row.now, cell, errors) : cell;
-    const scriptSource = Renderer.#element("script", null, text);
+  static #code(row, letter) {
+    const scriptSource = Renderer.#element("script", null, row.text(letter));
     scriptSource.type = "text/plain";
-    scriptSource.id = id;
+    scriptSource.id = `${row.id}-${letter}`;
     document.body.append(scriptSource);
     const divCell = Renderer.#element("div", "code", null);
-    divCell.dataset.source = id;
+    divCell.dataset.source = scriptSource.id;
     divCell.dataset.language = row.language;
-    if (letter !== "now") divCell.dataset.base = `card${card.number}-${card.rows.indexOf(row)}-now`;
-    divCell.append(Renderer.#element("div", "editor", null), Renderer.#element("div", "say", row.say?.[letter] ?? ""));
+    divCell.append(Renderer.#element("div", "editor", null));
     return divCell;
   }
 
-  static #cell(card, row, letter, errors) {
-    const divCell = Renderer.#build(card, row, letter, errors);
+  static #number(row, letter) {
+    const value = row.value(letter);
+    const divCell = Renderer.#element("div", "v", `${value}${row.unit} `);
+    divCell.dataset.value = value;
+    divCell.append(Renderer.#element("span", "delta", null));
+    return divCell;
+  }
+
+  static #result(row, letter) {
+    const divCell = Renderer.#element("div", null, null);
+    divCell.setHTMLUnsafe(row.text(letter));
+    return divCell;
+  }
+
+  static #build(row, letter) {
+    switch (row.kind) {
+    case "number": return Renderer.#number(row, letter);
+    case "result": return Renderer.#result(row, letter);
+    default: return Renderer.#code(row, letter);
+    }
+  }
+
+  static #cell(row, letter) {
+    const divCell = Renderer.#build(row, letter);
     divCell.dataset.case = letter;
+    divCell.dataset.row = row.id;
+    const level = row.level(letter);
+    if (level !== null) divCell.dataset.level = level;
+    divCell.append(Renderer.#element("div", "say", row.say(letter)));
     return divCell;
   }
 
-  static #build(card, row, letter, errors) {
-    const cell = row[letter];
-    if (cell === undefined) {
-      Renderer.#fail(errors, card, `row "${row.label}" has no cell for ${letter}`);
-      return Renderer.#element("div", null, null);
-    }
-    switch (row.kind ?? "text") {
-    case "number": return Renderer.#number(row, cell, row.now);
-    case "code": return Renderer.#code(card, row, letter, cell, errors);
-    case "result": return Renderer.#result(cell);
-    default: return Renderer.#text(row, cell);
-    }
-  }
-
-  static #card(card, errors) {
-    const letters = Object.keys(card.solutions);
-    const sectionCard = Renderer.#element("section", "card", null);
-    sectionCard.style.setProperty("--count", String(letters.length));
-    const headerCard = Renderer.#element("header", "head", null);
-    const divTop = Renderer.#element("div", "top", null);
+  static #switch(letters) {
     const divSwitch = Renderer.#element("div", "switch", null);
-    for (const letter of letters.filter(letter => letter !== "now")) {
-      const buttonCase = Renderer.#element("button", null, letter);
+    for (const letter of letters) {
+      const buttonCase = Renderer.#element("button", null, Renderer.#title(letter));
       buttonCase.dataset.case = letter;
-      buttonCase.setAttribute("aria-pressed", "false");
       divSwitch.append(buttonCase);
     }
-    divTop.append(Renderer.#element("span", "num", String(card.number)), Renderer.#element("span", "problem", card.problem), divSwitch);
+    return divSwitch;
+  }
+
+  static #card(card, rows) {
+    const letters = Object.keys(card.solutions);
+    const sectionCard = Renderer.#element("section", "card", null);
+    const headerCard = Renderer.#element("header", "head", null);
+    const divTop = Renderer.#element("div", "top", null);
+    divTop.append(Renderer.#element("span", "num", String(card.number)), Renderer.#element("span", "problem", card.problem), Renderer.#switch(letters));
     const divHeads = Renderer.#element("div", "grid", null);
     divHeads.append(Renderer.#element("div", "h corner", null), ...letters.map(letter => Renderer.#head(letter, card.solutions[letter])));
     headerCard.append(divTop, Renderer.#element("div", "about", card.about), divHeads);
     const divRows = Renderer.#element("div", "grid", null);
-    for (const row of card.rows) divRows.append(Renderer.#element("div", "l", row.label), ...letters.map(letter => Renderer.#cell(card, row, letter, errors)));
+    for (const row of rows) divRows.append(Renderer.#element("div", "l", row.label), ...letters.map(letter => Renderer.#cell(row, letter)));
     sectionCard.append(headerCard, divRows);
     return sectionCard;
   }
 
-  static #group(main, topic) {
-    const found = [...main.querySelectorAll(":scope > section.group")].find(sectionGroup => sectionGroup.ariaLabel === topic);
-    if (found !== undefined) return found;
+  static #group(group, mistakes) {
     const sectionGroup = Renderer.#element("section", "group", null);
-    sectionGroup.ariaLabel = topic;
-    main.insertBefore(sectionGroup, main.querySelector(":scope > details.group, :scope > button.answer"));
+    sectionGroup.ariaLabel = group.topic;
+    for (const card of group.cards) {
+      const rows = card.rows.map((row, index) => new Row(row, Object.keys(card.solutions), `card${card.number}-${index}`));
+      mistakes.push(...Check.card(card, rows));
+      sectionGroup.append(Renderer.#card(card, rows));
+    }
     return sectionGroup;
   }
 
-  static #solved(main, line) {
-    let detailsSolved = main.querySelector(":scope > details.group");
-    if (detailsSolved === null) {
-      detailsSolved = Renderer.#element("details", "group", null);
-      detailsSolved.ariaLabel = "Solved";
-      detailsSolved.append(Renderer.#element("summary", null, "Solved"), Renderer.#element("div", "solved", null));
-      main.insertBefore(detailsSolved, main.querySelector(":scope > button.answer"));
+  static #solved(lines) {
+    const detailsSolved = Renderer.#element("details", "group", null);
+    detailsSolved.ariaLabel = "Solved";
+    const divSolved = Renderer.#element("div", "solved", null);
+    for (const line of lines) {
+      const divLine = Renderer.#element("div", null, line.text);
+      divLine.prepend(Renderer.#element("b", null, String(line.number)));
+      divSolved.append(divLine);
     }
-    const divLine = Renderer.#element("div", null, line.text);
-    divLine.prepend(Renderer.#element("b", null, String(line.number)));
-    detailsSolved.querySelector(".solved").append(divLine);
-    detailsSolved.querySelector("summary").textContent = `Solved · ${detailsSolved.querySelectorAll(".solved > div").length}`;
+    detailsSolved.append(Renderer.#element("summary", null, `Solved · ${lines.length}`), divSolved);
+    return detailsSolved;
   }
 
   static start(main, scriptCards) {
-    const errors = [];
-    if (scriptCards === null) return errors;
     let deck = null;
     try {
       deck = JSON.parse(scriptCards.textContent);
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error;
-      errors.push(`cards JSON: ${error.message}`);
-      return errors;
+      return Check.show(main, [`cards JSON: ${error.message}`]);
     }
-    for (const group of deck.groups ?? []) {
-      const sectionGroup = Renderer.#group(main, group.topic);
-      for (const card of group.cards) sectionGroup.append(Renderer.#card(card, errors));
-    }
-    for (const line of deck.solved ?? []) Renderer.#solved(main, line);
-    return errors;
+    const mistakes = Check.numbers(deck);
+    const sections = deck.groups.map(group => Renderer.#group(group, mistakes));
+    if (deck.solved !== undefined) sections.push(Renderer.#solved(deck.solved));
+    main.querySelector(":scope > button.answer").before(...sections);
+    Check.show(main, mistakes);
   }
 }
-
-class Check {
-  static #rows(divGrid) {
-    const rows = [];
-    for (const cell of divGrid.children) {
-      if (cell.classList.contains("l")) rows.push({ label: cell.textContent, cells: [] });
-      else rows.at(-1)?.cells.push(cell);
-    }
-    return rows;
-  }
-
-  static #plain(cell) {
-    return !cell.classList.contains("v") && !cell.classList.contains("code") && cell.childElementCount === 0;
-  }
-
-  static #card(sectionCard, sources, errors) {
-    const number = sectionCard.querySelector(".num")?.textContent ?? "?";
-    const fail = message => errors.push(`card ${number}: ${message}`);
-    const heads = [...sectionCard.querySelectorAll(".head .h[data-case]")];
-    const letters = heads.map(divHead => divHead.dataset.case);
-    const buttons = [...sectionCard.querySelectorAll(".switch button")].map(buttonCase => buttonCase.dataset.case);
-    if (buttons.join() !== letters.filter(letter => letter !== "now").join()) fail(`switch letters ${buttons.join(", ")} differ from columns ${letters.join(", ")}`);
-    if (sectionCard.style.getPropertyValue("--count") !== String(letters.length)) fail(`--count is ${sectionCard.style.getPropertyValue("--count")}, columns are ${letters.length}`);
-    const recommended = heads.filter(divHead => divHead.hasAttribute("data-recommended"));
-    if (recommended.length !== 1) fail(`${recommended.length} recommended columns, expected 1`);
-    const rows = Check.#rows(sectionCard.querySelector(":scope > .grid"));
-    for (const row of rows) {
-      const found = row.cells.map(cell => cell.dataset.case);
-      if (found.join() !== letters.join()) fail(`row "${row.label}" has cells ${found.join(", ")}, columns are ${letters.join(", ")}`);
-    }
-    for (const divHead of heads.filter(divHead => divHead.dataset.case !== "now" && !divHead.hasAttribute("data-recommended"))) {
-      const costs = sectionCard.querySelectorAll(`:scope > .grid > .c[data-case='${divHead.dataset.case}']`);
-      if (costs.length === 0) fail(`${divHead.dataset.case} has no cost but is not recommended`);
-    }
-    if (rows.length > 0 && rows.every(row => row.cells.every(Check.#plain))) fail("only text rows: show a diff, output, number, diagram or render");
-    for (const divCode of sectionCard.querySelectorAll(".code[data-source]")) {
-      const { source, base } = divCode.dataset;
-      if (sources.has(source)) fail(`data-source "${source}" is used twice`);
-      sources.add(source);
-      if (document.getElementById(source) === null) fail(`no text block with id "${source}"`);
-      if (base !== undefined && document.getElementById(base) === null) fail(`no Now block with id "${base}"`);
-    }
-    return number;
-  }
-
-  static start(main, errors) {
-    const sources = new Set();
-    const numbers = [];
-    for (const sectionCard of main.querySelectorAll(".card")) numbers.push(Check.#card(sectionCard, sources, errors));
-    for (const divLine of main.querySelectorAll(".solved > div")) numbers.push(divLine.querySelector("b")?.textContent ?? "?");
-    const twice = numbers.filter((number, index) => numbers.indexOf(number) !== index);
-    if (twice.length > 0) errors.push(`numbers used twice: ${[...new Set(twice)].join(", ")}`);
-    if (errors.length === 0) return;
-    const asideCheck = document.createElement("aside");
-    asideCheck.className = "check";
-    asideCheck.setAttribute("role", "alert");
-    const ulErrors = document.createElement("ul");
-    for (const error of errors) ulErrors.append(Object.assign(document.createElement("li"), { textContent: error }));
-    asideCheck.append(Object.assign(document.createElement("b"), { textContent: `${errors.length} mistakes on this page` }), ulErrors);
-    main.prepend(asideCheck);
-  }
-}
-Check.start(document.querySelector("main"), Renderer.start(document.querySelector("main"), document.getElementById("cards")));
+Renderer.start(document.querySelector("main"), document.getElementById("cards"));
+Settings.start(document.forms.settings);
 
 class Card {
-  #picks = [];
+  #picks = ["now"];
 
   constructor(section) {
     const [head, body] = section.querySelectorAll(":scope > .head > .grid, :scope > .grid");
@@ -1547,13 +1548,15 @@ class Card {
       button.toggleAttribute("data-recommended", button.dataset.case === recommended);
       button.addEventListener("click", event => this.#click(section, body, button.dataset.case));
     }
-    this.#picks.push((section.querySelector(".h[data-recommended]:not([data-case='now'])") ?? section.querySelector(".switch button")).dataset.case);
+    const first = section.querySelector(".h[data-recommended]:not([data-case='now'])") ?? section.querySelector(".h[data-case]:not([data-case='now'])");
+    if (first !== null) this.#picks.push(first.dataset.case);
     this.#show(section);
   }
 
   #click(section, body, name) {
     this.#toggle(name);
     this.#show(section);
+    if (this.#picks.length === 0) return section.scrollIntoView({ block: "nearest" });
     body.querySelector(`[data-case='${name}']`).scrollIntoView({ inline: "start", block: "nearest", container: "nearest", behavior: "smooth" });
   }
 
@@ -1566,19 +1569,39 @@ class Card {
 
   #show(section) {
     const picks = this.#picks;
-    section.style.setProperty("--shown", String(picks.length + 1));
-    for (const button of section.querySelectorAll(".switch button")) button.setAttribute("aria-pressed", String(picks.includes(button.dataset.case)));
-    for (const grid of section.querySelectorAll(".grid")) Card.#arrange(grid, picks);
+    section.style.setProperty("--shown", String(picks.length));
+    section.style.setProperty("--narrow", String(Math.min(picks.length, 2)));
+    const buttons = [...section.querySelectorAll(".switch button")];
+    for (const button of buttons) button.setAttribute("aria-pressed", String(picks.includes(button.dataset.case)));
+    const base = buttons.find(button => picks.includes(button.dataset.case))?.dataset.case ?? null;
+    for (const grid of section.querySelectorAll(".grid")) grid.hidden = base === null;
+    if (base !== null) Card.#compare(section, picks, base);
     section.dispatchEvent(new Event("pick"));
   }
 
-  static #arrange(grid, shown) {
-    const latest = shown.at(-1);
-    for (const cell of grid.children) {
-      const name = cell.dataset.case ?? null;
-      cell.classList.toggle("off", name !== null && name !== "now" && !shown.includes(name));
-      cell.classList.toggle("earlier", name !== latest && shown.includes(name));
+  static #compare(section, picks, base) {
+    for (const grid of section.querySelectorAll(".grid")) Card.#arrange(grid, picks, base);
+    for (const cell of section.querySelectorAll("[data-row]")) Card.#mark(cell, section.querySelector(`[data-row='${cell.dataset.row}'][data-case='${base}']`));
+  }
+
+  static #arrange(grid, picks, base) {
+    const latest = picks.findLast(name => name !== base) ?? base;
+    for (const cell of grid.querySelectorAll(":scope > [data-case]")) {
+      const name = cell.dataset.case;
+      cell.classList.toggle("base", name === base);
+      cell.classList.toggle("off", !picks.includes(name));
+      cell.classList.toggle("earlier", name !== base && name !== latest && picks.includes(name));
     }
+  }
+
+  static #mark(cell, cellBase) {
+    const difference = Number(cell.dataset.level) - Number(cellBase.dataset.level);
+    cell.classList.toggle("w", difference < 0);
+    cell.classList.toggle("c", difference > 0);
+    const spanDelta = cell.querySelector(":scope > .delta");
+    if (spanDelta === null) return;
+    const delta = Number((Number(cell.dataset.value) - Number(cellBase.dataset.value)).toFixed(10));
+    spanDelta.textContent = delta === 0 ? "" : `${delta < 0 ? "−" : "+"}${Math.abs(delta)}`;
   }
 }
 for (const section of document.querySelectorAll(".card")) new Card(section);
@@ -1598,8 +1621,14 @@ Group.start();
 class Answer {
   static #text() {
     const lines = [];
-    for (const section of document.querySelectorAll(".card")) lines.push(`${section.querySelector(".num").textContent}: ${Answer.letter(section.querySelector(".h[aria-pressed='true']"))}`);
+    for (const section of document.querySelectorAll(".card")) lines.push(Answer.#line(section));
     return lines.join("\n");
+  }
+
+  static #line(section) {
+    const letter = Answer.letter(section.querySelector(".h[aria-pressed='true']"));
+    const number = section.querySelector(".num").textContent;
+    return letter === "" ? `${number}: ` : `${number}: ${letter}. `;
   }
 
   static letter(head) {
@@ -1717,13 +1746,17 @@ require(["vs/editor/editor.main"], async () => {
   document.body.append(divHidden);
 
   const changes = async (left, right, language) => {
+    if (left === right) return [];
     const original = monaco.editor.createModel(left, language);
     const modified = monaco.editor.createModel(right, language);
-    const editor = monaco.editor.createDiffEditor(divHidden, { renderSideBySide: true, ignoreTrimWhitespace: false });
+    const divDiff = divHidden.appendChild(document.createElement("div"));
+    divDiff.className = "diff";
+    const editor = monaco.editor.createDiffEditor(divDiff, { renderSideBySide: true, ignoreTrimWhitespace: false });
     editor.setModel({ original, modified });
     await new Promise(resolve => editor.onDidUpdateDiff(resolve));
     const result = editor.getLineChanges() ?? [];
     editor.dispose();
+    divDiff.remove();
     original.dispose();
     modified.dispose();
     return result;
@@ -1758,13 +1791,24 @@ require(["vs/editor/editor.main"], async () => {
     for (const paint of painters) paint();
   });
 
-  // Now marks and aligns against the shown solutions only; wrapped lines break the line-count alignment, so the fill zones exist only while wrap is off.
-  const painter = (section, editor, cases) => {
-    const marked = editor.createDecorationsCollection();
+  // The first shown pane is the base the others are marked and aligned against; wrapped lines break the line-count alignment, so the fill zones exist only while wrap is off.
+  const painter = (section, panes, language) => {
+    const cache = new Map();
+    const compare = (base, pane) => {
+      const key = `${base.name} ${pane.name}`;
+      if (!cache.has(key)) cache.set(key, changes(base.text, pane.text, language));
+      return cache.get(key);
+    };
     const zones = [];
-    return () => {
-      const shown = cases.filter(item => section.querySelector(`.switch button[data-case='${item.name}'][aria-pressed='true']`) !== null);
-      marked.set(shown.flatMap(item => item.found.flatMap(change => marks(change, "original", "delete", "remove"))));
+    let turn = 0;
+    return async () => {
+      const own = ++turn;
+      const [base, ...others] = panes.filter(pane => section.querySelector(`.switch button[data-case='${pane.name}'][aria-pressed='true']`) !== null);
+      if (base === undefined) return;
+      const shown = await Promise.all(others.map(async pane => ({ pane, editor: pane.editor, found: await compare(base, pane) })));
+      if (own !== turn) return;
+      base.marked.set(shown.flatMap(item => item.found.flatMap(change => marks(change, "original", "delete", "remove"))));
+      for (const { pane, found } of shown) pane.marked.set(found.flatMap(change => marks(change, "modified", "insert", "add")));
       for (const zone of zones.splice(0)) zone.editor.changeViewZones(accessor => accessor.removeZone(zone.id));
       if (document.documentElement.dataset.wrap === "on") return;
       const regions = [];
@@ -1774,13 +1818,13 @@ require(["vs/editor/editor.main"], async () => {
         else regions.push([start, end]);
       }
       for (const [start, end] of regions) {
-        const panes = [{ editor, own: end - start, after: end - 1 }, ...shown.map(item => {
+        const sides = [{ editor: base.editor, own: end - start, after: end - 1 }, ...shown.map(item => {
           const inside = item.found.filter(change => span(change)[0] >= start && span(change)[1] <= end);
           const before = item.found.filter(change => span(change)[1] <= end);
           return { editor: item.editor, own: end - start + inside.reduce((sum, change) => sum + growth(change), 0), after: end - 1 + before.reduce((sum, change) => sum + growth(change), 0) };
         })];
-        const target = Math.max(...panes.map(pane => pane.own));
-        for (const pane of panes.filter(pane => pane.own < target)) pane.editor.changeViewZones(accessor => zones.push({ editor: pane.editor, id: accessor.addZone({ afterLineNumber: pane.after, heightInLines: target - pane.own, domNode: Object.assign(document.createElement("div"), { className: "diagonal-fill" }) }) }));
+        const target = Math.max(...sides.map(side => side.own));
+        for (const side of sides.filter(side => side.own < target)) side.editor.changeViewZones(accessor => zones.push({ editor: side.editor, id: accessor.addZone({ afterLineNumber: side.after, heightInLines: target - side.own, domNode: Object.assign(document.createElement("div"), { className: "diagonal-fill" }) }) }));
       }
     };
   };
@@ -1808,20 +1852,18 @@ require(["vs/editor/editor.main"], async () => {
   };
 
   for (const divNow of document.querySelectorAll(".code[data-case='now']")) {
-    const left = document.getElementById(divNow.dataset.source).textContent;
-    const editor = show(divNow, left);
-    const cases = [];
-    for (const divCase of document.querySelectorAll(`.code[data-base='${divNow.dataset.source}']`)) {
-      const right = document.getElementById(divCase.dataset.source).textContent;
-      cases.push({ name: divCase.dataset.case, editor: show(divCase, right), found: await changes(left, right, divNow.dataset.language) });
-    }
-    for (const item of cases) item.editor.createDecorationsCollection(item.found.flatMap(change => marks(change, "modified", "insert", "add")));
     const section = divNow.closest(".card");
-    const paint = painter(section, editor, cases);
+    const panes = [];
+    for (const divCode of section.querySelectorAll(`.code[data-row='${divNow.dataset.row}']`)) {
+      const text = document.getElementById(divCode.dataset.source).textContent;
+      const editor = show(divCode, text);
+      panes.push({ name: divCode.dataset.case, text, editor, marked: editor.createDecorationsCollection() });
+    }
+    const paint = painter(section, panes, divNow.dataset.language);
     section.addEventListener("pick", event => paint());
     painters.push(paint);
-    paint();
-    link([editor, ...cases.map(item => item.editor)]);
+    link(panes.map(pane => pane.editor));
+    await paint();
   }
 });
 </script>

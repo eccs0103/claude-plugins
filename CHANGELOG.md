@@ -1,3 +1,14 @@
+## 1.5.0 (22.12.2026)
+- **tools** `showing-examples`: any columns of a card can be compared, not only against Now. `Now` is a button like the letters; the leftmost shown column is the base, and the diffs, marks and deltas of the others follow it (A and B on, Now off: B against A).
+- **tools** `showing-examples`: every column can be turned off; the card then folds to its number, problem, about line and buttons, and keeps its pick.
+- **tools** `showing-examples`: added `rank` to code, output and result rows, the solutions from best to worst. The page derives the win and cost marks from it, so they are right for any base.
+- **tools** `showing-examples`: added `say` notes at the bottom of any cell.
+- **tools** `showing-examples`: `output` rows are shown as red and green diffs, like code.
+- **tools** `showing-examples`: the red bar now also lists a card with no output or result row, a row with no difference, a missing or contradictory `rank`, a number row without `better`, a solution that never beats Now, and one that never loses to the recommended solution.
+- **tools** `showing-examples`: Copy ends each pick with a dot (`1: B. `), ready for a note.
+- **tools** `showing-examples`: `text` rows are no longer accepted. Put the thing itself in a `code`, `output`, `number` or `result` row, and words in `say`.
+- **tools** `showing-examples`: cards are written only as JSON in the [card page](./plugins/tools/skills/showing-examples/card-page.html), no longer as HTML; a `result` cell still takes any HTML. Pages already published keep working.
+
 ## 1.4.0 (20.12.2026)
 - **tools** `showing-examples`: cards can be written as JSON in the [card page](./plugins/tools/skills/showing-examples/card-page.html)'s `<script type="application/json" id="cards">` block; the page builds the grid, ids, column counts, win and cost colours and number deltas from it. HTML cards still work beside JSON ones.
 - **tools** `showing-examples`: a code row's solution can be a list of `{ "old", "new" }` edits applied to Now, so every diff is the exact before/after.
