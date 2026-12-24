@@ -1,3 +1,14 @@
+## 2.3.0 (24.12.2026)
+- **tools** `showing-examples`: the Copy button has an icon.
+- **tools** `showing-examples`: added a note switch beside the column letters. It is bright while the note field is shown and dim while it is hidden, so an empty field no longer stands under every card. A closed card shows a written note only, and the switch is remembered.
+- **tools** `showing-examples`: the letters have no grey boxes. A circle before each answer turns into a blue check when you pick it.
+- **tools** `showing-examples`: the flat appearance uses the foreground colour for the whole page, instead of one grey.
+- **tools** `showing-examples`: blue, red and grey are the same in the light and the dark theme. Text in these colours is paler on white than in 2.2.0.
+- **tools** `showing-examples`: a question's title keeps its padding while it sticks to the top, and its shadow runs along the whole edge. The shadow of the pinned column does the same.
+- **tools** `showing-examples`: in portrait the gear, the question numbers and Copy are one bar that stays at the top. The list no longer fills a third of the screen, and Copy no longer covers text.
+- **tools** `showing-examples`: the list marks the right question after you change the appearance or turn the screen.
+- **tools** `showing-examples`: clearer settings. Look is now Appearance, with Flat (was Lines) and Cards (was Panels); the others are Answer descriptions, Recommendation reasons, Close answered questions and Wrap long lines. Saved settings keep working.
+
 ## 2.2.0 (24.12.2026)
 - **tools** `showing-examples`: added a [settings page](./plugins/tools/skills/showing-examples/settings-page.html): one artifact of yours holds the settings of all your example pages. Put its link into `<meta name="settings-artifact">`; answers and notes still belong to each page.
 - **tools** `showing-examples`: the settings gear stands above the list of cards, Copy is at the top of the list, and every number has its own line.

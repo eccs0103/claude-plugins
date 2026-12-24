@@ -14,9 +14,9 @@
   --color-main: light-dark(rgb(255, 255, 255), rgb(50, 50, 50));
   --color-heavy-main: light-dark(rgb(225, 225, 225), rgb(25, 25, 25));
   --color-negative: light-dark(rgb(50, 50, 50), rgb(255, 255, 255));
-  --color-light-negative: light-dark(rgb(95, 95, 95), rgb(155, 155, 155));
-  --color-highlight: light-dark(hsl(200deg, 100%, 30%), hsl(200deg, 100%, 50%));
-  --color-error: light-dark(hsl(0deg, 100%, 29%), hsl(0deg, 100%, 60%));
+  --color-light-negative: rgb(150, 150, 150);
+  --color-highlight: hsl(200deg, 100%, 50%);
+  --color-error: hsl(0deg, 100%, 60%);
   --color-shadow: hsla(0deg, 0%, 0%, 0.75);
   color-scheme: light dark;
 }
@@ -24,7 +24,7 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 * { margin: 0; padding: 0; box-sizing: border-box; border-style: none; outline-style: none; }
 *[hidden] { display: none !important; }
-body { background-color: var(--color-heavy-main); color: var(--color-negative); font-family: system-ui, sans-serif; font-size: calc(var(--size-standart) / 2); line-height: 1.4; overflow-wrap: break-word; }
+body { background-color: var(--color-page); color: var(--color-negative); font-family: system-ui, sans-serif; font-size: calc(var(--size-standart) / 2); line-height: 1.4; overflow-wrap: break-word; }
 button, select { font: inherit; font-weight: 600; color: inherit; background: none; cursor: pointer; }
 :is(button, select, summary, a, .toggle):hover { opacity: 0.8; transition: var(--time-duration); }
 :is(button, select, summary, a, .toggle):active { opacity: 0.6; }
@@ -36,6 +36,7 @@ button, select { font: inherit; font-weight: 600; color: inherit; background: no
 .highlight { color: var(--color-highlight); }
 .highlight-background { background-color: var(--color-highlight); color: var(--color-highlight-negative); }
 .font-smaller-2 { font-size: 0.9em; }
+.icon { display: inline-block; flex-shrink: 0; width: 1em; height: 1em; position: relative; inset-block-start: calc(0.5em - 0.5cap); background-color: currentColor; mask: var(--url) center / contain no-repeat; }
 kbd { white-space: nowrap; padding: 0.15em 0.35em; font-family: Consolas, monospace; font-weight: 600; }
 dialog { width: clamp(calc(10 * var(--size-standart)), 40vw, calc(20 * var(--size-standart))); max-width: calc(100vw - 2 * var(--size-large-gap)); margin: auto; color: inherit; }
 dialog::backdrop { background-color: var(--color-shadow); }
@@ -52,13 +53,14 @@ section.option > input { position: absolute; opacity: 0; }
 /* New for the framework: a green, readable text on the highlight, and the tokens a look sets */
 :root { --color-success: light-dark(hsl(130deg, 100%, 17%), hsl(130deg, 50%, 50%)); --color-highlight-negative: rgb(255, 255, 255); --size-column: calc(10 * var(--size-standart)); }
 /* Page: a look changes only the tokens of :root; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
-:root { --size-label: 9em; --color-surface: var(--color-heavy-main); --color-field: var(--color-main); --size-radius: 0; --border-card: var(--size-separator) solid var(--color-main); --padding-card: var(--size-large-gap) 0; --padding-rail: 0; --gap-card: 0; --border-row: 0; --gap-row: var(--size-gap); }
-:root[data-look="panel"] { --color-surface: var(--color-main); --color-field: var(--color-heavy-main); --size-radius: var(--size-gap); --border-card: 0; --padding-card: var(--size-gap) var(--size-large-gap); --padding-rail: var(--size-large-gap); --gap-card: var(--size-large-gap); --border-row: var(--size-small-separator) solid var(--color-heavy-main); --gap-row: 0; }
+:root { --size-label: 9em; --size-bar: 0px; scroll-padding-top: var(--size-bar); --color-page: var(--color-main); --size-radius: 0; --border-card: var(--size-separator) solid var(--color-heavy-main); --padding-block: var(--size-large-gap); --padding-inline: 0; --padding-rail: 0; --gap-card: 0; --border-row: 0; --gap-row: var(--size-gap); }
+:root[data-look="panel"] { --color-page: var(--color-heavy-main); --size-radius: var(--size-gap); --border-card: 0; --padding-block: var(--size-gap); --padding-inline: var(--size-large-gap); --padding-rail: var(--size-large-gap); --gap-card: var(--size-large-gap); --border-row: var(--size-small-separator) solid var(--color-heavy-main); --gap-row: 0; }
 body { padding: var(--size-large-gap) max(var(--size-large-gap), env(safe-area-inset-right, 0px)) 0 max(var(--size-large-gap), env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: 8em minmax(0, 1fr); align-items: start; gap: var(--size-large-gap); }
 main, .group { min-width: 0; display: grid; gap: var(--gap-card); }
+main { padding-bottom: calc(100vh - 3 * var(--size-large-gap)); }
 .side { position: sticky; top: var(--size-large-gap); gap: var(--size-large-gap); max-height: calc(100vh - 2 * var(--size-large-gap)); }
 .side, .rail { display: flex; flex-direction: column; }
-.rail { gap: var(--size-gap); min-height: 0; padding: var(--padding-rail); border-radius: var(--size-radius); background-color: var(--color-surface); }
+.rail { gap: var(--size-gap); min-height: 0; padding: var(--padding-rail); border-radius: var(--size-radius); background-color: var(--color-main); }
 .rail .links { display: grid; gap: var(--size-gap); min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-light-negative) transparent; }
 .rail .topic { width: 100%; }
 .rail .topic, .rail .topic + div { display: flex; flex-wrap: wrap; gap: var(--size-small-gap) var(--size-gap); }
@@ -66,13 +68,16 @@ main, .group { min-width: 0; display: grid; gap: var(--gap-card); }
 .rail a[aria-current="true"] { color: var(--color-highlight); font-weight: 600; }
 .gear { align-self: start; line-height: 0; }
 .gear svg { width: 1.5em; height: 1.5em; fill: currentColor; }
+.answer { display: flex; gap: var(--size-gap); justify-content: center; align-items: center; }
+.answer svg { width: 1em; height: 1em; fill: currentColor; }
 .unsaved { color: var(--color-error); }
-.card, .solved { padding: var(--padding-card); border-bottom: var(--border-card); border-radius: var(--size-radius); background-color: var(--color-surface); }
-:root:not([data-look="panel"]) .group:first-of-type > .card:first-child { padding-top: 0; }
+.card, .solved { padding: 0 var(--padding-inline) var(--padding-block); border-bottom: var(--border-card); border-radius: var(--size-radius); background-color: var(--color-main); }
+:root:not([data-look="panel"]) main { margin-top: calc(-1 * var(--padding-block)); }
 .group:last-child > :last-child { border-bottom: 0; }
 .card { min-width: 0; isolation: isolate; }
-.card > .head, .solved > summary { position: sticky; top: 0; z-index: 3; background-color: var(--color-surface); }
-.card > .head { container-type: scroll-state; }
+.card > .head, .solved > summary { position: sticky; top: var(--size-bar); z-index: 3; margin-inline: calc(-1 * var(--size-large-gap)); padding: var(--padding-block) var(--size-large-gap) 0; border-radius: var(--size-radius) var(--size-radius) 0 0; background-color: var(--color-main); container-type: scroll-state; }
+:is(.card > .head, .solved > summary)::after, .grid > .base::after { content: ""; position: absolute; pointer-events: none; --color-fade: color-mix(in srgb, var(--color-shadow) 50%, transparent); }
+:is(.card > .head, .solved > summary)::after { inset: 100% 0 auto; height: var(--size-gap); }
 .top { display: flex; gap: var(--size-large-gap); align-items: baseline; }
 .fold { display: grid; flex: 1; grid-template-columns: 1em auto minmax(0, 1fr); gap: 0 var(--size-gap); align-items: baseline; text-align: left; font-weight: normal; }
 .fold::before { content: "\eab4"; font: 1em/1 codicon; align-self: center; transition: rotate var(--time-duration); }
@@ -82,52 +87,55 @@ main, .group { min-width: 0; display: grid; gap: var(--gap-card); }
 .num, .problem, .h > .title, summary .title { font-weight: 600; }
 .num { min-width: 1.5em; font-variant-numeric: tabular-nums; }
 .picked { display: flex; gap: var(--size-gap); align-items: baseline; padding-top: var(--size-small-gap); }
-.letter { border-radius: var(--size-small-gap); padding-inline: var(--size-small-gap); min-width: 1.6em; text-align: center; font-weight: 600; background-color: var(--color-field); }
-:is(.picked, .rail) .letter, .h[aria-pressed="true"] > .letter { background-color: var(--color-highlight); color: var(--color-highlight-negative); }
-.note { display: block; field-sizing: content; width: calc(100% - 2.5em - 2 * var(--size-gap)); margin: var(--size-gap) 0 0 calc(2.5em + 2 * var(--size-gap)); padding: var(--size-gap); border-radius: var(--size-gap); font: inherit; color: inherit; background-color: var(--color-field); resize: none; }
+.letter { font-weight: 600; }
+.mark { --url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3C!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --%3E%3Cpath d='M464 256A208 208 0 1 0 48 256a208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256z'/%3E%3C/svg%3E"); color: var(--color-light-negative); }
+:is(.picked, .rail) .mark, .h[aria-pressed="true"] > .mark { --url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3C!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --%3E%3Cpath d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z'/%3E%3C/svg%3E"); color: var(--color-highlight); }
+.note { display: block; field-sizing: content; width: calc(100% - 2.5em - 2 * var(--size-gap)); margin: var(--size-gap) 0 0 calc(2.5em + 2 * var(--size-gap)); padding: var(--size-gap); border-radius: var(--size-gap); font: inherit; color: inherit; background-color: var(--color-heavy-main); resize: none; }
 .note::placeholder { color: var(--color-light-negative); }
-.card[data-folded]:not(:has(.h[aria-pressed="true"])) .note:placeholder-shown { display: none; }
+.card:not([data-noted]) .note, .card[data-folded] .note:placeholder-shown { display: none; }
+.annotate > .icon { --url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3C!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --%3E%3Cpath d='M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l224 0 0-112c0-26.5 21.5-48 48-48l112 0 0-224c0-35.3-28.7-64-64-64L64 32zM448 352l-45.3 0L336 352c-8.8 0-16 7.2-16 16l0 66.7 0 45.3 32-32 64-64 32-32z'/%3E%3C/svg%3E"); }
 .switch { display: flex; gap: var(--size-small-gap); }
-.switch button { color: var(--color-light-negative); padding-inline: var(--size-gap); border-radius: var(--size-small-gap); }
-.switch button:is([aria-pressed="true"], [data-kept]) { color: inherit; background-color: var(--color-field); }
+:is(.switch button, .annotate) { color: var(--color-light-negative); padding-inline: var(--size-small-gap); }
+:is(.switch button, .annotate):is([aria-pressed="true"], [data-kept]) { color: inherit; }
 .switch button[data-recommended] { color: var(--color-highlight); }
-.solved > summary { list-style: none; cursor: pointer; }
+.switch button[data-recommended]:not([aria-pressed="true"], [data-kept]) { opacity: 0.5; }
+.solved > summary { list-style: none; cursor: pointer; padding-bottom: var(--size-gap); }
 .solved > summary::-webkit-details-marker { display: none; }
 .solved > summary .title { grid-column: 2 / -1; }
-.solved > .line { display: grid; grid-template-columns: 1em auto minmax(0, 1fr); gap: 0 var(--size-gap); padding-top: var(--size-gap); scroll-margin-top: 1lh; }
+.solved > .line { display: grid; grid-template-columns: 1em auto minmax(0, 1fr); gap: 0 var(--size-gap); padding-top: var(--size-gap); scroll-margin-top: calc(1lh + var(--padding-block) + var(--size-gap)); }
 .solved > .line > .num { grid-column: 2; }
 .solved > .line > .picked { grid-column: 3; }
 .grid { --pinned: var(--size-label); --column: var(--size-column); display: grid; grid-template-columns: var(--size-label) repeat(var(--shown), minmax(var(--column), 1fr)); row-gap: var(--gap-row); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-light-negative) transparent; scroll-padding-inline-start: calc(var(--pinned) + var(--column)); }
 .head > .grid { overflow-x: hidden; scrollbar-width: none; }
 .grid > * { position: relative; z-index: 0; padding: var(--size-gap); min-width: 0; border-top: var(--border-row); }
 .grid > :is(.l, .corner) { padding-left: 0; }
-.grid > .h { border-top: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--size-gap); align-content: start; align-items: baseline; }
-.h > :is(.idea, .tag) { grid-column: 2; }
+.grid > .h { border-top: 0; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 var(--size-gap); align-content: start; align-items: baseline; }
+.h > :is(.idea, .tag) { grid-column: 3; }
 .h[data-case] { cursor: pointer; }
-.h[data-case]:hover > .letter { opacity: 0.8; }
+.h[data-case]:hover > .mark { opacity: 0.8; }
 .grid > .code { padding: 0; }
 .grid > .code .editor { border-left: 1px solid transparent; }
 .grid > .code:not(.base) .editor { border-left-color: #444; }
 .grid > .off { display: none !important; }
-.grid > :is(.l, .corner, .base) { position: sticky; left: 0; z-index: 2; background-color: var(--color-surface); }
-.grid > .base { left: var(--pinned); animation: stuck-left linear both; animation-timeline: scroll(nearest inline); animation-range: 0 var(--size-large-gap); }
+.grid > :is(.l, .corner, .base) { position: sticky; left: 0; z-index: 2; background-color: var(--color-main); }
+.grid > .base { left: var(--pinned); }
+.grid > .base::after { inset: 0 auto 0 100%; width: 0; background: linear-gradient(to right, var(--color-fade), transparent); animation: stuck-left linear both; animation-timeline: scroll(nearest inline); animation-range: 0 var(--size-large-gap); }
 .card > .grid { isolation: isolate; }
 @media (orientation: landscape) {
-  main { padding-bottom: calc(100vh - 3 * var(--size-large-gap)); }
   .rail .topic + div { flex-direction: column; flex-wrap: nowrap; }
 }
 @keyframes stuck-left {
-  to { box-shadow: var(--size-gap) 0 var(--size-gap) calc(-1 * var(--size-gap)) var(--color-shadow); }
+  to { width: var(--size-gap); }
 }
 @container scroll-state(stuck: top) {
-  .head > .grid { box-shadow: 0 var(--size-gap) var(--size-gap) calc(-1 * var(--size-gap)) var(--color-shadow); }
+  :is(.head, summary)::after { background: linear-gradient(to bottom, var(--color-fade), transparent); }
 }
 .tag .reason::before { content: " · "; }
 :is([data-describe="hide"], [data-describe="hover"]) .h .idea, :is([data-why="hide"], [data-why="hover"]) .tag .reason { display: none; }
 .l { font-size: 0.9em; }
 .v { font-variant-numeric: tabular-nums; }
-.grid > .w { background-color: color-mix(in srgb, var(--color-success) 20%, var(--color-surface)); }
-.grid > .c { background-color: color-mix(in srgb, var(--color-error) 20%, var(--color-surface)); }
+.grid > .w { background-color: color-mix(in srgb, var(--color-success) 20%, var(--color-main)); }
+.grid > .c { background-color: color-mix(in srgb, var(--color-error) 20%, var(--color-main)); }
 .w > .delta, .w > .say::before { color: var(--color-success); }
 .c > .delta, .c > .say::before { color: var(--color-error); }
 .say:empty { display: none; }
@@ -143,7 +151,7 @@ main, .group { min-width: 0; display: grid; gap: var(--gap-card); }
   .card > .grid { scroll-behavior: smooth; }
 }
 @media (pointer: coarse) {
-  .rail a, .switch button, .gear { min-width: var(--size-standart); min-height: var(--size-standart); align-items: center; }
+  .rail a, .switch button, .annotate, .gear { min-width: var(--size-standart); min-height: var(--size-standart); align-items: center; }
   .switch button, .gear { justify-content: center; }
 }
 .diff { height: 400px; }
@@ -162,13 +170,19 @@ main, .group { min-width: 0; display: grid; gap: var(--gap-card); }
 .flow path { fill: none; stroke: var(--color-light-negative); }
 .flow .later { stroke-dasharray: 4 3; }
 @media (orientation: portrait) {
-  body { grid-template-columns: minmax(0, 1fr); }
-  main { padding-bottom: calc(2 * var(--size-standart)); }
+  :root { --size-bar: calc(var(--size-standart) + 2 * var(--size-gap)); }
+  body { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
   .top { flex-wrap: wrap; gap: var(--size-small-gap) var(--size-large-gap); }
   .fold { flex-basis: calc(10 * var(--size-standart)); }
-  .unsaved { position: fixed; left: var(--size-large-gap); bottom: var(--size-large-gap); z-index: 5; padding: var(--size-gap); border-radius: var(--size-gap); background-color: var(--color-field); }
-  .side { position: static; max-height: none; }
-  .answer { position: fixed; right: max(var(--size-large-gap), env(safe-area-inset-right, 0px)); bottom: var(--size-large-gap); z-index: 5; }
+  .unsaved { position: fixed; left: var(--size-large-gap); bottom: var(--size-large-gap); z-index: 5; padding: var(--size-gap); border-radius: var(--size-gap); background-color: var(--color-heavy-main); }
+  .side { top: 0; z-index: 5; height: var(--size-bar); margin-inline: calc(-1 * var(--size-large-gap)); padding-inline: var(--size-large-gap); background-color: var(--color-main); }
+  .side, .rail { flex-direction: row; align-items: center; }
+  .gear { align-self: center; }
+  .rail { flex: 1; min-width: 0; padding: 0; }
+  .answer { order: 1; flex-shrink: 0; }
+  .rail .links { flex: 1; display: flex; align-items: center; gap: var(--size-large-gap); overflow: auto hidden; scrollbar-width: none; }
+  .rail .topic { width: auto; }
+  .rail .topic, .rail .topic + div { flex-wrap: nowrap; white-space: nowrap; }
   .grid { --pinned: 0px; --column: min(50%, var(--size-column)); grid-template-columns: repeat(var(--shown), minmax(var(--column), 1fr)); }
   .grid > .l { grid-column: 1 / -1; padding-bottom: 0; }
   .l > .text { position: sticky; left: 0; width: fit-content; }
@@ -982,9 +996,9 @@ window.themeVs2019 =
 
 <body data-uncommentable>
 <div class="side">
-    <button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps lines" aria-label="Settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/></svg></button>
+    <button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps long lines" aria-label="Settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/></svg></button>
     <nav class="rail" aria-label="Cards">
-        <button class="answer rounded with-padding highlight-background" type="button" data-state="ready">Copy</button>
+        <button class="answer rounded with-padding highlight-background" type="button" data-state="ready"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z"/></svg><span>Copy</span></button>
         <div class="links"></div>
         <div class="unsaved" role="status" hidden>Answers are not saved</div>
     </nav>
@@ -995,30 +1009,30 @@ window.themeVs2019 =
     <form name="settings">
         <h3 id="settings-title">Settings</h3>
         <section class="option">
-            <h4 class="title">Look</h4>
-            <span class="definition description font-smaller-2">A flat page with lines between questions, or a panel for each question.</span>
-            <select name="look" class="value depth rounded with-padding" aria-label="Look"><option value="line">Lines</option><option value="panel">Panels</option></select>
+            <h4 class="title">Appearance</h4>
+            <span class="definition description font-smaller-2">The theme of the page. Flat puts everything on one surface with lines between questions, Cards gives each question its own card.</span>
+            <select name="look" class="value depth rounded with-padding" aria-label="Appearance"><option value="line">Flat</option><option value="panel">Cards</option></select>
         </section>
         <section class="option">
-            <h4 class="title">Descriptions of answers</h4>
-            <span class="definition description font-smaller-2">The grey text that explains each answer.</span>
-            <select name="describe" class="value depth rounded with-padding" aria-label="Descriptions of answers"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
+            <h4 class="title">Answer descriptions</h4>
+            <span class="definition description font-smaller-2">The grey sentence under each answer's title. On hover shows it when you point at the answer.</span>
+            <select name="describe" class="value depth rounded with-padding" aria-label="Answer descriptions"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
         </section>
         <section class="option">
-            <h4 class="title">Why recommended</h4>
-            <span class="definition description font-smaller-2">The reason after the word Recommended.</span>
-            <select name="why" class="value depth rounded with-padding" aria-label="Why recommended"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
+            <h4 class="title">Recommendation reasons</h4>
+            <span class="definition description font-smaller-2">The blue sentence after the word Recommended. On hover shows it when you point at that word.</span>
+            <select name="why" class="value depth rounded with-padding" aria-label="Recommendation reasons"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
         </section>
         <section class="option">
-            <h4 class="title">Close answered cards</h4>
-            <span class="definition description font-smaller-2">A card closes as soon as you pick its answer.</span>
-            <input id="toggle-fold" name="fold" type="checkbox" aria-label="Close answered cards">
+            <h4 class="title">Close answered questions</h4>
+            <span class="definition description font-smaller-2">A question closes as soon as you pick its answer. Click the question to open it again.</span>
+            <input id="toggle-fold" name="fold" type="checkbox" aria-label="Close answered questions">
             <label for="toggle-fold" class="value depth toggle"><span class="layer knob"></span></label>
         </section>
         <section class="option">
-            <h4 class="title">Wrap lines</h4>
-            <span class="definition description font-smaller-2">Long code lines continue on the next line. <kbd>Alt</kbd>+<kbd>Z</kbd> does the same.</span>
-            <input id="toggle-wrap" name="wrap" type="checkbox" aria-label="Wrap lines">
+            <h4 class="title">Wrap long lines</h4>
+            <span class="definition description font-smaller-2">Long lines of code and output continue below instead of scrolling sideways, but equal lines no longer stand side by side. Press <kbd>Alt</kbd>+<kbd>Z</kbd> to switch it.</span>
+            <input id="toggle-wrap" name="wrap" type="checkbox" aria-label="Wrap long lines">
             <label for="toggle-wrap" class="value depth toggle"><span class="layer knob"></span></label>
         </section>
     </form>
@@ -1563,7 +1577,7 @@ class Renderer {
   }
 
   static #answer(letter, title) {
-    return [Renderer.#element("span", "letter", letter), Renderer.#element("span", "title", title)];
+    return [Renderer.#element("span", "mark icon", null), Renderer.#element("span", "letter", letter), Renderer.#element("span", "title", title)];
   }
 
   static #head(letter, solution) {
@@ -1649,6 +1663,15 @@ class Renderer {
     return divSwitch;
   }
 
+  static #annotate(number) {
+    const buttonAnnotate = Renderer.#element("button", "annotate", null);
+    buttonAnnotate.type = "button";
+    buttonAnnotate.title = "Note";
+    buttonAnnotate.ariaLabel = `Note for question ${number}`;
+    buttonAnnotate.append(Renderer.#element("span", "icon", null));
+    return buttonAnnotate;
+  }
+
   static #note(number) {
     const textareaNote = Renderer.#element("textarea", "note", null);
     textareaNote.rows = 1;
@@ -1662,7 +1685,7 @@ class Renderer {
     const sectionCard = Renderer.#element("section", "card", null);
     const headerCard = Renderer.#element("header", "head", null);
     const divTop = Renderer.#element("div", "top", null);
-    divTop.append(Renderer.#fold(card), Renderer.#switch(card.solutions));
+    divTop.append(Renderer.#fold(card), Renderer.#switch(card.solutions), Renderer.#annotate(card.number));
     const divHeads = Renderer.#element("div", "grid", null);
     divHeads.append(Renderer.#element("div", "h corner", null), ...letters.map(letter => Renderer.#head(letter, card.solutions[letter])));
     headerCard.append(divTop, divHeads);
@@ -1748,6 +1771,7 @@ Shared.start(document.querySelector("form[name='settings']"), document.querySele
 class Card {
   #picks = ["now"];
   #folded = false;
+  #noted = false;
 
   constructor(section) {
     const [head, body] = section.querySelectorAll(":scope > .head > .grid, :scope > .grid");
@@ -1761,7 +1785,9 @@ class Card {
     const first = section.querySelector(".h[data-recommended]:not([data-case='now'])") ?? section.querySelector(".h[data-case]:not([data-case='now'])");
     if (first !== null) this.#picks.push(first.dataset.case);
     section.querySelector(".fold").addEventListener("click", event => this.#fold(section, !this.#folded));
+    section.querySelector(".annotate").addEventListener("click", event => this.#annotate(section));
     section.addEventListener("fold", event => this.#fold(section, true));
+    section.addEventListener("note", event => this.#note(section, event.detail));
     section.addEventListener("restore", event => this.#restore(section, event.detail));
     this.#show(section);
   }
@@ -1770,6 +1796,18 @@ class Card {
     this.#folded = folded;
     this.#show(section);
     section.scrollIntoView({ block: "nearest" });
+  }
+
+  #note(section, noted) {
+    this.#noted = noted;
+    this.#show(section);
+  }
+
+  #annotate(section) {
+    const noted = this.#folded || !this.#noted;
+    this.#folded = false;
+    this.#note(section, noted);
+    if (noted) section.querySelector(".note").focus();
   }
 
   #restore(section, state) {
@@ -1800,15 +1838,18 @@ class Card {
     section.toggleAttribute("data-folded", folded);
     section.querySelector(".fold").setAttribute("aria-expanded", String(!folded));
     section.style.setProperty("--shown", String(picks.length));
+    section.toggleAttribute("data-noted", this.#noted);
     const buttons = [...section.querySelectorAll(".switch button")];
-    for (const button of buttons) {
-      const picked = picks.includes(button.dataset.case);
-      button.setAttribute("aria-pressed", String(picked && !folded));
-      button.toggleAttribute("data-kept", picked && folded);
-    }
+    for (const button of buttons) Card.#press(button, picks.includes(button.dataset.case), folded);
+    Card.#press(section.querySelector(".annotate"), this.#noted, folded);
     for (const grid of section.querySelectorAll(".grid")) grid.hidden = folded;
     if (!folded) Card.#compare(section, picks, buttons.find(button => picks.includes(button.dataset.case)).dataset.case);
     section.dispatchEvent(new Event("pick"));
+  }
+
+  static #press(button, on, folded) {
+    button.setAttribute("aria-pressed", String(on && !folded));
+    button.toggleAttribute("data-kept", on && folded);
   }
 
   static #compare(section, picks, base) {
@@ -1838,7 +1879,7 @@ for (const section of document.querySelectorAll(".card")) new Card(section);
 
 class Group {
   static #keep(summary) {
-    if (summary.getBoundingClientRect().top >= 0) return;
+    if (summary.getBoundingClientRect().top >= parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) return;
     summary.scrollIntoView({ block: "start" });
   }
 
@@ -1878,14 +1919,14 @@ class Answer {
     const section = head.closest(".card");
     for (const other of head.parentElement.querySelectorAll(".h[aria-pressed='true']")) other.setAttribute("aria-pressed", "false");
     head.setAttribute("aria-pressed", String(chosen));
-    const parts = chosen ? [...head.querySelectorAll(".letter, .title")].map(part => part.cloneNode(true)) : [];
+    const parts = chosen ? [...head.querySelectorAll(".mark, .letter, .title")].map(part => part.cloneNode(true)) : [];
     section.querySelector(".picked").replaceChildren(...parts);
     section.dispatchEvent(new Event("answer"));
   }
 
   static #tell(button, state) {
     button.dataset.state = state;
-    button.textContent = Answer.#words[state];
+    button.querySelector("span").textContent = Answer.#words[state];
   }
 
   static #choose(head, button) {
@@ -1949,8 +1990,9 @@ class Rail {
 
   static #mark(link, section, number) {
     const letter = Answer.letter(section.querySelector(".h[aria-pressed='true']"));
+    const spanMark = Object.assign(document.createElement("span"), { className: "mark icon" });
     const spanLetter = Object.assign(document.createElement("span"), { className: "letter", textContent: letter });
-    link.replaceChildren(number, ...letter === "" ? [] : [spanLetter]);
+    link.replaceChildren(number, ...letter === "" ? [] : [spanMark, spanLetter]);
   }
 
   static #line(line) {
@@ -1968,11 +2010,22 @@ class Rail {
       for (const section of group.querySelectorAll(".card")) links.set(section, divItems.appendChild(Rail.#link(section)));
       for (const line of group.querySelectorAll(".solved > .line")) links.set(line, divItems.appendChild(Rail.#line(line)));
     }
+    let observer = Rail.#watch(links);
+    const rewatch = event => {
+      observer.disconnect();
+      observer = Rail.#watch(links);
+    };
+    matchMedia("(orientation: portrait)").addEventListener("change", rewatch);
+    document.addEventListener("look", rewatch);
+  }
+
+  static #watch(links) {
     const visible = new Set();
-    // Without an explicit root the margins are ignored in a cross-origin frame. The top one and a half lines hide the item before a jump target: it touches the edge or lies under the stuck Solved title.
-    const edge = Math.round(1.5 * parseFloat(getComputedStyle(document.body).lineHeight));
+    // Without an explicit root the margins are ignored in a cross-origin frame. The bar, the stuck title's padding and one and a half lines hide the item before a jump target: it touches the edge or lies under the stuck Solved title.
+    const edge = Math.round(1.5 * parseFloat(getComputedStyle(document.body).lineHeight) + parseFloat(getComputedStyle(document.querySelector(".head, .solved > summary")).paddingTop) + parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
     const observer = new IntersectionObserver(entries => Rail.#current(entries, visible, links), { root: document, rootMargin: `-${edge}px 0px -60% 0px` });
     for (const section of links.keys()) observer.observe(section);
+    return observer;
   }
 
   static #current(entries, visible, links) {
@@ -2000,13 +2053,16 @@ class Memory {
       shown: [...section.querySelectorAll(".switch :is([aria-pressed='true'], [data-kept])")].map(button => button.dataset.case),
       folded: section.hasAttribute("data-folded"),
       note: section.querySelector(".note").value,
+      noted: section.hasAttribute("data-noted"),
       columns: heads.map(Answer.text)
     };
   }
 
   // A card whose columns changed since the visit opens fresh, so a new option is never hidden behind an old answer; its note is the reader's own text and always comes back.
   static #restore(section, state) {
-    section.querySelector(".note").value = state.note ?? "";
+    const note = state.note ?? "";
+    section.querySelector(".note").value = note;
+    section.dispatchEvent(new CustomEvent("note", { detail: state.noted ?? note !== "" }));
     const heads = Memory.#heads(section);
     if (JSON.stringify(state.columns) !== JSON.stringify(heads.map(Answer.text))) return;
     const picked = heads.find(head => Answer.text(head) === state.answer) ?? null;
