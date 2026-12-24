@@ -1,6 +1,6 @@
 {
 	"name": "code",
-	"version": "1.2.0",
+	"version": "3.0.0",
 	"description": "Language rules that extend one shared core: core, TypeScript, C#, Go, ASP.NET Core, web pages, Bruno collections.",
 	"author": {
 		"name": "eccs0103",

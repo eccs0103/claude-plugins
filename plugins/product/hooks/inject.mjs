@@ -9,7 +9,7 @@ import { Index } from "../shared/index.mjs";
 class Injection {
 	static #events = Object.freeze(["SessionStart", "SubagentStart"]);
 	static #limit = 9500;
-	static #notice = "docs/product/ is in an older format. It still binds. The next product-vision skill run remasters it first; other work leaves it as it is.";
+	static #notice = "docs/product/ is in an older format. It still binds. The next product:vision skill run remasters it first; other work leaves it as it is.";
 
 	static #preamble(folder) {
 		return [
@@ -17,7 +17,7 @@ class Injection {
 			"Before you plan, propose or change anything, check the task against these decisions.",
 			"- An accepted decision stays as it is. When a task would break one, stop, tell the user which record it breaks (number and title), and ask how to go on.",
 			"- A rejected decision is an idea already declined. Leave it out of proposals unless the user raises it.",
-			"- A decision changes only when the user says so, recorded as a new record that supersedes the old one (product-vision skill).",
+			"- A decision changes only when the user says so, recorded as a new record that supersedes the old one (product:vision skill).",
 		].join("\n");
 	}
 

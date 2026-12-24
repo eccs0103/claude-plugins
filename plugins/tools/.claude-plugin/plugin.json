@@ -1,7 +1,7 @@
 {
 	"name": "tools",
-	"version": "2.3.0",
-	"description": "How to drive your own tools safely: browser, browser sites, VS Code, portable toolchains, Windows cleanup, Cloudflare (live answers and WAF blocklist), ~/.claude sync and refactor, and question pages of cards.",
+	"version": "3.0.0",
+	"description": "How to drive your own tools safely: browser, browser sites, VS Code, Windows desktop programs, portable toolchains, Windows cleanup, Cloudflare (live answers and WAF blocklist), ~/.claude sync and refactor, and question pages of cards.",
 	"author": {
 		"name": "eccs0103",
 		"url": "https://github.com/eccs0103"

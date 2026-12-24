@@ -7,8 +7,8 @@
 	"description": "Claude Code plugins by eccs0103.",
 	"plugins": [
 		{
-			"name": "product-vision",
-			"source": "./plugins/product-vision",
+			"name": "product",
+			"source": "./plugins/product",
 			"description": "Collects a project's product decisions into docs/product/ and makes every session and subagent follow them."
 		},
 		{
@@ -34,12 +34,15 @@
 		{
 			"name": "tools",
 			"source": "./plugins/tools",
-			"description": "How to drive your own tools safely: browser, browser sites, VS Code, portable toolchains, Windows cleanup, Cloudflare (live answers and WAF blocklist), ~/.claude sync and refactor, and question pages of cards."
+			"description": "How to drive your own tools safely: browser, browser sites, VS Code, Windows desktop programs, portable toolchains, Windows cleanup, Cloudflare (live answers and WAF blocklist), ~/.claude sync and refactor, and question pages of cards."
 		},
 		{
 			"name": "adaptive-extender",
 			"source": "./plugins/adaptive-extender",
 			"description": "Rules for projects built on the adaptive-extender library: runtime imports, TS environments per entry, Models with @Field, portable data, URI, schema evolution."
 		}
-	]
+	],
+	"renames": {
+		"product-vision": "product"
+	}
 }

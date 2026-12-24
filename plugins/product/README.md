@@ -1,4 +1,4 @@
-# product-vision
+# product
 
 Agents follow your product decisions instead of guessing them.
 
@@ -8,7 +8,7 @@ Agents follow your product decisions instead of guessing them.
 2. **Install.** In a Claude Code session, or the prompt box of the Desktop **Code** tab, send:
 
 	```
-	/plugin install product-vision --marketplace eccs0103/claude-plugins
+	/plugin install product --marketplace eccs0103/claude-plugins
 	```
 
 	Choose the **user** scope, so it works in every project. On an older Claude Code, send these as two separate prompts instead:
@@ -17,7 +17,7 @@ Agents follow your product decisions instead of guessing them.
 	/plugin marketplace add eccs0103/claude-plugins
 	```
 	```
-	/plugin install product-vision@eccs0103
+	/plugin install product@eccs0103
 	```
 
 	In Desktop you can also add the marketplace from **Customize** in the sidebar, then click **+** next to the prompt box and choose **Plugins** to install it.
@@ -32,7 +32,7 @@ Claude Code does not update plugins from this marketplace by itself. Send `/plug
 
 ## How it works
 
-1. **Collect.** Ask Claude for the project's product vision (or run `/product-vision:product-vision`). It reads the project's docs, changelog, git history, agent instruction files and Claude Code memory. It keeps only the decisions a user would notice: who the product is for, what it promises, what it refuses to be, what was dropped and why. How the product is built is left out.
+1. **Collect.** Ask Claude for the project's product vision (or run `/product:vision`). It reads the project's docs, changelog, git history, agent instruction files and Claude Code memory. It keeps only the decisions a user would notice: who the product is for, what it promises, what it refuses to be, what was dropped and why. How the product is built is left out.
 2. **Store.** The decisions land in one folder of standard files:
 
 	```

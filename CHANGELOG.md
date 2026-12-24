@@ -1,3 +1,17 @@
+## 3.0.0 (24.12.2026)
+- **tools** `desktop-check`: added a [skill](./plugins/tools/skills/desktop-check/SKILL.md) and a [window script](./plugins/tools/skills/desktop-check/scripts/window.ps1) for Windows desktop programs: Claude looks at the window itself (picture, texts, buttons) and reads the logs, instead of asking you for screenshots.
+- **workflow** `ordering`: added *Choosing the direction*: one question, what the reader needs first, picks ascending or descending for anything.
+- **code** `cs`: a primary constructor comes first in every class, struct and record, not only for injected dependencies.
+- **code** `cs`: added the declaration-shaped class (a route table, a DI registration, a mapper profile): each body is written out where it is declared and calls its owners.
+- **code** `web`: added a trap: a production build can delete a `forEach` that changes a `#private` field. Write a `for` loop.
+- **adaptive-extender** `rules`: added how to run a Node script that imports models: bundle it with Vite.
+- **tools** `browser-check`: a check starts with one script; a screenshot comes when the look matters or doubt is left.
+- **tools** `windows-cleanup`: AutostartGuard installs into `C:\Program Files\AutostartGuard\`. In `%LOCALAPPDATA%` any program could change its script, which runs as administrator. If you installed it before, move it and point its task at the new folder.
+- **tools** `showing-examples`: the notes about building the page template left the skill, so it loads a third less text.
+- **code** and **workflow**: examples use everyday names (orders, prices, customers).
+- **workflow** `user-traverse`: names the skills that drive the browser and VS Code.
+- **Breaking:** the **product-vision** plugin is now **product**, and its skill is `product:vision` instead of `product-vision:product-vision`. After the update, run `claude plugin install product@eccs0103` once on every PC; until then product decisions are not loaded. Your `docs/product/` folders stay as they are.
+
 ## 2.3.0 (24.12.2026)
 - **tools** `showing-examples`: the Copy button has an icon.
 - **tools** `showing-examples`: added a note switch beside the column letters. It is bright while the note field is shown and dim while it is hidden, so an empty field no longer stands under every card. A closed card shows a written note only, and the switch is remembered.
@@ -35,10 +49,10 @@
 
 ## 2.0.0 (22.12.2026)
 - **product-vision**: a new or changed decision is compared with every rule in force. Claude shows the ones it contradicts or whose wording it makes outdated, and waits for your yes before writing.
-- **product-vision**: added a [check script](./plugins/product-vision/skills/product-vision/scripts/check.mjs) that the skill runs after every write: dead links, rules in force that lean on ended ones, one-way relations, an index or README that differs from the records, pointers outside the repository.
+- **product-vision**: added a [check script](./plugins/product/skills/vision/scripts/check.mjs) that the skill runs after every write: dead links, rules in force that lean on ended ones, one-way relations, an index or README that differs from the records, pointers outside the repository.
 - **product-vision**: every sentence must come from you or a project source, and the folder never points at a chat, agent memory or a local note, so it reads the same on any PC.
 - **product-vision**: a session that opens a project with a folder in the older format says so once; the folder still binds.
-- **Breaking:** **product-vision** records hold only `Context` and `Decision`, linked by `supersedes` and `related`. Considered options, consequences, confirmation, evidence, confidence and the folder's `CHANGELOG.md` are gone. Commit `docs/product/`, then use the skill in that project: it remasters the folder first ([migrations](./plugins/product-vision/skills/product-vision/references/migrations.md)) and lists every sentence it removed.
+- **Breaking:** **product-vision** records hold only `Context` and `Decision`, linked by `supersedes` and `related`. Considered options, consequences, confirmation, evidence, confidence and the folder's `CHANGELOG.md` are gone. Commit `docs/product/`, then use the skill in that project: it remasters the folder first ([migrations](./plugins/product/skills/vision/references/migrations.md)) and lists every sentence it removed.
 
 ## 1.5.0 (22.12.2026)
 - **tools** `showing-examples`: any columns of a card can be compared, not only against Now. `Now` is a button like the letters; the leftmost shown column is the base, and the diffs, marks and deltas of the others follow it (A and B on, Now off: B against A).

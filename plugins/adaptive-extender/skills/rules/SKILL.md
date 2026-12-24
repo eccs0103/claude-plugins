@@ -177,6 +177,9 @@ Every environment variable is read through a `Model` resolved by `EnvironmentPro
 - Bindings that are objects (D1, KV, `Fetcher`) stay on the typed `Environment & Services` interface, not in the model.
 - `wrangler dev` reads `.dev.vars` over `--var`; `--env-file <path>` replaces it, which lets a check run without touching the user's secrets file.
 
+## A Node entry that needs decorators is bundled
+A Node script that imports models (decorators) can't run as `node file.ts` (Node 26: `SyntaxError` at `@Field`). Build it with Vite, with `"adaptive-extender"` in the externals so the library loads once, and run the output. Loading the library beside a second, bundled copy throws `Cannot redefine property: isSettled`; editing a `tsconfig*.json` under a running Vite server with the Cloudflare runner does the same (every page answers 500: restart the server). Never wrangler for a Node entry: an entry without `export default` becomes an iife (no top-level `await`), and `adaptive-extender/node`'s `node:url` import is rejected.
+
 ## Parsed JSON goes through a Model, never a cast
 Every object from outside (fetch/API JSON, parsed files) is imported through a portable structure: a `Model` subclass with `@Field` decorators, via `Model.import(json, "name")` or `Array.Of(Model).import(json, "name")`. Never `const x: SomeInterface[] = await response.json();`. A cast validates nothing; malformed data must throw at the boundary instead of leaking into logic. Behaviour over that data lives on the Model (Tell, Don't Ask). Check for such casts during reviews.
 

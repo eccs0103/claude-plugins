@@ -65,22 +65,26 @@ A login, 2FA, consent or CAPTCHA page is a pause, not a stop. The user is at the
 
 The gate belongs to the user: never type, submit, click or resend on it, and never read a field's value. While it is open, no `browser_snapshot`, no screenshot and no `browser_wait_for`: its result saves a snapshot too, with typed passwords and codes in plain text (tested 2026-11-30). A snapshot file that a navigation or click saved on arrival at the gate is left unread.
 
+## Cheapest check first
+
+A default, not a ban: take any screenshot that helps.
+
+1. One `browser_run_code_unsafe` script that does all the steps and returns only the answer: texts, counts, sizes, colours, errors, overflow, overlaps, in both themes (`page.emulateMedia({ colorScheme: "light" })`, then back to `null`) and at phone width (`page.setViewportSize`, then restore it).
+2. `browser_find` for one element, instead of reading a whole snapshot.
+3. A screenshot when the look matters or the script leaves doubt: first of the changed element (`target`), then of the window. A new or redesigned page gets at least one.
+
 ## ⛔ Every artifact is checked in the browser before it is shown
 
 Every page published with an artifact or page tool, first publish and every republish, is opened and inspected in the browser before the link goes to the user. The tool's own preview does not replace this.
 
 1. Publish privately. The browser MCP may refuse `file://` ("Navigating to local URL is not allowed"), so check the live page.
-2. Open the page URL in the connected tab. A claude.ai artifact runs in a frame on `*.claudeusercontent.com`: `page.frames().find(frame => frame.url().includes("claudeusercontent"))`, and inspect inside it.
 2. Open the artifact URL in the connected tab. The page runs in a frame on `*.claudeusercontent.com`: `page.frames().find(frame => frame.url().includes("claudeusercontent"))`, and inspect inside it.
 3. Check inside the frame:
    - every section and item is present (count them against the source);
    - every icon and image has a non-zero size;
    - no horizontal overflow (`scrollWidth > innerWidth`);
    - nothing clipped or overlapping.
-4. Screenshot and look at it:
-   - in both themes (`page.emulateMedia({ colorScheme: "light" })`, then back to `null`);
-   - at the current width and at phone width (`page.setViewportSize`, then restore it);
-   - in every part of the page: scroll the frame with `element.scrollIntoView()`, not only the first screen.
+4. Look at it, cheapest check first (above), in every part of the page: scroll the frame with `element.scrollIntoView()`, not only the first screen.
 5. Console: the viewer's own errors are not the page's: the sandbox `_warmup` "Blocked script execution" and "Unrecognized Content-Security-Policy directive 'webrtc'". Any other error, or one from the page's `/_f/` URL, is a defect.
 6. If anything is wrong: fix it, republish to the same file path, and check again. Hand over the link only after a clean pass, and say in one line what was checked.
 7. Clean up as for any check (Steps, 6): the artifact's tab is closed too; the user opens the link in their own tab.

@@ -1,5 +1,5 @@
 ---
-name: product-vision
+name: vision
 description: Use when the user asks for a project's product vision, product decisions, "product-vision", what the product promises or must never become, or to create, refresh, remaster or check docs/product/; also when a product decision is made, changed or rejected in conversation and should be recorded.
 ---
 

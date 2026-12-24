@@ -29,14 +29,14 @@ Single responsibility means *one reason to change*, never *one method*.
 
 | Signal                                                                                                                          | Verdict                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| The caller passes it the same inputs on every call, so it owns no data (`part.read(blend, gains, length, whole)` from a facade) | splinter: merge the parts into the class that owns those inputs   |
-| The caller asks A for data only to hand it to B about A's own output (`fold(network.infer(x), network.stems)`)                  | B's logic belongs on A                                            |
+| The caller passes it the same inputs on every call, so it owns no data (`tax.read(price, country, date, rate)` from a facade) | splinter: merge the parts into the class that owns those inputs   |
+| The caller asks A for data only to hand it to B about A's own output (`print(report.build(data), report.columns)`)                  | B's logic belongs on A                                            |
 | One method, one caller, no state the caller couldn't hold (a 15-line `report()` wrapper)                                        | merge into the caller, when it is the caller's own duty           |
 | After construction it only holds fields that another class uses (a pair of buffers someone else encodes)                        | give it the behaviour over those fields (`encode()`), or merge it |
 | A constant that tunes class X is declared in caller Y                                                                           | move the constant to X                                            |
-| Two ways to read one fact (`Stems.count` and `Layout.stems`)                                                                    | keep one                                                          |
+| Two ways to read one fact (`Cart.size` and `Order.count`)                                                                    | keep one                                                          |
 | Field groups used by disjoint method groups; two independent clocks, sources or reasons to change                               | god class: split along the data seam                              |
-| Data with different lifetimes (one pipeline shared by ten layers vs per-layer weights)                                          | a real seam: keep them split                                      |
+| Data with different lifetimes (one connection shared by ten requests vs per-request state)                                          | a real seam: keep them split                                      |
 | It owns state, has more than one operation, and merging it with any neighbour would mix unrelated concerns                      | golden: keep                                                      |
 | A record or other data carrier whose fields other classes run logic on (`Parameter` before `Accepts`)                    | anemic: move that logic onto it                                   |
 | A C# `static` class of pure functions on one idea (`Mangler`, `TypeHelper`): C# has no free functions                    | a static class on one idea: judge the idea, not the missing data  |

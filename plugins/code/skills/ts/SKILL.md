@@ -25,7 +25,7 @@ import { type Renderer } from "../services/renderer.js";
 
 - Type-only imports: `import { type X }` (required by `verbatimModuleSyntax`):
   ```typescript
-  import { type AudioFeatures } from "../models/audio-features.js";
+  import { type User } from "../models/user.js";
   ```
 - **All local imports use `.js` extension** even though source files are `.ts`.
 
@@ -169,6 +169,7 @@ draft: string | null = null;
 
 // AVOID — optional field, yields undefined, not null
 draft?: string;
+```
 
 ---
 

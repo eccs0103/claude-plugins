@@ -7,7 +7,7 @@ description: Use when the user asks to traverse, walk through or check a whole U
 
 Walk the whole interface the way real people meet it, from the first launch to the last screen, rare cases included. Fix every bug and bad experience found. After a traverse, any UI/UX defect still in the product counts as a missed traverse, so the bar is **relentless**: every screen, every state, every gesture.
 
-The driver depends on the interface: a browser through the session's browser tool (an official browser MCP), an editor such as VS Code through its own command line or extension host, a desktop or phone app through whatever driver the session has (computer use, an emulator), a terminal app through running it with real input. The steps are the same for all of them.
+The driver depends on the interface: a browser through `tools:browser-check`, VS Code through `tools:vscode-check` (without them, the session's official browser MCP and the editor's own command line), a desktop or phone app through whatever driver the session has (computer use, an emulator), a terminal app through running it with real input. The steps are the same for all of them.
 
 ## Steps
 

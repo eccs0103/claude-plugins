@@ -1,6 +1,6 @@
 ---
 name: core
-description: Use when writing, reviewing or planning code in any language, before the first edit; language plugins (code-ts, code-cs, code-go) extend it.
+description: Use when writing, reviewing or planning code in any language, before the first edit; the language skills extend it.
 ---
 
 # Code core

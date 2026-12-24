@@ -15,27 +15,27 @@ The `.editorconfig` in each project is the machine-enforced ground truth. The ru
 `x ?? y`, `a?.b` and a single `condition ? a : b` are normal, readable code: use them freely. Simplify an expression **only when it is hard to read**: a nested ternary, a ternary whose branches are themselves compound expressions, or a long chain mixing `?.`, `??` and `?:`. Break those into guard clauses or named locals.
 ```csharp
 // FINE: simple, reads at a glance
-string? useUntil = bonus.HasUseUntil ? bonus.UseUntil : null;
+string? expiry = coupon.HasExpiry ? coupon.Expiry : null;
 
 // WRONG: too much in one expression
-Range<Position> range = (Tokens.Length > Begin ? Tokens[Begin].Range.Begin : Position.Zero) >> (End > 0 ? Tokens[End - 1].Range.End : Position.Zero);
+decimal change = (prices.Length > 0 ? prices[^1].Amount : 0) - (prices.Length > 1 ? prices[^2].Amount : 0);
 
 // RIGHT: named steps
-Position begin = Position.Zero;
-if (Tokens.Length > Begin) begin = Tokens[Begin].Range.Begin;
-Position end = Position.Zero;
-if (End > 0) end = Tokens[End - 1].Range.End;
-Range<Position> range = begin >> end;
+decimal latest = 0;
+if (prices.Length > 0) latest = prices[^1].Amount;
+decimal previous = 0;
+if (prices.Length > 1) previous = prices[^2].Amount;
+decimal change = latest - previous;
 ```
 
 ### Types come from narrowing, never from an assertion
 A type is proven with `is T name` (or its negation), never asserted with a cast `(T) x` or `x as T`. A number conversion such as `(int) count` converts a value and stays.
 ```csharp
-if (!(entry.Value is Variable variable)) throw new InvalidOperationException("Variable expected.");
+if (!(person is Customer customer)) throw new InvalidOperationException("Customer expected.");
 ```
 
 ### A tuple only to deconstruct by position
-A tuple is fine when every use takes it apart at once by position: `foreach ((Regex regex, Types? unknown) in patterns)`, `(string value, int length) = match;`. A tuple read by member or index anywhere (`hierarchy.Depth`, `item.Item2`) becomes a named type, because a reader has to decode it at every use.
+A tuple is fine when every use takes it apart at once by position: `foreach ((string name, int count) in totals)`, `(string value, int length) = match;`. A tuple read by member or index anywhere (`total.Count`, `item.Item2`) becomes a named type, because a reader has to decode it at every use.
 
 ### No intermediate collections
 A parameter that is only iterated takes `IEnumerable<T>`. A collection is built only when the code looks values up by key, indexes it, counts it or keeps it; nothing is copied (`[.. items]`, `ToArray()`, `ToList()`) just to loop over it. On hot paths, parallel arrays are paired with an indexed loop.
@@ -57,7 +57,7 @@ if (string.IsNullOrEmpty(text)) return default;     // invalid input → default
 string? name = GetName()!;                          // null silenced with !
 
 // ALLOWED — framework-builder model (not executing logic — exempt)
-public string PlayerId { get; private set; } = default!;   // EF entity: ORM sets the real value
+public string CustomerId { get; private set; } = default!;   // EF entity: ORM sets the real value
 
 // RIGHT — executing logic
 string? value = result.FirstValue;                          // stays null; next guard handles it
@@ -107,9 +107,38 @@ Namespace must match the file's folder path (`dotnet_style_namespace_match_folde
 
 ### `using` directives outside and before the `namespace` declaration
 
-### Primary constructors for types that only store injected dependencies
+### Primary constructor first
+Every class, struct and record uses a primary constructor, not only one that stores injected dependencies. Properties are set from it on their initial line.
 ```csharp
 public class Handler(IManager manager) : IRequestHandler<...> { ... }
+```
+
+A standard constructor is written only when a primary one is impossible (the constructor must run statements) or makes the code worse. A second constructor beside the primary one chains to it with `: this(...)`.
+
+Needing `this` in an initializer is not yet a reason: first look for a design that does not need it. Never turn an existing primary constructor into a standard one as a side effect of another change.
+```csharp
+// WRONG: a standard constructor, only to pass `this`
+public class Order
+{
+	public int Id { get; }
+	public decimal Total { get; }
+	public Invoice Invoice { get; }
+
+	public Order(int id, decimal total)
+	{
+		Id = id;
+		Total = total;
+		Invoice = new(this);
+	}
+}
+
+// RIGHT: the invoice takes the data it needs, not the whole order
+public class Order(int id, decimal total)
+{
+	public int Id { get; } = id;
+	public decimal Total { get; } = total;
+	public Invoice Invoice { get; } = new(id, total);
+}
 ```
 
 
@@ -117,6 +146,16 @@ public class Handler(IManager manager) : IRequestHandler<...> { ... }
 
 A method lives on the class whose data it works with. This is the anemic-model ban applied to functions: logic about a type's data is a method of that type, called from outside, never rebuilt beside it.
 
-1. A body that needs another type's answer calls that type's own method: `sequence.ReadRest()`, `value.RunOperation("length", [], scope, range)`.
+1. A body that needs another type's answer calls that type's own method: `order.Total()`, `customer.CanPay(order)`.
 2. When the owner has no such method, add it to the owner, as part of its behaviour.
 3. A private helper is the last resort, after 1 and 2 found no owner. A `private static` method that takes other objects as parameters is feature envy: move it to the type it reads.
+4. A **declaration-shaped class** (a list of declarations: a route table, a DI registration, a mapper profile) holds only its declarations. Each body is written out in full where it is declared and calls owners' methods; it never calls a helper of the declaring class. Code that repeats across overloads stays repeated there.
+
+```csharp
+// WRONG: a helper in a route table
+routes.MapGet("/orders/{id}/total", static (int id, Store store) => Total(store.Find(id)));
+private static decimal Total(Order order) => order.Lines.Sum(line => line.Price * line.Count);
+
+// RIGHT: the body asks the owner
+routes.MapGet("/orders/{id}/total", static (int id, Store store) => store.Find(id).Total);
+```

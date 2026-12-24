@@ -1,6 +1,6 @@
 {
-	"name": "product-vision",
-	"version": "2.0.0",
+	"name": "product",
+	"version": "3.0.0",
 	"description": "Collects a project's product decisions into docs/product/ (vision, linked decision records, roadmap, glossary) and makes every session and subagent follow them.",
 	"author": {
 		"name": "eccs0103",

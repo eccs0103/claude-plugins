@@ -1,6 +1,6 @@
 {
 	"name": "adaptive-extender",
-	"version": "1.2.0",
+	"version": "3.0.0",
 	"description": "Rules for projects built on the adaptive-extender library: runtime imports, TS environments per entry, Models with @Field, portable data, URI, schema evolution.",
 	"author": {
 		"name": "eccs0103",

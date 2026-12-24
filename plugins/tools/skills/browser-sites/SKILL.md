@@ -44,7 +44,7 @@ description: Use when a browser task works inside a specific website with its ow
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Open a new draft         | Navigate to `https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=<to>&su=<subject>`                                                               |
 | Write the body           | `page.getByRole("textbox", { name: "Message Body" }).fill(text)`                                                                                 |
-| Attach local files       | One `browser_run_code_unsafe` with `filename: .playwright-mcp/draft.js`: a `DataTransfer` of `File` objects set on the last `input[type=file][name=Filedata]`, then a `change` event (`browser-check` → *Tool facts*) |
+| Attach local files       | One `browser_run_code_unsafe` with `filename: .playwright-mcp/draft.js`: a `DataTransfer` of `File` objects set on the last `input[type=file][name=Filedata]`, then a `change` event (`tools:browser-check` → *Tool facts*) |
 | Attach an earlier mail's files | Fetch them in-page from `view=att&attid=0.<n>` with `credentials: "include"`, turn each into a `File`, add it to the same `DataTransfer`        |
 | Remove an attachment     | Hover the chip `[aria-label^="Attachment: <name>"]`, then `page.mouse.click` on the matching `[aria-label="Remove attachment"]`; one removal per run |
 | Check                    | The chips `[aria-label^="Attachment: "]`, then the Drafts list                                                                                   |

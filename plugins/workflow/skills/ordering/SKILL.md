@@ -34,6 +34,17 @@ Example, ascending: Z uses X and Y, and Y uses X. Then X stands before Y, and bo
 4. Reverse the list for ascending.
 5. Check: for every pair, the rule holds except for back uses.
 
+## Choosing the direction
+
+Ask what the reader needs first.
+
+| The reader                                          | Direction  | Examples                                                             |
+| --------------------------------------------------- | ---------- | -------------------------------------------------------------------- |
+| wants the whole first, then its details              | descending | an article, a menu, a class read from its public methods, a grammar   |
+| can use a thing only after the things it is made of  | ascending  | a recipe, setup steps, a lesson, a script that runs from top to bottom |
+
+When both fit, ask what breaks. If a thing fails when its parts are not there yet, ascending; if nothing fails, descending.
+
 ## Where the direction is fixed
 
 | Thing                          | Direction  | Source                       |

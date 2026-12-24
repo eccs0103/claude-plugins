@@ -11,7 +11,7 @@ description: Use when writing, reviewing or planning any Go code — services, l
 
 ---
 
-## Where Go differs from code-core
+## Where Go differs from `code:core`
 
 - **Guard clauses with braces.** Braces are mandatory and `gofmt` expands the block. Guard clauses stay: fail early, return early, happy path at the bottom, never `else` after a `return`.
 - **Exceptions do not exist.** "Throw" in the absence rule means *return an error*. `panic` is reserved for programmer errors and startup wiring that cannot continue.

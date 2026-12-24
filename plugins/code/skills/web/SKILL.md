@@ -40,5 +40,6 @@ description: Use when working on browser pages and their DOM, CSS, dialogs, rend
 
 ## DOM and scripts
 
+- **Never `forEach` to mutate a `#private` field** (`orders.forEach(order => this.#totals.set(order.id, order.total))`): the production minifier (esbuild/rolldown in Vite builds) eliminated such calls as dead code, silently breaking the mutation. Write a `for` loop.
 - **No `innerHTML`**, not even `= ""` to clear: use `replaceChildren()` and DOM building. The only exception is genuine HTML from an external source. Fix any `innerHTML = ""` you touch nearby.
 - **No inline `<script>` in HTML**, not even a tiny anti-flash one. Logic that must run before the page controller is a normal TS module loaded from `<head>` with `<script type="module" src="…">`. Before writing new TS, copy the shape of the nearest existing sibling in the same layer instead of inventing a leaner one.
