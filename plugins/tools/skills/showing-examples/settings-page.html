@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example Page Settings</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; background-color: light-dark(rgb(225, 225, 225), rgb(25, 25, 25)); color: light-dark(rgb(50, 50, 50), rgb(255, 255, 255)); }
+</style>
+</head>
+<body>
+<p>This page keeps the settings that all example pages share. Change them with the gear on any example page.</p>
+<pre id="values"></pre>
+<script type="module">
+class Store {
+	static #valid(input) {
+		if (typeof input !== "object" || input === null || Array.isArray(input)) return false;
+		const entries = Object.entries(input);
+		return entries.length > 0 && entries.length <= 20 && entries.every(([name, value]) => /^[a-z]{1,20}$/.test(name) && typeof value === "string" && /^[a-z]{1,20}$/.test(value));
+	}
+
+	static async #save(cell, input) {
+		if (!Store.#valid(input)) return;
+		const found = await cell.get();
+		const current = found.exists ? found.data() : {};
+		if (Object.keys(input).every(name => input[name] === current[name])) return;
+		await cell.set({ ...current, ...input });
+	}
+
+	static async start(preValues) {
+		const [store, embed] = await Promise.all([window.claude?.use("db"), window.claude?.use("embed")]);
+		if (!store) return;
+		const cell = store.doc("settings/shared");
+		let queue = Promise.resolve();
+		const save = input => { queue = queue.then(() => Store.#save(cell, input)).catch(error => embed?.emit({ error: String(error) })); };
+		cell.onSnapshot(snapshot => {
+			const values = snapshot.exists ? snapshot.data() : {};
+			preValues.textContent = JSON.stringify(values, null, 2);
+			embed?.emit({ settings: values });
+		});
+		embed?.onInput(save);
+		save(embed?.input() ?? null);
+	}
+}
+Store.start(document.querySelector("#values"));
+</script>
+</body>
+</html>

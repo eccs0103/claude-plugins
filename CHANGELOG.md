@@ -1,3 +1,13 @@
+## 2.2.0 (24.12.2026)
+- **tools** `showing-examples`: added a [settings page](./plugins/tools/skills/showing-examples/settings-page.html): one artifact of yours holds the settings of all your example pages. Put its link into `<meta name="settings-artifact">`; answers and notes still belong to each page.
+- **tools** `showing-examples`: the settings gear stands above the list of cards, Copy is at the top of the list, and every number has its own line.
+- **tools** `showing-examples`: the light theme is darker where text was hard to read, and column letters show their title as a tooltip.
+- **tools** `showing-examples`: in portrait all shown columns stay on the page and scroll sideways; Copy no longer covers the last question, long titles are not squeezed, and touch targets are larger.
+- **tools** `showing-examples`: a click in the list marks the right card. Before, it could mark the one above it.
+- **tools** `showing-examples`: code shows as plain text until the editor loads, and stays readable when it cannot load.
+- **tools** `showing-examples`: a note comes back even when its card's columns changed, and Shift+Enter in a note adds a line.
+- **tools** `showing-examples`: a line removed by several columns keeps one shade of red.
+
 ## 2.1.0 (24.12.2026)
 - **policy** `working-agreement`: added *Show, don't tell*: anything a little difficult goes on a page with the real diff or output, and a plan is at most 12 short lines with the page's link.
 - **tools** `showing-examples`: the page remembers picks, notes, shown columns and closed cards, and brings them back on the next visit.

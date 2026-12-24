@@ -1,5 +1,6 @@
 <title>Example Cards Format</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="settings-artifact" content="">
 <style>
 /* Framework: tokens and classes as in global.css and material.css */
 :root {
@@ -13,9 +14,9 @@
   --color-main: light-dark(rgb(255, 255, 255), rgb(50, 50, 50));
   --color-heavy-main: light-dark(rgb(225, 225, 225), rgb(25, 25, 25));
   --color-negative: light-dark(rgb(50, 50, 50), rgb(255, 255, 255));
-  --color-light-negative: rgb(150, 150, 150);
-  --color-highlight: hsl(200deg, 100%, 50%);
-  --color-error: hsl(0deg, 100%, 60%);
+  --color-light-negative: light-dark(rgb(95, 95, 95), rgb(155, 155, 155));
+  --color-highlight: light-dark(hsl(200deg, 100%, 30%), hsl(200deg, 100%, 50%));
+  --color-error: light-dark(hsl(0deg, 100%, 29%), hsl(0deg, 100%, 60%));
   --color-shadow: hsla(0deg, 0%, 0%, 0.75);
   color-scheme: light dark;
 }
@@ -23,7 +24,7 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 * { margin: 0; padding: 0; box-sizing: border-box; border-style: none; outline-style: none; }
 *[hidden] { display: none !important; }
-body { background-color: var(--color-heavy-main); color: var(--color-negative); font-family: system-ui, sans-serif; font-size: calc(var(--size-standart) / 2); line-height: 1.4; }
+body { background-color: var(--color-heavy-main); color: var(--color-negative); font-family: system-ui, sans-serif; font-size: calc(var(--size-standart) / 2); line-height: 1.4; overflow-wrap: break-word; }
 button, select { font: inherit; font-weight: 600; color: inherit; background: none; cursor: pointer; }
 :is(button, select, summary, a, .toggle):hover { opacity: 0.8; transition: var(--time-duration); }
 :is(button, select, summary, a, .toggle):active { opacity: 0.6; }
@@ -33,13 +34,13 @@ button, select { font: inherit; font-weight: 600; color: inherit; background: no
 .with-padding { padding: var(--size-gap); }
 .description { color: var(--color-light-negative); }
 .highlight { color: var(--color-highlight); }
-.highlight-background { background-color: var(--color-highlight); }
+.highlight-background { background-color: var(--color-highlight); color: var(--color-highlight-negative); }
 .font-smaller-2 { font-size: 0.9em; }
-kbd { white-space: nowrap; font-family: Consolas, monospace; font-weight: 600; }
+kbd { white-space: nowrap; padding: 0.15em 0.35em; font-family: Consolas, monospace; font-weight: 600; }
 dialog { width: clamp(calc(10 * var(--size-standart)), 40vw, calc(20 * var(--size-standart))); max-width: calc(100vw - 2 * var(--size-large-gap)); margin: auto; color: inherit; }
 dialog::backdrop { background-color: var(--color-shadow); }
 dialog > form { padding: var(--size-large-gap); }
-section.option { display: grid; grid-template: "title value" max-content "definition value" 1fr / 1fr auto; gap: 0 var(--size-gap); padding-top: var(--size-gap); }
+section.option { display: grid; grid-template: "title value" max-content "definition value" 1fr / 1fr auto; gap: var(--size-separator) var(--size-gap); padding-top: var(--size-gap); }
 section.option > .title { grid-area: title; }
 section.option > .definition { grid-area: definition; }
 section.option > .value { grid-area: value; align-self: center; }
@@ -48,13 +49,17 @@ section.option > input { position: absolute; opacity: 0; }
 .toggle > .knob { aspect-ratio: 1; height: 100%; border-radius: inherit; margin-right: auto; }
 :checked + .toggle { background-color: var(--color-highlight); }
 :checked + .toggle > .knob { margin-left: auto; margin-right: 0; }
+/* New for the framework: a green, readable text on the highlight, and the tokens a look sets */
+:root { --color-success: light-dark(hsl(130deg, 100%, 17%), hsl(130deg, 50%, 50%)); --color-highlight-negative: rgb(255, 255, 255); --size-column: calc(10 * var(--size-standart)); }
 /* Page: a look changes only the tokens of :root; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
-:root { --win: light-dark(#1a7f37, #3fb950); --label: 9em; --surface: var(--color-heavy-main); --chip: var(--color-main); --radius: 0; --line: var(--size-separator) solid var(--color-main); --padding-card: var(--size-large-gap) 0; --padding-rail: 0; --gap-card: 0; --line-row: 0; --gap-row: var(--size-gap); }
-:root[data-look="panel"] { --surface: var(--color-main); --chip: var(--color-heavy-main); --radius: var(--size-gap); --line: 0; --padding-card: var(--size-gap) var(--size-large-gap); --padding-rail: var(--size-large-gap); --gap-card: var(--size-large-gap); --line-row: var(--size-small-separator) solid var(--color-heavy-main); --gap-row: 0; }
+:root { --size-label: 9em; --color-surface: var(--color-heavy-main); --color-field: var(--color-main); --size-radius: 0; --border-card: var(--size-separator) solid var(--color-main); --padding-card: var(--size-large-gap) 0; --padding-rail: 0; --gap-card: 0; --border-row: 0; --gap-row: var(--size-gap); }
+:root[data-look="panel"] { --color-surface: var(--color-main); --color-field: var(--color-heavy-main); --size-radius: var(--size-gap); --border-card: 0; --padding-card: var(--size-gap) var(--size-large-gap); --padding-rail: var(--size-large-gap); --gap-card: var(--size-large-gap); --border-row: var(--size-small-separator) solid var(--color-heavy-main); --gap-row: 0; }
 body { padding: var(--size-large-gap) max(var(--size-large-gap), env(safe-area-inset-right, 0px)) 0 max(var(--size-large-gap), env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: 8em minmax(0, 1fr); align-items: start; gap: var(--size-large-gap); }
 main, .group { min-width: 0; display: grid; gap: var(--gap-card); }
-.rail { position: sticky; top: var(--size-large-gap); display: flex; flex-direction: column; gap: var(--size-gap); max-height: calc(100vh - 2 * var(--size-large-gap)); padding: var(--padding-rail); border-radius: var(--radius); background-color: var(--surface); }
-.rail .links { display: grid; gap: var(--size-gap); min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.side { position: sticky; top: var(--size-large-gap); gap: var(--size-large-gap); max-height: calc(100vh - 2 * var(--size-large-gap)); }
+.side, .rail { display: flex; flex-direction: column; }
+.rail { gap: var(--size-gap); min-height: 0; padding: var(--padding-rail); border-radius: var(--size-radius); background-color: var(--color-surface); }
+.rail .links { display: grid; gap: var(--size-gap); min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-light-negative) transparent; }
 .rail .topic { width: 100%; }
 .rail .topic, .rail .topic + div { display: flex; flex-wrap: wrap; gap: var(--size-small-gap) var(--size-gap); }
 .rail a { display: flex; gap: var(--size-small-gap); color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
@@ -62,11 +67,11 @@ main, .group { min-width: 0; display: grid; gap: var(--gap-card); }
 .gear { align-self: start; line-height: 0; }
 .gear svg { width: 1.5em; height: 1.5em; fill: currentColor; }
 .unsaved { color: var(--color-error); }
-.card, .solved { padding: var(--padding-card); border-bottom: var(--line); border-radius: var(--radius); background-color: var(--surface); }
+.card, .solved { padding: var(--padding-card); border-bottom: var(--border-card); border-radius: var(--size-radius); background-color: var(--color-surface); }
 :root:not([data-look="panel"]) .group:first-of-type > .card:first-child { padding-top: 0; }
 .group:last-child > :last-child { border-bottom: 0; }
 .card { min-width: 0; isolation: isolate; }
-.card > .head, .solved > summary { position: sticky; top: 0; z-index: 3; background-color: var(--surface); }
+.card > .head, .solved > summary { position: sticky; top: 0; z-index: 3; background-color: var(--color-surface); }
 .card > .head { container-type: scroll-state; }
 .top { display: flex; gap: var(--size-large-gap); align-items: baseline; }
 .fold { display: grid; flex: 1; grid-template-columns: 1em auto minmax(0, 1fr); gap: 0 var(--size-gap); align-items: baseline; text-align: left; font-weight: normal; }
@@ -77,57 +82,53 @@ main, .group { min-width: 0; display: grid; gap: var(--gap-card); }
 .num, .problem, .h > .title, summary .title { font-weight: 600; }
 .num { min-width: 1.5em; font-variant-numeric: tabular-nums; }
 .picked { display: flex; gap: var(--size-gap); align-items: baseline; padding-top: var(--size-small-gap); }
-.letter { border-radius: var(--size-small-gap); padding-inline: var(--size-small-gap); min-width: 1.6em; text-align: center; font-weight: 600; background-color: var(--chip); }
-:is(.picked, .rail) .letter, .h[aria-pressed="true"] > .letter { background-color: var(--color-highlight); color: var(--color-negative); }
-.note { display: block; field-sizing: content; width: calc(100% - 2.5em - var(--size-gap)); margin-left: calc(2.5em + var(--size-gap)); padding: var(--size-small-gap) var(--size-gap); border-radius: var(--size-small-gap); font: inherit; color: inherit; background: none; resize: none; }
+.letter { border-radius: var(--size-small-gap); padding-inline: var(--size-small-gap); min-width: 1.6em; text-align: center; font-weight: 600; background-color: var(--color-field); }
+:is(.picked, .rail) .letter, .h[aria-pressed="true"] > .letter { background-color: var(--color-highlight); color: var(--color-highlight-negative); }
+.note { display: block; field-sizing: content; width: calc(100% - 2.5em - 2 * var(--size-gap)); margin: var(--size-gap) 0 0 calc(2.5em + 2 * var(--size-gap)); padding: var(--size-gap); border-radius: var(--size-gap); font: inherit; color: inherit; background-color: var(--color-field); resize: none; }
 .note::placeholder { color: var(--color-light-negative); }
-.note:is(:hover, :focus) { background-color: var(--chip); }
 .card[data-folded]:not(:has(.h[aria-pressed="true"])) .note:placeholder-shown { display: none; }
 .switch { display: flex; gap: var(--size-small-gap); }
 .switch button { color: var(--color-light-negative); padding-inline: var(--size-gap); border-radius: var(--size-small-gap); }
-.switch button:is([aria-pressed="true"], [data-kept]) { color: inherit; background-color: var(--chip); }
+.switch button:is([aria-pressed="true"], [data-kept]) { color: inherit; background-color: var(--color-field); }
 .switch button[data-recommended] { color: var(--color-highlight); }
 .solved > summary { list-style: none; cursor: pointer; }
 .solved > summary::-webkit-details-marker { display: none; }
 .solved > summary .title { grid-column: 2 / -1; }
-.solved > .line { display: grid; grid-template-columns: 1em auto minmax(0, 1fr); gap: 0 var(--size-gap); padding-top: var(--size-gap); }
+.solved > .line { display: grid; grid-template-columns: 1em auto minmax(0, 1fr); gap: 0 var(--size-gap); padding-top: var(--size-gap); scroll-margin-top: 1lh; }
 .solved > .line > .num { grid-column: 2; }
 .solved > .line > .picked { grid-column: 3; }
-.grid { display: grid; grid-template-columns: var(--label) repeat(var(--shown), minmax(0, 1fr)); row-gap: var(--gap-row); }
-.grid > * { padding: var(--size-gap); min-width: 0; border-top: var(--line-row); }
+.grid { --pinned: var(--size-label); --column: var(--size-column); display: grid; grid-template-columns: var(--size-label) repeat(var(--shown), minmax(var(--column), 1fr)); row-gap: var(--gap-row); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-light-negative) transparent; scroll-padding-inline-start: calc(var(--pinned) + var(--column)); }
+.head > .grid { overflow-x: hidden; scrollbar-width: none; }
+.grid > * { position: relative; z-index: 0; padding: var(--size-gap); min-width: 0; border-top: var(--border-row); }
 .grid > :is(.l, .corner) { padding-left: 0; }
 .grid > .h { border-top: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--size-gap); align-content: start; align-items: baseline; }
 .h > :is(.idea, .tag) { grid-column: 2; }
 .h[data-case] { cursor: pointer; }
 .h[data-case]:hover > .letter { opacity: 0.8; }
-select:focus-visible { opacity: 0.8; }
-:is(button, summary, a, .h):focus-visible, :focus-visible + .toggle { color: var(--color-highlight); }
 .grid > .code { padding: 0; }
 .grid > .code .editor { border-left: 1px solid transparent; }
 .grid > .code:not(.base) .editor { border-left-color: #444; }
 .grid > .off { display: none !important; }
+.grid > :is(.l, .corner, .base) { position: sticky; left: 0; z-index: 2; background-color: var(--color-surface); }
+.grid > .base { left: var(--pinned); animation: stuck-left linear both; animation-timeline: scroll(nearest inline); animation-range: 0 var(--size-large-gap); }
 .card > .grid { isolation: isolate; }
-@media (min-width: 701px) {
-  .grid { grid-template-columns: var(--label) repeat(var(--shown), minmax(340px, 1fr)); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-light-negative) transparent; scroll-padding-inline-start: calc(var(--label) + 340px); }
-  main { padding-bottom: calc(100vh - 48px); }
-  .head > .grid { overflow-x: hidden; scrollbar-width: none; }
-  .grid > * { position: relative; z-index: 0; }
-  .grid > :is(.l, .corner, .base) { position: sticky; left: 0; z-index: 2; background-color: var(--surface); }
-  .grid > .base { left: var(--label); animation: stuck-left linear both; animation-timeline: scroll(nearest inline); animation-range: 0 16px; }
+@media (orientation: landscape) {
+  main { padding-bottom: calc(100vh - 3 * var(--size-large-gap)); }
+  .rail .topic + div { flex-direction: column; flex-wrap: nowrap; }
 }
 @keyframes stuck-left {
-  to { box-shadow: 8px 0 8px -8px var(--color-shadow); }
+  to { box-shadow: var(--size-gap) 0 var(--size-gap) calc(-1 * var(--size-gap)) var(--color-shadow); }
 }
 @container scroll-state(stuck: top) {
-  .head > .grid { box-shadow: 0 8px 8px -8px var(--color-shadow); }
+  .head > .grid { box-shadow: 0 var(--size-gap) var(--size-gap) calc(-1 * var(--size-gap)) var(--color-shadow); }
 }
 .tag .reason::before { content: " · "; }
 :is([data-describe="hide"], [data-describe="hover"]) .h .idea, :is([data-why="hide"], [data-why="hover"]) .tag .reason { display: none; }
 .l { font-size: 0.9em; }
 .v { font-variant-numeric: tabular-nums; }
-.grid > .w { background-color: color-mix(in srgb, var(--win) 20%, var(--surface)); }
-.grid > .c { background-color: color-mix(in srgb, var(--color-error) 20%, var(--surface)); }
-.w > .delta, .w > .say::before { color: var(--win); }
+.grid > .w { background-color: color-mix(in srgb, var(--color-success) 20%, var(--color-surface)); }
+.grid > .c { background-color: color-mix(in srgb, var(--color-error) 20%, var(--color-surface)); }
+.w > .delta, .w > .say::before { color: var(--color-success); }
 .c > .delta, .c > .say::before { color: var(--color-error); }
 .say:empty { display: none; }
 .grid > :is(.w, .c):not(.v) > .say { display: block; }
@@ -135,29 +136,44 @@ select:focus-visible { opacity: 0.8; }
 .c:not(.v) > .say::before { content: "cost"; }
 :is(.w, .c):not(.v) > .say:not(:empty)::before { margin-right: var(--size-gap); }
 .code > .say { padding: var(--size-small-gap) var(--size-gap); }
-.editor { min-height: 20px; }
+.editor { min-height: 20px; overflow: hidden; white-space: pre; font: 12px/16px Consolas, monospace; background-color: #1e1e1e; color: #dcdcdc; }
+.editor:not(:has(.monaco-editor)) { padding-left: 36px; }
+[data-wrap="on"] .editor { white-space: pre-wrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .card > .grid { scroll-behavior: smooth; }
+}
+@media (pointer: coarse) {
+  .rail a, .switch button, .gear { min-width: var(--size-standart); min-height: var(--size-standart); align-items: center; }
+  .switch button, .gear { justify-content: center; }
+}
 .diff { height: 400px; }
+/* An embed loads only when it has a size, so this one keeps one pixel */
+#shared { position: fixed; right: 0; bottom: 0; width: 1px; height: 1px; visibility: hidden; }
 .check { color: var(--color-error); padding: var(--size-large-gap); }
 .check ul { padding-left: 1.5em; }
 /* Example cards */
-.alert { border-radius: 6px; padding: 8px 10px; }
-.alert.now { background: #fff4e5; color: #b0a08a; border: 1px solid #f3e3c7; }
-.alert.a { background: #fdecea; color: #8a1c12; border: 1px solid #f5c2bc; }
+.alert { border-radius: var(--size-small-gap); padding: var(--size-gap); }
+.alert.now { background: #fff4e5; color: #b0a08a; border: var(--size-small-separator) solid #f3e3c7; }
+.alert.a { background: #fdecea; color: #8a1c12; border: var(--size-small-separator) solid #f5c2bc; }
 .alert.b { background: #b42318; color: #ffffff; }
-.flow { display: block; width: 100%; max-width: 420px; height: auto; }
+.flow { display: block; width: 100%; max-width: calc(13 * var(--size-standart)); height: auto; }
 .flow rect { fill: none; stroke: var(--color-light-negative); }
 .flow text { fill: var(--color-negative); font-size: 9px; text-anchor: middle; }
 .flow path { fill: none; stroke: var(--color-light-negative); }
 .flow .later { stroke-dasharray: 4 3; }
-@media (max-width: 700px) {
+@media (orientation: portrait) {
   body { grid-template-columns: minmax(0, 1fr); }
-  .rail { position: static; max-height: none; }
+  main { padding-bottom: calc(2 * var(--size-standart)); }
+  .top { flex-wrap: wrap; gap: var(--size-small-gap) var(--size-large-gap); }
+  .fold { flex-basis: calc(10 * var(--size-standart)); }
+  .unsaved { position: fixed; left: var(--size-large-gap); bottom: var(--size-large-gap); z-index: 5; padding: var(--size-gap); border-radius: var(--size-gap); background-color: var(--color-field); }
+  .side { position: static; max-height: none; }
   .answer { position: fixed; right: max(var(--size-large-gap), env(safe-area-inset-right, 0px)); bottom: var(--size-large-gap); z-index: 5; }
-  .grid { grid-template-columns: repeat(var(--narrow), minmax(0, 1fr)); }
+  .grid { --pinned: 0px; --column: min(50%, var(--size-column)); grid-template-columns: repeat(var(--shown), minmax(var(--column), 1fr)); }
   .grid > .l { grid-column: 1 / -1; padding-bottom: 0; }
+  .l > .text { position: sticky; left: 0; width: fit-content; }
   .grid > *:not(.l) { border-top: 0; }
   .grid > .corner { display: none; }
-  .grid > .earlier { display: none !important; }
 }
 </style>
 <style>
@@ -965,12 +981,14 @@ window.themeVs2019 =
 </script>
 
 <body data-uncommentable>
-<nav class="rail" aria-label="Cards">
+<div class="side">
     <button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps lines" aria-label="Settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/></svg></button>
-    <div class="links"></div>
-    <button class="answer rounded with-padding highlight-background" type="button" data-state="ready">Copy</button>
-    <div class="unsaved" role="status" hidden>Answers are not saved</div>
-</nav>
+    <nav class="rail" aria-label="Cards">
+        <button class="answer rounded with-padding highlight-background" type="button" data-state="ready">Copy</button>
+        <div class="links"></div>
+        <div class="unsaved" role="status" hidden>Answers are not saved</div>
+    </nav>
+</div>
 <main>
 
     <dialog id="settings" class="layer rounded" aria-labelledby="settings-title" closedby="any">
@@ -1005,6 +1023,7 @@ window.themeVs2019 =
         </section>
     </form>
     </dialog>
+<div id="shared"></div>
 
 </main>
 
@@ -1122,9 +1141,9 @@ window.themeVs2019 =
               "label": "Code", "detail": "signup.css",
               "language": "css",
               "rank": [["now", "A", "B"]],
-              "now": ".alert {\n    background: #fff4e5;\n    color: #b0a08a;\n    border: 1px solid #f3e3c7;\n}",
+              "now": ".alert {\n    background: #fff4e5;\n    color: #b0a08a;\n    border: var(--size-small-separator) solid #f3e3c7;\n}",
               "A": [{ "old": "#fff4e5", "new": "#fdecea" }, { "old": "#b0a08a", "new": "#8a1c12" }, { "old": "#f3e3c7", "new": "#f5c2bc" }],
-              "B": [{ "old": "#fff4e5", "new": "#b42318" }, { "old": "#b0a08a", "new": "#ffffff" }, { "old": "\n    border: 1px solid #f3e3c7;", "new": "" }]
+              "B": [{ "old": "#fff4e5", "new": "#b42318" }, { "old": "#b0a08a", "new": "#ffffff" }, { "old": "\n    border: var(--size-small-separator) solid #f3e3c7;", "new": "" }]
             },
             {
               "kind": "result",
@@ -1288,8 +1307,22 @@ class Settings {
     else if ([...control.options].some(option => option.value === value)) control.value = value;
   }
 
+  static values(form) {
+    return Object.fromEntries(Object.keys(Settings.#defaults).map(name => [name, Settings.#value(form.elements[name])]));
+  }
+
+  static adopt(form, values) {
+    for (const name of Object.keys(Settings.#defaults)) if (Object.hasOwn(values, name)) Settings.#fill(form.elements[name], values[name]);
+    Settings.#apply(form);
+  }
+
+  static #change(form) {
+    Settings.#apply(form);
+    form.dispatchEvent(new Event("save"));
+  }
+
   static #apply(form) {
-    const values = Object.fromEntries(Object.keys(Settings.#defaults).map(name => [name, Settings.#value(form.elements[name])]));
+    const values = Settings.values(form);
     const { dataset } = document.documentElement;
     const changed = Object.keys(values).filter(name => dataset[name] !== values[name]);
     Object.assign(dataset, values);
@@ -1314,12 +1347,12 @@ class Settings {
     Object.assign(document.documentElement.dataset, values);
     Settings.#tooltips(values);
     for (const [name, value] of Object.entries(values)) Settings.#fill(form.elements[name], value);
-    form.addEventListener("change", event => Settings.#apply(form));
+    form.addEventListener("change", event => Settings.#change(form));
     document.addEventListener("keydown", event => {
       if (!event.altKey || event.code !== "KeyZ") return;
       event.preventDefault();
       form.elements.wrap.checked = !form.elements.wrap.checked;
-      Settings.#apply(form);
+      Settings.#change(form);
     });
   }
 }
@@ -1512,7 +1545,7 @@ class Check {
     asideCheck.setAttribute("role", "alert");
     const ulMistakes = document.createElement("ul");
     for (const mistake of mistakes) ulMistakes.append(Object.assign(document.createElement("li"), { textContent: mistake }));
-    asideCheck.append(Object.assign(document.createElement("b"), { textContent: `${mistakes.length} mistakes on this page` }), ulMistakes);
+    asideCheck.append(Object.assign(document.createElement("b"), { textContent: `Mistakes on this page: ${mistakes.length}` }), ulMistakes);
     main.prepend(asideCheck);
   }
 }
@@ -1554,7 +1587,7 @@ class Renderer {
     const divCell = Renderer.#element("div", "code", null);
     divCell.dataset.source = scriptSource.id;
     divCell.dataset.language = row.language;
-    divCell.append(Renderer.#element("div", "editor", null));
+    divCell.append(Renderer.#element("div", "editor", row.text(letter)));
     return divCell;
   }
 
@@ -1591,8 +1624,10 @@ class Renderer {
   }
 
   static #label(row) {
-    const divLabel = Renderer.#element("div", "l", row.label);
-    if (row.detail !== null) divLabel.append(Renderer.#element("div", "detail description", row.detail));
+    const divLabel = Renderer.#element("div", "l", null);
+    const divText = Renderer.#element("div", "text", row.label);
+    if (row.detail !== null) divText.append(Renderer.#element("div", "detail description", row.detail));
+    divLabel.append(divText);
     return divLabel;
   }
 
@@ -1603,11 +1638,12 @@ class Renderer {
     return buttonFold;
   }
 
-  static #switch(letters) {
+  static #switch(solutions) {
     const divSwitch = Renderer.#element("div", "switch", null);
-    for (const letter of letters) {
+    for (const [letter, { title }] of Object.entries(solutions)) {
       const buttonCase = Renderer.#element("button", null, Renderer.#title(letter));
       buttonCase.dataset.case = letter;
+      buttonCase.title = title;
       divSwitch.append(buttonCase);
     }
     return divSwitch;
@@ -1626,7 +1662,7 @@ class Renderer {
     const sectionCard = Renderer.#element("section", "card", null);
     const headerCard = Renderer.#element("header", "head", null);
     const divTop = Renderer.#element("div", "top", null);
-    divTop.append(Renderer.#fold(card), Renderer.#switch(letters));
+    divTop.append(Renderer.#fold(card), Renderer.#switch(card.solutions));
     const divHeads = Renderer.#element("div", "grid", null);
     divHeads.append(Renderer.#element("div", "h corner", null), ...letters.map(letter => Renderer.#head(letter, card.solutions[letter])));
     headerCard.append(divTop, divHeads);
@@ -1681,6 +1717,34 @@ class Renderer {
 Renderer.start(document.querySelector("main"), document.getElementById("cards"));
 Settings.start(document.forms.settings);
 
+// Every artifact has its own storage, so one settings artifact, embedded here, holds the settings of all pages; localStorage only gives the first paint.
+class Shared {
+  static #call(slug, input) {
+    return { server: "Artifacts", tool: "render_artifact", input: input === null ? { slug } : { slug, input } };
+  }
+
+  static async start(form, divShared) {
+    const slug = document.querySelector("meta[name='settings-artifact']").content;
+    if (slug === "") return;
+    let sent = null;
+    form.addEventListener("save", event => sent = Settings.values(form));
+    const embed = await window.claude?.use("embed") ?? null;
+    if (embed === null) return;
+    const view = await embed.render(divShared, Shared.#call(slug, null));
+    view.onMessage(message => {
+      const stored = message?.settings ?? null;
+      if (stored === null) return;
+      if (sent !== null && Object.keys(sent).some(name => sent[name] !== stored[name])) return;
+      sent = null;
+      Settings.adopt(form, stored);
+    });
+    const send = () => view.update(Shared.#call(slug, Settings.values(form)));
+    form.addEventListener("save", event => send());
+    if (sent !== null) send();
+  }
+}
+Shared.start(document.querySelector("form[name='settings']"), document.querySelector("#shared")).catch(error => console.warn("Shared settings are unavailable", error));
+
 class Card {
   #picks = ["now"];
   #folded = false;
@@ -1718,7 +1782,7 @@ class Card {
     this.#toggle(name);
     this.#show(section);
     if (this.#folded) return section.scrollIntoView({ block: "nearest" });
-    body.querySelector(`[data-case='${name}']`).scrollIntoView({ inline: "start", block: "nearest", container: "nearest", behavior: "smooth" });
+    body.querySelector(`[data-case='${name}']`).scrollIntoView({ inline: "start", block: "nearest", container: "nearest" });
   }
 
   #toggle(name) {
@@ -1736,7 +1800,6 @@ class Card {
     section.toggleAttribute("data-folded", folded);
     section.querySelector(".fold").setAttribute("aria-expanded", String(!folded));
     section.style.setProperty("--shown", String(picks.length));
-    section.style.setProperty("--narrow", String(Math.min(picks.length, 2)));
     const buttons = [...section.querySelectorAll(".switch button")];
     for (const button of buttons) {
       const picked = picks.includes(button.dataset.case);
@@ -1754,12 +1817,10 @@ class Card {
   }
 
   static #arrange(grid, picks, base) {
-    const latest = picks.findLast(name => name !== base) ?? base;
     for (const cell of grid.querySelectorAll(":scope > [data-case]")) {
       const name = cell.dataset.case;
       cell.classList.toggle("base", name === base);
       cell.classList.toggle("off", !picks.includes(name));
-      cell.classList.toggle("earlier", name !== base && name !== latest && picks.includes(name));
     }
   }
 
@@ -1851,7 +1912,7 @@ class Answer {
   }
 
   static #finish(event, textareaNote) {
-    if (event.key !== "Enter" || event.isComposing) return;
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
     event.preventDefault();
     textareaNote.blur();
   }
@@ -1908,7 +1969,9 @@ class Rail {
       for (const line of group.querySelectorAll(".solved > .line")) links.set(line, divItems.appendChild(Rail.#line(line)));
     }
     const visible = new Set();
-    const observer = new IntersectionObserver(entries => Rail.#current(entries, visible, links), { rootMargin: "0px 0px -60% 0px" });
+    // Without an explicit root the margins are ignored in a cross-origin frame. The top one and a half lines hide the item before a jump target: it touches the edge or lies under the stuck Solved title.
+    const edge = Math.round(1.5 * parseFloat(getComputedStyle(document.body).lineHeight));
+    const observer = new IntersectionObserver(entries => Rail.#current(entries, visible, links), { root: document, rootMargin: `-${edge}px 0px -60% 0px` });
     for (const section of links.keys()) observer.observe(section);
   }
 
@@ -1918,6 +1981,7 @@ class Rail {
       else visible.delete(entry.target);
     }
     const current = [...links.keys()].find(section => visible.has(section)) ?? null;
+    links.get(current)?.scrollIntoView({ block: "nearest", container: "nearest" });
     for (const [section, link] of links) link.setAttribute("aria-current", String(section === current));
   }
 }
@@ -1940,13 +2004,13 @@ class Memory {
     };
   }
 
-  // A card whose columns changed since the visit opens fresh, so a new option is never hidden behind an old answer.
+  // A card whose columns changed since the visit opens fresh, so a new option is never hidden behind an old answer; its note is the reader's own text and always comes back.
   static #restore(section, state) {
+    section.querySelector(".note").value = state.note ?? "";
     const heads = Memory.#heads(section);
     if (JSON.stringify(state.columns) !== JSON.stringify(heads.map(Answer.text))) return;
     const picked = heads.find(head => Answer.text(head) === state.answer) ?? null;
     if (picked !== null) Answer.choose(picked, true);
-    section.querySelector(".note").value = state.note ?? "";
     section.dispatchEvent(new CustomEvent("restore", { detail: { shown: [...state.shown], folded: state.folded } }));
   }
 
@@ -2053,13 +2117,14 @@ require(["vs/editor/editor.main"], async () => {
   const marks = (change, side, kind, sign) => {
     const start = change[`${side}StartLineNumber`];
     const end = change[`${side}EndLineNumber`];
-    const lines = end > 0 ? [{ range: new monaco.Range(start, 1, end, 1), options: { isWholeLine: true, className: `line-${kind}`, linesDecorationsClassName: `${kind}-sign codicon codicon-${sign}` } }] : [];
+    const lines = Array.from({ length: count(start, end) }, (item, index) => ({ range: new monaco.Range(start + index, 1, start + index, 1), options: { isWholeLine: true, className: `line-${kind}`, linesDecorationsClassName: `${kind}-sign codicon codicon-${sign}` } }));
     const chars = (change.charChanges ?? []).filter(part => part[`${side}EndLineNumber`] > 0).map(part => ({ range: new monaco.Range(part[`${side}StartLineNumber`], part[`${side}StartColumn`], part[`${side}EndLineNumber`], part[`${side}EndColumn`]), options: { inlineClassName: `char-${kind}` } }));
     return [...lines, ...chars];
   };
 
   const show = (divCode, value) => {
     const divEditor = divCode.querySelector(".editor");
+    divEditor.replaceChildren();
     const editor = monaco.editor.create(divEditor, { value, language: divCode.dataset.language, theme: "vs2019-dark", readOnly: true, domReadOnly: true, minimap: { enabled: false }, scrollBeyondLastLine: false, wordWrap: document.documentElement.dataset.wrap, fontSize: 12, lineNumbersMinChars: 3, folding: false, glyphMargin: false, lineDecorationsWidth: 16, renderLineHighlight: "none", overviewRulerLanes: 0, overviewRulerBorder: false, hideCursorInOverviewRuler: true, contextmenu: false, automaticLayout: true, scrollbar: { vertical: "hidden", horizontal: "auto", alwaysConsumeMouseWheel: false } });
     const resize = () => { divEditor.style.height = `${editor.getContentHeight()}px`; };
     editor.onDidContentSizeChange(resize);
@@ -2091,7 +2156,8 @@ require(["vs/editor/editor.main"], async () => {
       if (base === undefined) return;
       const shown = await Promise.all(others.map(async pane => ({ pane, editor: pane.editor, found: await compare(base, pane) })));
       if (own !== turn) return;
-      base.marked.set(shown.flatMap(item => item.found.flatMap(change => marks(change, "original", "delete", "remove"))));
+      // One mark per place: the same line removed by several columns would stack its red.
+      base.marked.set([...new Map(shown.flatMap(item => item.found.flatMap(change => marks(change, "original", "delete", "remove"))).map(mark => [`${mark.range} ${mark.options.className}`, mark])).values()]);
       for (const { pane, found } of shown) pane.marked.set(found.flatMap(change => marks(change, "modified", "insert", "add")));
       for (const zone of zones.splice(0)) zone.editor.changeViewZones(accessor => accessor.removeZone(zone.id));
       if (document.documentElement.dataset.wrap === "on") return;
