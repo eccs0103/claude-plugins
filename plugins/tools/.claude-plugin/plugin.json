@@ -1,6 +1,6 @@
 {
 	"name": "tools",
-	"version": "1.5.0",
+	"version": "2.1.0",
 	"description": "How to drive your own tools safely: browser, browser sites, VS Code, portable toolchains, Windows cleanup, Cloudflare (live answers and WAF blocklist), ~/.claude sync and refactor, and question pages of cards.",
 	"author": {
 		"name": "eccs0103",

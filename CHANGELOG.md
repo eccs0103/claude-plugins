@@ -1,3 +1,17 @@
+## 2.1.0 (24.12.2026)
+- **policy** `working-agreement`: added *Show, don't tell*: anything a little difficult goes on a page with the real diff or output, and a plan is at most 12 short lines with the page's link.
+- **tools** `showing-examples`: the page remembers picks, notes, shown columns and closed cards, and brings them back on the next visit.
+- **tools** `showing-examples`: added a note line to every question; Copy puts it after the pick (`10: A. the note`).
+- **tools** `showing-examples`: added the setting Look: Lines (one flat page, a line between questions) or Panels (a panel for each question).
+- **tools** `showing-examples`: a click on a question closes or opens its card, an answered card closes by itself (a setting), and a closed card shows its answer and note.
+- **tools** `showing-examples`: added a [page check](./plugins/tools/hooks/page-check.mjs) hook that refuses a page with mistakes before it goes out.
+- **tools** `showing-examples`: the page has a new look: two text sizes, a highlight background only on the picked letter, the recommendation as highlight text, settings in a dialog, Copy under the list of cards.
+- **tools** `showing-examples`: the page checks its texts: a whole question of 5–12 words, its description 6–16, a column title 2–8, a column description 6–16, a row title of at most 4 words. Longer facts go into a row's `detail` or `say`.
+- **tools** `showing-examples`: a `solved` line is now `{ "number", "problem", "letter", "answer" }` instead of `{ "number", "text" }`. Pages already published keep working.
+- **tools** `showing-examples`: the Stop hook is replaced by [shown-example](./plugins/tools/hooks/shown-example.mjs), which also sends back a code example in chat and a plan that is long, holds code or has no link to a page.
+- **tools** `browser-check`: every tab opened for a check is closed afterwards, with its tab group. The setup now has `--close-tabs-on-disconnect`; add it to your Playwright MCP arguments.
+- **tools** `browser-check`: pages are checked in the browser in plan mode too.
+
 ## 2.0.0 (22.12.2026)
 - **product-vision**: a new or changed decision is compared with every rule in force. Claude shows the ones it contradicts or whose wording it makes outdated, and waits for your yes before writing.
 - **product-vision**: added a [check script](./plugins/product-vision/skills/product-vision/scripts/check.mjs) that the skill runs after every write: dead links, rules in force that lean on ended ones, one-way relations, an index or README that differs from the records, pointers outside the repository.
@@ -20,7 +34,7 @@
 - **tools** `showing-examples`: cards can be written as JSON in the [card page](./plugins/tools/skills/showing-examples/card-page.html)'s `<script type="application/json" id="cards">` block; the page builds the grid, ids, column counts, win and cost colours and number deltas from it. HTML cards still work beside JSON ones.
 - **tools** `showing-examples`: a code row's solution can be a list of `{ "old", "new" }` edits applied to Now, so every diff is the exact before/after.
 - **tools** `showing-examples`: the page checks itself and lists every mistake in a red bar at the top: missing cells, wrong letters or `--count`, no single recommended column, a losing solution with no cost, a card of text rows only, reused code ids, edits that do not match, numbers used twice, broken JSON.
-- **tools** `showing-examples`: added a Stop [hook](./plugins/tools/hooks/options-table.mjs) that sends a reply back when it holds a table of options and nothing was published that turn.
+- **tools** `showing-examples`: added a Stop hook that sends a reply back when it holds a table of options and nothing was published that turn.
 - **tools** `showing-examples`: columns keep their order (Now, A, B, C…) whatever order the letters are pressed in.
 - **tools** `showing-examples`: every losing solution must show its cost, and text rows come only after diff, output, number, diagram and render were tried.
 

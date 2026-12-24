@@ -20,7 +20,7 @@ How to act in the user's own browser through the Playwright MCP (extension mode,
 3. **Server already running:** use it as it is. A production server serves the build it started with: a check of newer changes needs a restart, and stopping a server you did not start needs the user's yes. **Not running:** start it with the configured command.
 4. **Load its URL in the tab the extension is connected to.** Extension mode drives only that tab.
 5. **Work on a scratch origin** when the check writes storage (below).
-6. **Clean up:** stop exactly the process tree you started, close a tab you opened, delete `.playwright-mcp/` in the working folder. What was there before stays.
+6. **Clean up:** stop exactly the process tree you started, close every tab you opened with `browser_tabs` `close`, then `browser_close`, then delete `.playwright-mcp/` in the working folder. `browser_close` alone only disconnects: the tab stays open in a grey “Playwright” group. What was there before stays.
 
 Ask before installing anything into a project.
 
@@ -67,7 +67,7 @@ The gate belongs to the user: never type, submit, click or resend on it, and nev
 
 ## ⛔ Every artifact is checked in the browser before it is shown
 
-One exception, plan mode: when the browser MCP would prompt there, the check is not run; the link goes out unchecked, with one line saying so, and the check runs on the next republish after plan mode. Otherwise every page published with an artifact or page tool, first publish and every republish, is opened and inspected in the browser before the link goes to the user. The tool's own preview does not replace this.
+Every page published with an artifact or page tool, first publish and every republish, is opened and inspected in the browser before the link goes to the user. The tool's own preview does not replace this.
 
 1. Publish privately. The browser MCP may refuse `file://` ("Navigating to local URL is not allowed"), so check the live page.
 2. Open the page URL in the connected tab. A claude.ai artifact runs in a frame on `*.claudeusercontent.com`: `page.frames().find(frame => frame.url().includes("claudeusercontent"))`, and inspect inside it.
@@ -83,7 +83,7 @@ One exception, plan mode: when the browser MCP would prompt there, the check is 
    - in every part of the page: scroll the frame with `element.scrollIntoView()`, not only the first screen.
 5. Console: the viewer's own errors are not the page's: the sandbox `_warmup` "Blocked script execution" and "Unrecognized Content-Security-Policy directive 'webrtc'". Any other error, or one from the page's `/_f/` URL, is a defect.
 6. If anything is wrong: fix it, republish to the same file path, and check again. Hand over the link only after a clean pass, and say in one line what was checked.
-7. Clean up as for any check: delete `.playwright-mcp/`. The tab may stay on the artifact.
+7. Clean up as for any check (Steps, 6): the artifact's tab is closed too; the user opens the link in their own tab.
 
 ## The user's data
 
@@ -141,6 +141,6 @@ Extension mode drives the user's real browser, not a blank instance, and spawns 
 
 1. `npm install -g @playwright/mcp` (0.0.87 or later: `--background` and its focus emulation).
 2. In the browser: allow extensions from other stores, then install the Microsoft "Playwright Extension" (`https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm`). Not "Playwright CRX" by ruifigueira: it is incompatible.
-3. `~/.claude.json` → `mcpServers.playwright`: `{ "type": "stdio", "command": "node", "args": ["<path to>\@playwright\mcp\cli.js", "--extension", "--background", "--browser", "msedge", "--profile-dir-name", "<profile>"], "env": {} }`, no `--executable-path`. `--browser msedge` (or `chrome`) is required even in extension mode: the channel otherwise defaults to `"chrome"`, which fails without Chrome and scans the wrong profile. `<profile>` is the browser profile folder that holds the extension (`User Data\<profile>\Extensions\mmlmfjhmonkocbjadbfplnigmagldckm`); since 0.0.87 the MCP looks only in `Default` without it ("Playwright Extension not found").
+3. `~/.claude.json` → `mcpServers.playwright`: `{ "type": "stdio", "command": "node", "args": ["<path to>\@playwright\mcp\cli.js", "--extension", "--background", "--close-tabs-on-disconnect", "--browser", "msedge", "--profile-dir-name", "<profile>"], "env": {} }`, no `--executable-path`. `--browser msedge` (or `chrome`) is required even in extension mode: the channel otherwise defaults to `"chrome"`, which fails without Chrome and scans the wrong profile. `<profile>` is the browser profile folder that holds the extension (`User Data\<profile>\Extensions\mmlmfjhmonkocbjadbfplnigmagldckm`); since 0.0.87 the MCP looks only in `Default` without it ("Playwright Extension not found").
 4. Optional: `PLAYWRIGHT_MCP_EXTENSION_TOKEN` (a User environment variable, its own per machine) skips the one-time approval click. Restart Claude Code after setting it.
 5. Edge: turn off window occlusion, so a covered window keeps running checks (without it a covered tab freezes and every MCP call hangs): `New-ItemProperty -Path 'HKCU:\Software\Policies\Microsoft\Edge' -Name WindowOcclusionEnabled -PropertyType DWord -Value 0`, then restart Edge. Look at the key first: it can hold the user's other policies. Undo: `Remove-ItemProperty -Path 'HKCU:\Software\Policies\Microsoft\Edge' -Name WindowOcclusionEnabled`. Microsoft policy `WindowOcclusionEnabled`, Edge 89+.

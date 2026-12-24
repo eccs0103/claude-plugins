@@ -1,126 +1,163 @@
 <title>Example Cards Format</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: plain page; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
+/* Framework: tokens and classes as in global.css and material.css */
 :root {
-  --bg: #f3f3f3; --fg: #1f2328; --muted: #6e7681; --line: #dcdcdc; --win: #1a7f37; --cost: #cf222e; --win-bg: #e6f4ea; --cost-bg: #fdecea; --pick: #0b5cad; --pick-bg: #e3eefb; --shadow: rgb(0 0 0 / 0.25);
-  --text: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace; --summary: 36px;
+  --size-standart: clamp(1.75rem, 1rem + 1.5vmin, 2.25rem);
+  --size-gap: calc(var(--size-standart) / 4);
+  --size-small-gap: calc(var(--size-gap) / 2);
+  --size-large-gap: calc(var(--size-gap) * 2);
+  --size-separator: calc(var(--size-standart) / 12);
+  --size-small-separator: calc(var(--size-separator) / 2);
+  --time-duration: 100ms;
+  --color-main: light-dark(rgb(255, 255, 255), rgb(50, 50, 50));
+  --color-heavy-main: light-dark(rgb(225, 225, 225), rgb(25, 25, 25));
+  --color-negative: light-dark(rgb(50, 50, 50), rgb(255, 255, 255));
+  --color-light-negative: rgb(150, 150, 150);
+  --color-highlight: hsl(200deg, 100%, 50%);
+  --color-error: hsl(0deg, 100%, 60%);
+  --color-shadow: hsla(0deg, 0%, 0%, 0.75);
+  color-scheme: light dark;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #252526; --fg: #e6e8ee; --muted: #9da5b0; --line: #3c3c3c; --win: #3fb950; --cost: #f85149; --win-bg: #12301f; --cost-bg: #3a1a1a; --pick: #79b8ff; --pick-bg: #10263d; --shadow: rgb(0 0 0 / 0.7); color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #252526; --fg: #e6e8ee; --muted: #9da5b0; --line: #3c3c3c; --win: #3fb950; --cost: #f85149; --win-bg: #12301f; --cost-bg: #3a1a1a; --pick: #79b8ff; --pick-bg: #10263d; --shadow: rgb(0 0 0 / 0.7); color-scheme: dark }
-body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 14px; line-height: 1.45;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px;
-  display: grid; grid-template-columns: 120px minmax(0, 1180px); justify-content: center; align-items: start; column-gap: 24px; }
-main { min-width: 0; display: grid; gap: 40px; }
-.rail { position: sticky; top: 24px; display: grid; gap: 2px; font-size: 13px; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: none; }
-.rail .topic { color: var(--muted); font-weight: 600; font-size: 12px; margin-top: 12px; text-decoration: none; }
-.rail .topic:first-child { margin-top: 0; }
-.rail a { color: var(--fg); text-decoration: none; font-family: var(--mono); padding: 2px 8px; border-left: 2px solid var(--line); }
-.rail a:hover { background: var(--pick-bg); }
-.rail a[aria-current="true"] { color: var(--pick); border-left-color: var(--pick); font-weight: 600; }
-.card { min-width: 0; display: grid; gap: 8px; isolation: isolate; }
-.top { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-.num { font: 600 18px/1 var(--mono); }
-.problem { font-weight: 600; }
-.switch { display: flex; margin-left: auto; gap: 2px; font-family: var(--mono); }
-.switch button { font: inherit; border: 0; background: none; color: var(--muted); padding: 4px 6px; min-width: 24px; cursor: pointer; }
-.switch button[aria-pressed="true"] { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
-.grid { display: grid; grid-template-columns: 96px repeat(var(--shown), minmax(0, 1fr)); }
-@media (min-width: 701px) {
-  .grid { grid-template-columns: 96px repeat(var(--shown), minmax(340px, 1fr)); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; scroll-padding-inline-start: calc(96px + 340px); }
-  main { padding-bottom: calc(100vh - 48px); }
-  .head > .grid { overflow-x: hidden; scrollbar-width: none; }
-  .grid > * { position: relative; z-index: 0; }
-  .grid > .l, .grid > .corner { position: sticky; left: 0; z-index: 2; background: var(--bg); }
-  .grid > .base { position: sticky; left: 96px; z-index: 2; background: var(--bg); box-shadow: 1px 0 0 var(--line); animation: stuck-left linear both; animation-timeline: scroll(nearest inline); animation-range: 0 16px; }
-}
-@keyframes stuck-left {
-  to { box-shadow: 1px 0 0 var(--line), 8px 0 8px -8px var(--shadow); }
-}
-.card > .head { container-type: scroll-state; }
-@container scroll-state(stuck: top) {
-  .head > .grid { box-shadow: 0 8px 8px -8px var(--shadow); }
-}
-.grid > .off { display: none; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { margin: 0; padding: 0; box-sizing: border-box; border-style: none; outline-style: none; }
 *[hidden] { display: none !important; }
-kbd { white-space: nowrap; padding: 0.15em 0.35em !important; font-family: 'Consolas', sans-serif, system-ui, monospace; font-weight: 600; border: 1px solid var(--line); border-radius: 4px; }
-.switch button[data-recommended] { color: var(--pick); }
-.h .idea { font: 12px var(--text); color: var(--muted); margin-top: 4px; }
-[data-describe="hide"] .h .idea { display: none; }
-.h mark.tag { display: inline-block; margin: 6px 0 0; white-space: normal; }
-.tag .reason { font-weight: 400; }
-.tag .reason::before { content: " · "; }
-[data-why="hide"] .tag .reason { display: none; }
-[data-describe="hover"] .h .idea { display: none; }
-[data-why="hover"] .tag .reason { display: none; }
-.gear { anchor-name: --gear; justify-self: start; margin-bottom: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 4px; padding: 5px 6px; cursor: pointer; line-height: 0; }
-.gear svg { width: 14px; height: 14px; fill: currentColor; }
-.settings { position-anchor: --gear; inset: auto; top: anchor(bottom); left: anchor(left); max-width: calc(100vw - 32px); box-sizing: border-box; margin: 4px 0 0; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); padding: 10px 12px; }
-.settings:popover-open { display: grid; gap: 6px; }
-.settings fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 12px; flex-wrap: wrap; }
-.settings legend { float: left; width: 150px; color: var(--muted); }
-.settings label { display: inline-flex; align-items: center; gap: 4px; }
-.settings input { margin: 0; }
-.grid > * { padding: 8px 10px; border-top: 1px solid var(--line); min-width: 0; }
-.grid > .h { border-top: 0; font: 600 13px var(--mono); }
+body { background-color: var(--color-heavy-main); color: var(--color-negative); font-family: system-ui, sans-serif; font-size: calc(var(--size-standart) / 2); line-height: 1.4; }
+button, select { font: inherit; font-weight: 600; color: inherit; background: none; cursor: pointer; }
+:is(button, select, summary, a, .toggle):hover { opacity: 0.8; transition: var(--time-duration); }
+:is(button, select, summary, a, .toggle):active { opacity: 0.6; }
+.layer { background-color: var(--color-main); }
+.depth { background-color: var(--color-heavy-main); }
+.rounded { border-radius: var(--size-gap); }
+.with-padding { padding: var(--size-gap); }
+.description { color: var(--color-light-negative); }
+.highlight { color: var(--color-highlight); }
+.highlight-background { background-color: var(--color-highlight); }
+.font-smaller-2 { font-size: 0.9em; }
+kbd { white-space: nowrap; font-family: Consolas, monospace; font-weight: 600; }
+dialog { width: clamp(calc(10 * var(--size-standart)), 40vw, calc(20 * var(--size-standart))); max-width: calc(100vw - 2 * var(--size-large-gap)); margin: auto; color: inherit; }
+dialog::backdrop { background-color: var(--color-shadow); }
+dialog > form { padding: var(--size-large-gap); }
+section.option { display: grid; grid-template: "title value" max-content "definition value" 1fr / 1fr auto; gap: 0 var(--size-gap); padding-top: var(--size-gap); }
+section.option > .title { grid-area: title; }
+section.option > .definition { grid-area: definition; }
+section.option > .value { grid-area: value; align-self: center; }
+section.option > input { position: absolute; opacity: 0; }
+.toggle { aspect-ratio: 2; height: 1.25em; display: flex; border-radius: 50vmin; padding: var(--size-separator); cursor: pointer; }
+.toggle > .knob { aspect-ratio: 1; height: 100%; border-radius: inherit; margin-right: auto; }
+:checked + .toggle { background-color: var(--color-highlight); }
+:checked + .toggle > .knob { margin-left: auto; margin-right: 0; }
+/* Page: a look changes only the tokens of :root; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
+:root { --win: light-dark(#1a7f37, #3fb950); --label: 9em; --surface: var(--color-heavy-main); --chip: var(--color-main); --radius: 0; --line: var(--size-separator) solid var(--color-main); --padding-card: var(--size-large-gap) 0; --padding-rail: 0; --gap-card: 0; --line-row: 0; --gap-row: var(--size-gap); }
+:root[data-look="panel"] { --surface: var(--color-main); --chip: var(--color-heavy-main); --radius: var(--size-gap); --line: 0; --padding-card: var(--size-gap) var(--size-large-gap); --padding-rail: var(--size-large-gap); --gap-card: var(--size-large-gap); --line-row: var(--size-small-separator) solid var(--color-heavy-main); --gap-row: 0; }
+body { padding: var(--size-large-gap) max(var(--size-large-gap), env(safe-area-inset-right, 0px)) 0 max(var(--size-large-gap), env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: 8em minmax(0, 1fr); align-items: start; gap: var(--size-large-gap); }
+main, .group { min-width: 0; display: grid; gap: var(--gap-card); }
+.rail { position: sticky; top: var(--size-large-gap); display: flex; flex-direction: column; gap: var(--size-gap); max-height: calc(100vh - 2 * var(--size-large-gap)); padding: var(--padding-rail); border-radius: var(--radius); background-color: var(--surface); }
+.rail .links { display: grid; gap: var(--size-gap); min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.rail .topic { width: 100%; }
+.rail .topic, .rail .topic + div { display: flex; flex-wrap: wrap; gap: var(--size-small-gap) var(--size-gap); }
+.rail a { display: flex; gap: var(--size-small-gap); color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
+.rail a[aria-current="true"] { color: var(--color-highlight); font-weight: 600; }
+.gear { align-self: start; line-height: 0; }
+.gear svg { width: 1.5em; height: 1.5em; fill: currentColor; }
+.unsaved { color: var(--color-error); }
+.card, .solved { padding: var(--padding-card); border-bottom: var(--line); border-radius: var(--radius); background-color: var(--surface); }
+:root:not([data-look="panel"]) .group:first-of-type > .card:first-child { padding-top: 0; }
+.group:last-child > :last-child { border-bottom: 0; }
+.card { min-width: 0; isolation: isolate; }
+.card > .head, .solved > summary { position: sticky; top: 0; z-index: 3; background-color: var(--surface); }
+.card > .head { container-type: scroll-state; }
+.top { display: flex; gap: var(--size-large-gap); align-items: baseline; }
+.fold { display: grid; flex: 1; grid-template-columns: 1em auto minmax(0, 1fr); gap: 0 var(--size-gap); align-items: baseline; text-align: left; font-weight: normal; }
+.fold::before { content: "\eab4"; font: 1em/1 codicon; align-self: center; transition: rotate var(--time-duration); }
+.fold[aria-expanded="false"]::before, .solved:not([open]) .fold::before { rotate: -90deg; }
+.fold > :is(.about, .picked) { grid-column: 3; }
+.fold[aria-expanded="true"] .picked, .picked:empty, .fold[aria-expanded="false"] .about { display: none; }
+.num, .problem, .h > .title, summary .title { font-weight: 600; }
+.num { min-width: 1.5em; font-variant-numeric: tabular-nums; }
+.picked { display: flex; gap: var(--size-gap); align-items: baseline; padding-top: var(--size-small-gap); }
+.letter { border-radius: var(--size-small-gap); padding-inline: var(--size-small-gap); min-width: 1.6em; text-align: center; font-weight: 600; background-color: var(--chip); }
+:is(.picked, .rail) .letter, .h[aria-pressed="true"] > .letter { background-color: var(--color-highlight); color: var(--color-negative); }
+.note { display: block; field-sizing: content; width: calc(100% - 2.5em - var(--size-gap)); margin-left: calc(2.5em + var(--size-gap)); padding: var(--size-small-gap) var(--size-gap); border-radius: var(--size-small-gap); font: inherit; color: inherit; background: none; resize: none; }
+.note::placeholder { color: var(--color-light-negative); }
+.note:is(:hover, :focus) { background-color: var(--chip); }
+.card[data-folded]:not(:has(.h[aria-pressed="true"])) .note:placeholder-shown { display: none; }
+.switch { display: flex; gap: var(--size-small-gap); }
+.switch button { color: var(--color-light-negative); padding-inline: var(--size-gap); border-radius: var(--size-small-gap); }
+.switch button:is([aria-pressed="true"], [data-kept]) { color: inherit; background-color: var(--chip); }
+.switch button[data-recommended] { color: var(--color-highlight); }
+.solved > summary { list-style: none; cursor: pointer; }
+.solved > summary::-webkit-details-marker { display: none; }
+.solved > summary .title { grid-column: 2 / -1; }
+.solved > .line { display: grid; grid-template-columns: 1em auto minmax(0, 1fr); gap: 0 var(--size-gap); padding-top: var(--size-gap); }
+.solved > .line > .num { grid-column: 2; }
+.solved > .line > .picked { grid-column: 3; }
+.grid { display: grid; grid-template-columns: var(--label) repeat(var(--shown), minmax(0, 1fr)); row-gap: var(--gap-row); }
+.grid > * { padding: var(--size-gap); min-width: 0; border-top: var(--line-row); }
+.grid > :is(.l, .corner) { padding-left: 0; }
+.grid > .h { border-top: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--size-gap); align-content: start; align-items: baseline; }
+.h > :is(.idea, .tag) { grid-column: 2; }
+.h[data-case] { cursor: pointer; }
+.h[data-case]:hover > .letter { opacity: 0.8; }
+select:focus-visible { opacity: 0.8; }
+:is(button, summary, a, .h):focus-visible, :focus-visible + .toggle { color: var(--color-highlight); }
 .grid > .code { padding: 0; }
 .grid > .code .editor { border-left: 1px solid transparent; }
 .grid > .code:not(.base) .editor { border-left-color: #444; }
-.l { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-.v { font: 13px var(--mono); font-variant-numeric: tabular-nums; }
-.w > .delta { color: var(--win); }
-.c > .delta { color: var(--cost); }
+.grid > .off { display: none !important; }
+.card > .grid { isolation: isolate; }
+@media (min-width: 701px) {
+  .grid { grid-template-columns: var(--label) repeat(var(--shown), minmax(340px, 1fr)); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-light-negative) transparent; scroll-padding-inline-start: calc(var(--label) + 340px); }
+  main { padding-bottom: calc(100vh - 48px); }
+  .head > .grid { overflow-x: hidden; scrollbar-width: none; }
+  .grid > * { position: relative; z-index: 0; }
+  .grid > :is(.l, .corner, .base) { position: sticky; left: 0; z-index: 2; background-color: var(--surface); }
+  .grid > .base { left: var(--label); animation: stuck-left linear both; animation-timeline: scroll(nearest inline); animation-range: 0 16px; }
+}
+@keyframes stuck-left {
+  to { box-shadow: 8px 0 8px -8px var(--color-shadow); }
+}
+@container scroll-state(stuck: top) {
+  .head > .grid { box-shadow: 0 8px 8px -8px var(--color-shadow); }
+}
+.tag .reason::before { content: " · "; }
+:is([data-describe="hide"], [data-describe="hover"]) .h .idea, :is([data-why="hide"], [data-why="hover"]) .tag .reason { display: none; }
+.l { font-size: 0.9em; }
+.v { font-variant-numeric: tabular-nums; }
+.grid > .w { background-color: color-mix(in srgb, var(--win) 20%, var(--surface)); }
+.grid > .c { background-color: color-mix(in srgb, var(--color-error) 20%, var(--surface)); }
+.w > .delta, .w > .say::before { color: var(--win); }
+.c > .delta, .c > .say::before { color: var(--color-error); }
+.say:empty { display: none; }
 .grid > :is(.w, .c):not(.v) > .say { display: block; }
-.w:not(.v) > .say::before { content: "win"; color: var(--win); font-weight: 600; }
-.c:not(.v) > .say::before { content: "cost"; color: var(--cost); font-weight: 600; }
-:is(.w, .c):not(.v) > .say:not(:empty)::before { margin-right: 8px; }
-.grid > .w { background: var(--win-bg); }
-.grid > .c { background: var(--cost-bg); }
-.about { color: var(--muted); font-size: 13px; }
+.w:not(.v) > .say::before { content: "win"; }
+.c:not(.v) > .say::before { content: "cost"; }
+:is(.w, .c):not(.v) > .say:not(:empty)::before { margin-right: var(--size-gap); }
+.code > .say { padding: var(--size-small-gap) var(--size-gap); }
 .editor { min-height: 20px; }
 .diff { height: 400px; }
-.say { font: 13px var(--text); color: var(--muted); padding-top: 6px; }
-.code > .say { padding: 6px 10px; }
-.say:empty { display: none; }
-mark.tag { font: 600 11px var(--text); color: var(--pick); background: var(--pick-bg); border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
-.why { font: 12px var(--text); color: var(--muted); margin-top: 4px; }
-.alert { border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+.check { color: var(--color-error); padding: var(--size-large-gap); }
+.check ul { padding-left: 1.5em; }
+/* Example cards */
+.alert { border-radius: 6px; padding: 8px 10px; }
 .alert.now { background: #fff4e5; color: #b0a08a; border: 1px solid #f3e3c7; }
 .alert.a { background: #fdecea; color: #8a1c12; border: 1px solid #f5c2bc; }
 .alert.b { background: #b42318; color: #ffffff; }
 .flow { display: block; width: 100%; max-width: 420px; height: auto; }
-.flow rect { fill: none; stroke: var(--muted); }
-.flow text { fill: var(--fg); font: 9px var(--text); text-anchor: middle; }
-.flow path { fill: none; stroke: var(--muted); }
+.flow rect { fill: none; stroke: var(--color-light-negative); }
+.flow text { fill: var(--color-negative); font-size: 9px; text-anchor: middle; }
+.flow path { fill: none; stroke: var(--color-light-negative); }
 .flow .later { stroke-dasharray: 4 3; }
-details summary { cursor: pointer; color: var(--muted); }
-.group { display: grid; gap: 16px; }
-.group > summary { font-weight: 600; position: sticky; top: 0; z-index: 4; background: var(--bg); padding-block: 8px; height: var(--summary); box-sizing: border-box; }
-.card + .card { margin-top: 32px; }
-main > .group + .group { border-top: 1px solid var(--line); padding-top: 24px; }
-.card > .head { position: sticky; top: 0; z-index: 3; background: var(--bg); display: grid; gap: 8px; }
-.card > .grid { isolation: isolate; }
-.h[data-case] { cursor: pointer; }
-.grid > .h[aria-pressed="true"] { background: var(--pick-bg); box-shadow: inset 0 -2px var(--pick); }
-.answer { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: 16px; z-index: 5; font: 600 13px var(--mono); color: var(--bg); background: var(--pick); border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
-details[open] summary { margin-bottom: 8px; }
-.solved { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
-.solved b { font-family: var(--mono); color: var(--fg); font-weight: 600; margin-right: 8px; }
-.check { background: var(--cost-bg); color: var(--cost); border: 1px solid var(--cost); border-radius: 6px; padding: 8px 12px; font-size: 13px; }
-.check ul { margin: 4px 0 0; padding-left: 20px; }
 @media (max-width: 700px) {
-  body { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
-  .rail { position: static; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; max-height: none; }
-  .rail .topic { margin-top: 0; }
-  .switch { display: flex; }
+  body { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; max-height: none; }
+  .answer { position: fixed; right: max(var(--size-large-gap), env(safe-area-inset-right, 0px)); bottom: var(--size-large-gap); z-index: 5; }
   .grid { grid-template-columns: repeat(var(--narrow), minmax(0, 1fr)); }
   .grid > .l { grid-column: 1 / -1; padding-bottom: 0; }
-  .grid > *:not(.l):not(.h) { border-top: 0; }
+  .grid > *:not(.l) { border-top: 0; }
   .grid > .corner { display: none; }
-  .grid > .off, .grid > .earlier { display: none; }
+  .grid > .earlier { display: none !important; }
 }
 </style>
 <style>
@@ -927,18 +964,48 @@ window.themeVs2019 =
 ;
 </script>
 
+<body data-uncommentable>
 <nav class="rail" aria-label="Cards">
-    <button class="gear" type="button" popovertarget="settings" title="Settings · Alt+Z wraps lines" aria-label="Settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/></svg></button>
+    <button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps lines" aria-label="Settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/></svg></button>
+    <div class="links"></div>
+    <button class="answer rounded with-padding highlight-background" type="button" data-state="ready">Copy</button>
+    <div class="unsaved" role="status" hidden>Answers are not saved</div>
 </nav>
 <main>
 
-    <form name="settings" id="settings" class="settings" popover>
-        <fieldset><legend>Description</legend><label><input type="radio" name="describe" value="show"> under title</label><label><input type="radio" name="describe" value="hover"> on hover</label><label><input type="radio" name="describe" value="hide"> hidden</label></fieldset>
-        <fieldset><legend>Reason in tag</legend><label><input type="radio" name="why" value="show"> shown</label><label><input type="radio" name="why" value="hover"> on hover</label><label><input type="radio" name="why" value="hide"> hidden</label></fieldset>
-        <fieldset><legend>Wrap lines · <kbd>Alt</kbd>+<kbd>Z</kbd></legend><label><input type="radio" name="wrap" value="off"> off</label><label><input type="radio" name="wrap" value="on"> on</label></fieldset>
+    <dialog id="settings" class="layer rounded" aria-labelledby="settings-title" closedby="any">
+    <form name="settings">
+        <h3 id="settings-title">Settings</h3>
+        <section class="option">
+            <h4 class="title">Look</h4>
+            <span class="definition description font-smaller-2">A flat page with lines between questions, or a panel for each question.</span>
+            <select name="look" class="value depth rounded with-padding" aria-label="Look"><option value="line">Lines</option><option value="panel">Panels</option></select>
+        </section>
+        <section class="option">
+            <h4 class="title">Descriptions of answers</h4>
+            <span class="definition description font-smaller-2">The grey text that explains each answer.</span>
+            <select name="describe" class="value depth rounded with-padding" aria-label="Descriptions of answers"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
+        </section>
+        <section class="option">
+            <h4 class="title">Why recommended</h4>
+            <span class="definition description font-smaller-2">The reason after the word Recommended.</span>
+            <select name="why" class="value depth rounded with-padding" aria-label="Why recommended"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
+        </section>
+        <section class="option">
+            <h4 class="title">Close answered cards</h4>
+            <span class="definition description font-smaller-2">A card closes as soon as you pick its answer.</span>
+            <input id="toggle-fold" name="fold" type="checkbox" aria-label="Close answered cards">
+            <label for="toggle-fold" class="value depth toggle"><span class="layer knob"></span></label>
+        </section>
+        <section class="option">
+            <h4 class="title">Wrap lines</h4>
+            <span class="definition description font-smaller-2">Long code lines continue on the next line. <kbd>Alt</kbd>+<kbd>Z</kbd> does the same.</span>
+            <input id="toggle-wrap" name="wrap" type="checkbox" aria-label="Wrap lines">
+            <label for="toggle-wrap" class="value depth toggle"><span class="layer knob"></span></label>
+        </section>
     </form>
+    </dialog>
 
-  <button class="answer" type="button">Copy</button>
 </main>
 
 <script type="application/json" id="cards">
@@ -949,21 +1016,21 @@ window.themeVs2019 =
       "cards": [
         {
           "number": 1,
-          "problem": "UserService.ActiveNames: shorter loop",
-          "about": "An 8-line loop with nested ifs for a one-line idea.",
+          "problem": "How should ActiveNames collect the names of active users?",
+          "about": "It takes 8 lines to say “names of the active users”.",
           "solutions": {
-            "now": { "title": "foreach + if" },
-            "A": { "title": "Where + Select", "idea": "One LINQ chain.", "recommended": "Reads as the idea, half the memory." },
-            "B": { "title": "indexed for", "idea": "List sized up front." },
-            "C": { "title": "FindAll + ConvertAll", "idea": "List<T> methods, no LINQ." },
-            "D": { "title": "foreach + guard", "idea": "continue instead of nesting." },
-            "E": { "title": "query syntax", "idea": "from, where, select." },
-            "F": { "title": "collection expression", "idea": "Spread into a list literal." }
+            "now": { "title": "Loop with an if inside", "idea": "Works with any list, but a reader must rebuild the idea from the steps." },
+            "A": { "title": "Filter and select with LINQ methods", "idea": "Where keeps active users, Select takes names: it reads like the sentence.", "recommended": "Reads as the idea and uses half the memory." },
+            "B": { "title": "Loop by index into a pre-sized list", "idea": "The list never resizes, but it needs a real List and stays long." },
+            "C": { "title": "Use List's FindAll and ConvertAll", "idea": "One line, but each method makes its own list: the most memory." },
+            "D": { "title": "Loop, but skip inactive users first", "idea": "continue removes the nesting: two lines shorter, same memory." },
+            "E": { "title": "Write a LINQ query", "idea": "from, where, select: as light as the methods, but a second style." },
+            "F": { "title": "Spread the filter into a list literal", "idea": "The compiler builds the list from [ .. ], but the project needs C# 12." }
           },
           "rows": [
             {
               "kind": "code",
-              "label": "code · UserService.cs",
+              "label": "Code", "detail": "UserService.cs",
               "language": "csharp",
               "rank": [["A", "C", "F"], ["D", "E"], ["now", "B"]],
               "now": "var names = new List<string>();\nforeach (var user in users)\n{\n    if (user.IsActive)\n    {\n        names.Add(user.Name);\n    }\n}",
@@ -977,7 +1044,7 @@ window.themeVs2019 =
             },
             {
               "kind": "output",
-              "label": "output · users is an IEnumerable",
+              "label": "Any kind of list", "detail": "users is an IEnumerable",
               "rank": [["now", "A", "D", "E", "F"], ["B", "C"]],
               "now": "Ada",
               "A": "Ada",
@@ -989,7 +1056,7 @@ window.themeVs2019 =
             },
             {
               "kind": "output",
-              "label": "output · build with C# 11",
+              "label": "Older compiler", "detail": "C# 11",
               "rank": [["now", "A", "B", "C", "D", "E"], ["F"]],
               "now": "Build succeeded.",
               "A": "Build succeeded.",
@@ -999,22 +1066,22 @@ window.themeVs2019 =
               "E": "Build succeeded.",
               "F": "error CS9058: Feature 'collection expressions' is not available in C# 11.0."
             },
-            { "kind": "number", "label": "allocated, 1000 users", "unit": "B", "better": "lower", "now": 8384, "A": 4208, "B": 8056, "C": 12440, "D": 8384, "E": 4208, "F": 4208 }
+            { "kind": "number", "label": "Memory used", "detail": "1000 users", "unit": "B", "better": "lower", "now": 8384, "A": 4208, "B": 8056, "C": 12440, "D": 8384, "E": 4208, "F": 4208 }
           ]
         },
         {
           "number": 2,
-          "problem": "InvoicePdf.Download: renders on every request",
-          "about": "Each download renders the PDF again, 840 ms per click.",
+          "problem": "How should InvoicePdf.Download avoid drawing the same PDF again?",
+          "about": "Every click takes 840 ms, even when the invoice did not change.",
           "solutions": {
-            "now": { "title": "render each time" },
-            "A": { "title": "memory cache", "idea": "Keyed by invoice id and version.", "recommended": "Fastest; an edit changes the key." },
-            "B": { "title": "disk cache", "idea": "One file per invoice under cache/." }
+            "now": { "title": "Draw it on every click", "idea": "Always up to date with nothing to clean, but every click waits." },
+            "A": { "title": "Keep finished PDFs in memory", "idea": "Stored by invoice version, so an edit gets a new PDF; a restart empties it.", "recommended": "The fastest, and an edit can never show an old PDF." },
+            "B": { "title": "Save finished PDFs on disk", "idea": "Survives a restart, but an edited invoice shows its old PDF until deleted." }
           },
           "rows": [
             {
               "kind": "code",
-              "label": "code · InvoicePdf.cs",
+              "label": "Code", "detail": "InvoicePdf.cs",
               "language": "csharp",
               "rank": [["now"], ["A", "B"]],
               "now": "return Render(invoice);",
@@ -1024,15 +1091,15 @@ window.themeVs2019 =
             },
             {
               "kind": "output",
-              "label": "output · download, edit to 250, download",
+              "label": "After an edit", "detail": "download, total to 250, download",
               "rank": [["now", "A"], ["B"]],
               "now": "Total: 200\nTotal: 250",
               "A": "Total: 200\nTotal: 250",
               "B": "Total: 200\nTotal: 200",
               "say": { "B": "Stale until the file is deleted." }
             },
-            { "kind": "number", "label": "time per download", "unit": "ms", "better": "lower", "now": 840, "A": 3, "B": 41 },
-            { "kind": "number", "label": "memory", "unit": "MB", "better": "lower", "now": 0, "A": 38, "B": 0 }
+            { "kind": "number", "label": "Time per download", "unit": "ms", "better": "lower", "now": 840, "A": 3, "B": 41 },
+            { "kind": "number", "label": "Memory used", "unit": "MB", "better": "lower", "now": 0, "A": 38, "B": 0 }
           ]
         }
       ]
@@ -1042,17 +1109,17 @@ window.themeVs2019 =
       "cards": [
         {
           "number": 3,
-          "problem": "Sign-up form: error message is hard to see",
-          "about": "The password error is pale beige, so people miss it.",
+          "problem": "How should the sign-up form show a wrong password?",
+          "about": "People miss the pale message and think the form is broken.",
           "solutions": {
-            "now": { "title": "beige" },
-            "A": { "title": "soft red", "idea": "Light red box, dark red text, thin border.", "recommended": "Reads as an error, not a crash." },
-            "B": { "title": "solid red", "idea": "Solid red box, white text, no border." }
+            "now": { "title": "Pale beige box", "idea": "Calm, but looks like a hint and is hard to read." },
+            "A": { "title": "Light red box, dark red text", "idea": "Clearly an error and easy to read, without shouting.", "recommended": "Reads as an error, not as a crash." },
+            "B": { "title": "Solid red box, white text", "idea": "Nobody misses it, but a typing mistake looks like a crash." }
           },
           "rows": [
             {
               "kind": "code",
-              "label": "code · signup.css",
+              "label": "Code", "detail": "signup.css",
               "language": "css",
               "rank": [["now", "A", "B"]],
               "now": ".alert {\n    background: #fff4e5;\n    color: #b0a08a;\n    border: 1px solid #f3e3c7;\n}",
@@ -1061,14 +1128,14 @@ window.themeVs2019 =
             },
             {
               "kind": "result",
-              "label": "result · short password",
+              "label": "On screen", "detail": "a short password",
               "rank": [["A"], ["B"], ["now"]],
               "now": "<div class='alert now'>Password is too short</div>",
               "A": "<div class='alert a'>Password is too short</div>",
               "B": "<div class='alert b'>Password is too short</div>",
               "say": { "now": "Reads as a hint.", "A": "Reads as an error.", "B": "Seen, but reads as a crash." }
             },
-            { "kind": "number", "label": "contrast", "unit": ": 1", "better": "higher", "now": 2.3, "A": 8.1, "B": 6.6 }
+            { "kind": "number", "label": "Contrast", "unit": ": 1", "better": "higher", "now": 2.3, "A": 8.1, "B": 6.6 }
           ]
         }
       ]
@@ -1078,17 +1145,17 @@ window.themeVs2019 =
       "cards": [
         {
           "number": 4,
-          "problem": "Slug.From: titles with accents",
-          "about": "Accented letters are dropped, so URLs lose letters.",
+          "problem": "What should Slug.From do with accented letters?",
+          "about": "They are dropped from page addresses: “Crème brûlée” becomes crme-brle.",
           "solutions": {
-            "now": { "title": "ASCII filter" },
-            "A": { "title": "normalize first", "idea": "Split accents off, then drop them.", "recommended": "Platform does it; no table to keep." },
-            "B": { "title": "letter table", "idea": "A hand-written map per letter." }
+            "now": { "title": "Drop them", "idea": "Short code, but words lose letters in every language with accents." },
+            "A": { "title": "Turn them into plain letters", "idea": "The platform turns é into e, but ß has no plain letter and is lost.", "recommended": "The platform does it, with no table to keep." },
+            "B": { "title": "Replace them from our own table", "idea": "Handles every letter, ß → ss too, but we must maintain 60 lines." }
           },
           "rows": [
             {
               "kind": "code",
-              "label": "code · Slug.cs",
+              "label": "Code", "detail": "Slug.cs",
               "language": "csharp",
               "rank": [["now", "A"], ["B"]],
               "now": "var slug = new string(title.ToLowerInvariant()\n    .Where(character => character < 128)\n    .ToArray());\nreturn Regex.Replace(slug, \"[^a-z0-9]+\", \"-\").Trim('-');",
@@ -1096,9 +1163,9 @@ window.themeVs2019 =
               "B": [{ "old": "new string(title.ToLowerInvariant()\n    .Where(character => character < 128)\n    .ToArray());", "new": "string.Concat(title.ToLowerInvariant().Select(Letters.Transliterate));" }],
               "say": { "B": "Letters is a new 60-entry table." }
             },
-            { "kind": "output", "label": "output · Crème brûlée!", "rank": [["A", "B"], ["now"]], "now": "crme-brle", "A": "creme-brulee", "B": "creme-brulee" },
-            { "kind": "output", "label": "output · Straße 5", "rank": [["B"], ["now", "A"]], "now": "strae-5", "A": "strae-5", "B": "strasse-5" },
-            { "kind": "number", "label": "lines incl. tables", "better": "lower", "now": 4, "A": 4, "B": 62 }
+            { "kind": "output", "label": "Accented letters", "detail": "Crème brûlée!", "rank": [["A", "B"], ["now"]], "now": "crme-brle", "A": "creme-brulee", "B": "creme-brulee" },
+            { "kind": "output", "label": "German letters", "detail": "Straße 5", "rank": [["B"], ["now", "A"]], "now": "strae-5", "A": "strae-5", "B": "strasse-5" },
+            { "kind": "number", "label": "Lines to keep", "detail": "tables included", "better": "lower", "now": 4, "A": 4, "B": 62 }
           ]
         }
       ]
@@ -1108,17 +1175,17 @@ window.themeVs2019 =
       "cards": [
         {
           "number": 5,
-          "problem": "Billing: where invoice code lives",
-          "about": "One invoice change touches three layer folders.",
+          "problem": "How should the Billing code be split into folders?",
+          "about": "One change to invoices opens three folders; the module has four files.",
           "solutions": {
-            "now": { "title": "by layer", "idea": "Controllers, services, repositories.", "recommended": "Small module; a move costs more." },
-            "A": { "title": "by feature", "idea": "Everything of invoices in one folder." },
-            "B": { "title": "project per layer", "idea": "Api, Domain, Data." }
+            "now": { "title": "By technical role", "idea": "Familiar and nothing moves, but one change touches three folders.", "recommended": "The module is small; a move costs more than it saves." },
+            "A": { "title": "By feature", "idea": "One change stays in one folder, but nothing stops a wrong call between layers." },
+            "B": { "title": "One project per layer", "idea": "The build refuses a wrong call, but one change touches three projects." }
           },
           "rows": [
             {
               "kind": "code",
-              "label": "tree · Billing/",
+              "label": "Folders", "detail": "Billing/",
               "rank": [["now", "A", "B"]],
               "now": "Billing/\n  Controllers/InvoiceController.cs\n  Services/InvoiceService.cs\n  Repositories/InvoiceRepository.cs\n  Models/Invoice.cs",
               "A": "Billing/\n  Features/Invoices/\n    InvoiceEndpoint.cs\n    InvoiceHandler.cs\n    InvoiceRepository.cs\n    Invoice.cs",
@@ -1126,16 +1193,16 @@ window.themeVs2019 =
             },
             {
               "kind": "output",
-              "label": "output · controller calls the repository",
+              "label": "Forbidden call", "detail": "controller calls the repository",
               "rank": [["B"], ["now", "A"]],
               "now": "Build succeeded.",
               "A": "Build succeeded.",
               "B": "error CS0246: The type or namespace name 'InvoiceRepository' could not be found",
               "say": { "B": "The build guards the layers." }
             },
-            { "kind": "number", "label": "folders per change", "better": "lower", "now": 3, "A": 1, "B": 3 },
-            { "kind": "number", "label": "projects", "better": "lower", "now": 1, "A": 1, "B": 3 },
-            { "kind": "number", "label": "files moved", "better": "lower", "now": 0, "A": 4, "B": 4 }
+            { "kind": "number", "label": "Folders per change", "better": "lower", "now": 3, "A": 1, "B": 3 },
+            { "kind": "number", "label": "Projects", "better": "lower", "now": 1, "A": 1, "B": 3 },
+            { "kind": "number", "label": "Files moved", "better": "lower", "now": 0, "A": 4, "B": 4 }
           ]
         }
       ]
@@ -1145,17 +1212,17 @@ window.themeVs2019 =
       "cards": [
         {
           "number": 6,
-          "problem": "Sign-up: when the welcome email is sent",
-          "about": "The email is sent inside the request; a slow mail server stalls sign-up.",
+          "problem": "When should sign-up send the welcome email?",
+          "about": "The new user waits 2.1 seconds for the mail server.",
           "solutions": {
-            "now": { "title": "send inline" },
-            "A": { "title": "outbox table", "idea": "Saved with the user, sent by a worker.", "recommended": "Fast and never lost." },
-            "B": { "title": "fire and forget", "idea": "Task.Run after the response." }
+            "now": { "title": "Before the answer", "idea": "Simple and nothing gets lost, but every sign-up waits." },
+            "A": { "title": "Later, saved together with the user", "idea": "A worker sends it: fast and never lost, but needs a table and a worker.", "recommended": "Fast, and the email is never lost." },
+            "B": { "title": "In the background, after the answer", "idea": "One changed line and fast, but a restart at that moment loses it." }
           },
           "rows": [
             {
               "kind": "code",
-              "label": "code · SignUp.cs",
+              "label": "Code", "detail": "SignUp.cs",
               "language": "csharp",
               "rank": [["now", "B"], ["A"]],
               "now": "users.Add(user);\nawait database.SaveChangesAsync();\nawait mail.SendWelcomeAsync(user);",
@@ -1165,7 +1232,7 @@ window.themeVs2019 =
             },
             {
               "kind": "result",
-              "label": "result · flow",
+              "label": "Order of steps",
               "rank": [["A", "B"], ["now"]],
               "now": "<svg class='flow' viewBox='0 0 320 64' role='img' aria-label='Request, save user, send email, response, in one line'><rect x='1' y='8' width='70' height='26' rx='4'/><text x='36' y='25'>Request</text><rect x='83' y='8' width='70' height='26' rx='4'/><text x='118' y='25'>Save user</text><rect x='165' y='8' width='70' height='26' rx='4'/><text x='200' y='25'>Send email</text><rect x='247' y='8' width='70' height='26' rx='4'/><text x='282' y='25'>Response</text><path d='M71 21h12M153 21h12M235 21h12'/></svg>",
               "A": "<svg class='flow' viewBox='0 0 320 64' role='img' aria-label='Request, save user and outbox, response; a worker sends the email later'><rect x='1' y='8' width='70' height='26' rx='4'/><text x='36' y='25'>Request</text><rect x='83' y='8' width='152' height='26' rx='4'/><text x='159' y='25'>Save user + outbox row</text><rect x='247' y='8' width='70' height='26' rx='4'/><text x='282' y='25'>Response</text><rect x='165' y='38' width='70' height='24' rx='4' class='later'/><text x='200' y='54'>Worker: email</text><path d='M71 21h12M235 21h12'/><path class='later' d='M159 34v16h6'/></svg>",
@@ -1173,37 +1240,33 @@ window.themeVs2019 =
             },
             {
               "kind": "output",
-              "label": "output · restart right after the response",
+              "label": "After a restart", "detail": "right after the response",
               "rank": [["now", "A"], ["B"]],
               "now": "user saved\nemail sent",
               "A": "user saved\nemail sent",
               "B": "user saved\nemail lost",
               "say": { "A": "Sent after the restart." }
             },
-            { "kind": "number", "label": "sign-up time", "unit": "s", "better": "lower", "now": 2.1, "A": 0.12, "B": 0.11 }
+            { "kind": "number", "label": "Sign-up time", "unit": "s", "better": "lower", "now": 2.1, "A": 0.12, "B": 0.11 }
           ]
         }
       ]
     }
   ],
   "solved": [
-    { "number": 7, "text": "What a card holds: number, problem, wins, costs and a recommendation." },
-    { "number": 8, "text": "How things are named: problems 1, 2, 3 and solutions A, B, C, so \"1A\" is one cell." },
-    { "number": 9, "text": "Card layout: one column per solution with Now first, one row per thing that changes." },
-    { "number": 10, "text": "Where numbers go: as table rows, green for a win and red for a cost." },
-    { "number": 11, "text": "How code is shown: one VS Code diff strip in a VS Code theme." },
-    { "number": 12, "text": "How cards are grouped: topics in the left rail, solved ones folded at the bottom." },
-    { "number": 13, "text": "How many solutions a card holds: every real one; columns keep 340px and scroll, the base and the labels pinned." },
-    { "number": 14, "text": "Where the idea goes: the column title, a grey description under it, the reason inside the recommended tag." },
-    { "number": 15, "text": "What the settings start at: description under title, reason shown, wrap off; Alt+Z toggles wrap." },
-    { "number": 16, "text": "How much prose: ~25 words per card; code, results and numbers carry the rest." }
+    {"number":7,"problem":"What should a card hold?","letter":"A","answer":"The question, its answers, wins, costs and one recommendation"},
+    {"number":8,"problem":"How should questions and answers be named?","letter":"A","answer":"Questions 1, 2, 3 and answers A, B, C, so “1A” is one cell"},
+    {"number":9,"problem":"How should a card be laid out?","letter":"A","answer":"One column per answer with Now first, one row per difference"},
+    {"number":10,"problem":"How should code be shown?","letter":"A","answer":"As one VS Code diff strip in a VS Code theme"},
+    {"number":11,"problem":"How many answers may a card hold?","letter":"A","answer":"Every real one; the columns scroll sideways when they do not fit"},
+    {"number":12,"problem":"How should questions be grouped on the page?","letter":"A","answer":"By topic in the left rail, with the solved ones folded at the end"}
   ]
 }
 </script>
 
 <script>
 class Settings {
-  static #defaults = { describe: "show", why: "show", wrap: "off" };
+  static #defaults = { look: "line", describe: "show", why: "show", fold: "on", wrap: "off" };
 
   static #read() {
     const defaults = Settings.#defaults;
@@ -1215,8 +1278,18 @@ class Settings {
     }
   }
 
+  static #value(control) {
+    if (control.type !== "checkbox") return control.value;
+    return control.checked ? "on" : "off";
+  }
+
+  static #fill(control, value) {
+    if (control.type === "checkbox") control.checked = value === "on";
+    else if ([...control.options].some(option => option.value === value)) control.value = value;
+  }
+
   static #apply(form) {
-    const values = Object.fromEntries(new FormData(form));
+    const values = Object.fromEntries(Object.keys(Settings.#defaults).map(name => [name, Settings.#value(form.elements[name])]));
     const { dataset } = document.documentElement;
     const changed = Object.keys(values).filter(name => dataset[name] !== values[name]);
     Object.assign(dataset, values);
@@ -1240,18 +1313,19 @@ class Settings {
     const values = Settings.#read();
     Object.assign(document.documentElement.dataset, values);
     Settings.#tooltips(values);
-    for (const [name, value] of Object.entries(values)) form.elements[name].value = value;
+    for (const [name, value] of Object.entries(values)) Settings.#fill(form.elements[name], value);
     form.addEventListener("change", event => Settings.#apply(form));
     document.addEventListener("keydown", event => {
       if (!event.altKey || event.code !== "KeyZ") return;
       event.preventDefault();
-      form.elements.wrap.value = form.elements.wrap.value === "on" ? "off" : "on";
+      form.elements.wrap.checked = !form.elements.wrap.checked;
       Settings.#apply(form);
     });
   }
 }
 class Row {
   static #kinds = ["code", "output", "number", "result"];
+  static #code = /[·`(){}\[\]<>=;:_\\/|]|\.\w|[a-z][A-Z]/;
   #data;
   #letters;
   #id;
@@ -1260,6 +1334,10 @@ class Row {
     this.#data = data;
     this.#letters = letters;
     this.#id = id;
+  }
+
+  static all(card) {
+    return card.rows.map((row, index) => new Row(row, Object.keys(card.solutions), `card${card.number}-${index}`));
   }
 
   get id() {
@@ -1272,6 +1350,10 @@ class Row {
 
   get label() {
     return this.#data.label;
+  }
+
+  get detail() {
+    return this.#data.detail ?? null;
   }
 
   get language() {
@@ -1348,9 +1430,16 @@ class Row {
     }
   }
 
+  *#title() {
+    const { label } = this;
+    if (Row.#code.test(label)) yield "the title holds code: write what the row compares in plain words, and put the file or input in detail";
+    if (label.split(" ").length > 4) yield "the title is longer than 4 words";
+  }
+
   *mistakes() {
     const { kind } = this;
     const letters = this.#letters;
+    yield* this.#title();
     if (!Row.#kinds.includes(kind)) return yield `kind is "${kind}", expected ${Row.#kinds.join(", ")}`;
     const missing = letters.filter(letter => this.#data[letter] === undefined);
     if (missing.length > 0) return yield `no cell for ${missing.join(", ")}`;
@@ -1374,13 +1463,40 @@ class Check {
     return mistakes;
   }
 
+  static #words(text) {
+    return (text ?? "").trim().split(/\s+/).filter(word => word !== "").length;
+  }
+
+  static #length(name, text, least, most) {
+    const count = Check.#words(text);
+    if (count < least) return [`${name} has ${count} words: under ${least} it is only a label`];
+    if (count > most) return [`${name} has ${count} words, at most ${most}: write each fact once`];
+    return [];
+  }
+
+  static #texts({ problem, about, solutions }) {
+    const mistakes = [...Check.#length("the question", problem, 5, 12), ...Check.#length("its description", about, 6, 16)];
+    for (const [letter, { title, idea }] of Object.entries(solutions)) mistakes.push(...Check.#length(`${letter}: the title`, title, 2, 8), ...Check.#length(`${letter}: the description`, idea, 6, 16));
+    return mistakes;
+  }
+
+  static #solved({ number, problem, letter, answer }) {
+    if (Check.#words(problem) >= 5 && Check.#words(answer) >= 2 && /^(Now|[A-Z])$/.test(letter)) return [];
+    return [`solved ${number}: write the whole question in problem, the picked letter and its whole answer`];
+  }
+
   static card(card, rows) {
     const letters = Object.keys(card.solutions);
     const mistakes = [];
     if (letters[0] !== "now" || letters.length < 2) mistakes.push(`columns are ${letters.join(", ")}, expected now first, then A, B…`);
     const recommended = letters.filter(letter => card.solutions[letter].recommended !== undefined);
     if (recommended.length !== 1) mistakes.push(`${recommended.length} recommended columns, expected 1`);
-    return [...mistakes, ...Check.#rows(rows, letters, recommended[0] ?? null)].map(mistake => `card ${card.number}: ${mistake}`);
+    return [...mistakes, ...Check.#texts(card), ...Check.#rows(rows, letters, recommended[0] ?? null)].map(mistake => `card ${card.number}: ${mistake}`);
+  }
+
+  static deck(deck) {
+    const cards = deck.groups.flatMap(group => group.cards);
+    return [...Check.numbers(deck), ...(deck.solved ?? []).flatMap(line => Check.#solved(line)), ...cards.flatMap(card => Check.card(card, Row.all(card)))];
   }
 
   static numbers(deck) {
@@ -1413,15 +1529,20 @@ class Renderer {
     return letter === "now" ? "Now" : letter;
   }
 
+  static #answer(letter, title) {
+    return [Renderer.#element("span", "letter", letter), Renderer.#element("span", "title", title)];
+  }
+
   static #head(letter, solution) {
-    const divHead = Renderer.#element("div", "h", `${Renderer.#title(letter)} · ${solution.title}`);
+    const divHead = Renderer.#element("div", "h", null);
+    divHead.append(...Renderer.#answer(Renderer.#title(letter), solution.title));
     divHead.dataset.case = letter;
-    if (solution.idea !== undefined) divHead.append(Renderer.#element("div", "idea", solution.idea));
+    if (solution.idea !== undefined) divHead.append(Renderer.#element("div", "idea description font-smaller-2", solution.idea));
     if (solution.recommended === undefined) return divHead;
     divHead.toggleAttribute("data-recommended", true);
-    const markTag = Renderer.#element("mark", "tag", "recommended");
-    markTag.append(Renderer.#element("span", "reason", solution.recommended));
-    divHead.append(markTag);
+    const divTag = Renderer.#element("div", "tag highlight font-smaller-2", "Recommended");
+    divTag.append(Renderer.#element("span", "reason", solution.recommended));
+    divHead.append(divTag);
     return divHead;
   }
 
@@ -1465,8 +1586,21 @@ class Renderer {
     divCell.dataset.row = row.id;
     const level = row.level(letter);
     if (level !== null) divCell.dataset.level = level;
-    divCell.append(Renderer.#element("div", "say", row.say(letter)));
+    divCell.append(Renderer.#element("div", "say description font-smaller-2", row.say(letter)));
     return divCell;
+  }
+
+  static #label(row) {
+    const divLabel = Renderer.#element("div", "l", row.label);
+    if (row.detail !== null) divLabel.append(Renderer.#element("div", "detail description", row.detail));
+    return divLabel;
+  }
+
+  static #fold(card) {
+    const buttonFold = Renderer.#element("button", "fold", null);
+    buttonFold.type = "button";
+    buttonFold.append(Renderer.#element("span", "num", String(card.number)), Renderer.#element("span", "problem", card.problem), Renderer.#element("span", "about description font-smaller-2", card.about), Renderer.#element("span", "picked", null));
+    return buttonFold;
   }
 
   static #switch(letters) {
@@ -1479,43 +1613,55 @@ class Renderer {
     return divSwitch;
   }
 
+  static #note(number) {
+    const textareaNote = Renderer.#element("textarea", "note", null);
+    textareaNote.rows = 1;
+    textareaNote.placeholder = "Add a note";
+    textareaNote.ariaLabel = `Note for question ${number}`;
+    return textareaNote;
+  }
+
   static #card(card, rows) {
     const letters = Object.keys(card.solutions);
     const sectionCard = Renderer.#element("section", "card", null);
     const headerCard = Renderer.#element("header", "head", null);
     const divTop = Renderer.#element("div", "top", null);
-    divTop.append(Renderer.#element("span", "num", String(card.number)), Renderer.#element("span", "problem", card.problem), Renderer.#switch(letters));
+    divTop.append(Renderer.#fold(card), Renderer.#switch(letters));
     const divHeads = Renderer.#element("div", "grid", null);
     divHeads.append(Renderer.#element("div", "h corner", null), ...letters.map(letter => Renderer.#head(letter, card.solutions[letter])));
-    headerCard.append(divTop, Renderer.#element("div", "about", card.about), divHeads);
+    headerCard.append(divTop, divHeads);
     const divRows = Renderer.#element("div", "grid", null);
-    for (const row of rows) divRows.append(Renderer.#element("div", "l", row.label), ...letters.map(letter => Renderer.#cell(row, letter)));
-    sectionCard.append(headerCard, divRows);
+    for (const row of rows) divRows.append(Renderer.#label(row), ...letters.map(letter => Renderer.#cell(row, letter)));
+    sectionCard.append(headerCard, divRows, Renderer.#note(card.number));
     return sectionCard;
   }
 
-  static #group(group, mistakes) {
+  static #group(group) {
     const sectionGroup = Renderer.#element("section", "group", null);
     sectionGroup.ariaLabel = group.topic;
-    for (const card of group.cards) {
-      const rows = card.rows.map((row, index) => new Row(row, Object.keys(card.solutions), `card${card.number}-${index}`));
-      mistakes.push(...Check.card(card, rows));
-      sectionGroup.append(Renderer.#card(card, rows));
-    }
+    for (const card of group.cards) sectionGroup.append(Renderer.#card(card, Row.all(card)));
     return sectionGroup;
   }
 
+  static #line({ number, problem, letter, answer }) {
+    const divLine = Renderer.#element("div", "line", null);
+    const spanPicked = Renderer.#element("span", "picked", null);
+    spanPicked.append(...Renderer.#answer(letter, answer));
+    divLine.append(Renderer.#element("span", "num", String(number)), Renderer.#element("span", "problem", problem), spanPicked);
+    return divLine;
+  }
+
   static #solved(lines) {
-    const detailsSolved = Renderer.#element("details", "group", null);
-    detailsSolved.ariaLabel = "Solved";
-    const divSolved = Renderer.#element("div", "solved", null);
-    for (const line of lines) {
-      const divLine = Renderer.#element("div", null, line.text);
-      divLine.prepend(Renderer.#element("b", null, String(line.number)));
-      divSolved.append(divLine);
-    }
-    detailsSolved.append(Renderer.#element("summary", null, `Solved · ${lines.length}`), divSolved);
-    return detailsSolved;
+    const sectionGroup = Renderer.#element("section", "group", null);
+    sectionGroup.ariaLabel = "Solved";
+    const detailsSolved = Renderer.#element("details", "solved", null);
+    const summarySolved = Renderer.#element("summary", "top", null);
+    const spanFold = Renderer.#element("span", "fold", null);
+    spanFold.append(Renderer.#element("span", "title", "Solved questions"));
+    summarySolved.append(spanFold, Renderer.#element("span", "description", String(lines.length)));
+    detailsSolved.append(summarySolved, ...lines.map(line => Renderer.#line(line)));
+    sectionGroup.append(detailsSolved);
+    return sectionGroup;
   }
 
   static start(main, scriptCards) {
@@ -1526,11 +1672,10 @@ class Renderer {
       if (!(error instanceof SyntaxError)) throw error;
       return Check.show(main, [`cards JSON: ${error.message}`]);
     }
-    const mistakes = Check.numbers(deck);
-    const sections = deck.groups.map(group => Renderer.#group(group, mistakes));
+    const sections = deck.groups.map(group => Renderer.#group(group));
     if (deck.solved !== undefined) sections.push(Renderer.#solved(deck.solved));
-    main.querySelector(":scope > button.answer").before(...sections);
-    Check.show(main, mistakes);
+    main.append(...sections);
+    Check.show(main, Check.deck(deck));
   }
 }
 Renderer.start(document.querySelector("main"), document.getElementById("cards"));
@@ -1538,6 +1683,7 @@ Settings.start(document.forms.settings);
 
 class Card {
   #picks = ["now"];
+  #folded = false;
 
   constructor(section) {
     const [head, body] = section.querySelectorAll(":scope > .head > .grid, :scope > .grid");
@@ -1550,32 +1696,55 @@ class Card {
     }
     const first = section.querySelector(".h[data-recommended]:not([data-case='now'])") ?? section.querySelector(".h[data-case]:not([data-case='now'])");
     if (first !== null) this.#picks.push(first.dataset.case);
+    section.querySelector(".fold").addEventListener("click", event => this.#fold(section, !this.#folded));
+    section.addEventListener("fold", event => this.#fold(section, true));
+    section.addEventListener("restore", event => this.#restore(section, event.detail));
+    this.#show(section);
+  }
+
+  #fold(section, folded) {
+    this.#folded = folded;
+    this.#show(section);
+    section.scrollIntoView({ block: "nearest" });
+  }
+
+  #restore(section, state) {
+    this.#picks = state.shown;
+    this.#folded = state.folded;
     this.#show(section);
   }
 
   #click(section, body, name) {
     this.#toggle(name);
     this.#show(section);
-    if (this.#picks.length === 0) return section.scrollIntoView({ block: "nearest" });
+    if (this.#folded) return section.scrollIntoView({ block: "nearest" });
     body.querySelector(`[data-case='${name}']`).scrollIntoView({ inline: "start", block: "nearest", container: "nearest", behavior: "smooth" });
   }
 
   #toggle(name) {
     const picks = this.#picks;
     const index = picks.indexOf(name);
+    const open = !this.#folded && index >= 0;
+    this.#folded = open && picks.length === 1;
     if (index < 0) return picks.push(name);
-    picks.splice(index, 1);
+    if (open && picks.length > 1) picks.splice(index, 1);
   }
 
   #show(section) {
     const picks = this.#picks;
+    const folded = this.#folded;
+    section.toggleAttribute("data-folded", folded);
+    section.querySelector(".fold").setAttribute("aria-expanded", String(!folded));
     section.style.setProperty("--shown", String(picks.length));
     section.style.setProperty("--narrow", String(Math.min(picks.length, 2)));
     const buttons = [...section.querySelectorAll(".switch button")];
-    for (const button of buttons) button.setAttribute("aria-pressed", String(picks.includes(button.dataset.case)));
-    const base = buttons.find(button => picks.includes(button.dataset.case))?.dataset.case ?? null;
-    for (const grid of section.querySelectorAll(".grid")) grid.hidden = base === null;
-    if (base !== null) Card.#compare(section, picks, base);
+    for (const button of buttons) {
+      const picked = picks.includes(button.dataset.case);
+      button.setAttribute("aria-pressed", String(picked && !folded));
+      button.toggleAttribute("data-kept", picked && folded);
+    }
+    for (const grid of section.querySelectorAll(".grid")) grid.hidden = folded;
+    if (!folded) Card.#compare(section, picks, buttons.find(button => picks.includes(button.dataset.case)).dataset.case);
     section.dispatchEvent(new Event("pick"));
   }
 
@@ -1613,12 +1782,14 @@ class Group {
   }
 
   static start() {
-    for (const details of document.querySelectorAll("details.group")) details.addEventListener("toggle", event => Group.#keep(details.querySelector("summary")));
+    for (const details of document.querySelectorAll(".solved")) details.addEventListener("toggle", event => Group.#keep(details.querySelector("summary")));
   }
 }
 Group.start();
 
 class Answer {
+  static #words = { ready: "Copy", done: "Copied", refused: "Try again" };
+
   static #text() {
     const lines = [];
     for (const section of document.querySelectorAll(".card")) lines.push(Answer.#line(section));
@@ -1628,7 +1799,8 @@ class Answer {
   static #line(section) {
     const letter = Answer.letter(section.querySelector(".h[aria-pressed='true']"));
     const number = section.querySelector(".num").textContent;
-    return letter === "" ? `${number}: ` : `${number}: ${letter}. `;
+    const note = section.querySelector(".note").value.trim().replace(/\s+/g, " ");
+    return letter === "" ? `${number}: ${note}` : `${number}: ${letter}. ${note}`;
   }
 
   static letter(head) {
@@ -1637,17 +1809,51 @@ class Answer {
     return head.dataset.case;
   }
 
-  static #choose(head, button) {
-    const chosen = head.getAttribute("aria-pressed") === "true";
+  static text(head) {
+    return `${Answer.letter(head)} · ${head.querySelector(".title").textContent}`;
+  }
+
+  static choose(head, chosen) {
+    const section = head.closest(".card");
     for (const other of head.parentElement.querySelectorAll(".h[aria-pressed='true']")) other.setAttribute("aria-pressed", "false");
-    head.setAttribute("aria-pressed", String(!chosen));
-    head.closest(".card").dispatchEvent(new Event("answer"));
-    button.textContent = "Copy";
+    head.setAttribute("aria-pressed", String(chosen));
+    const parts = chosen ? [...head.querySelectorAll(".letter, .title")].map(part => part.cloneNode(true)) : [];
+    section.querySelector(".picked").replaceChildren(...parts);
+    section.dispatchEvent(new Event("answer"));
+  }
+
+  static #tell(button, state) {
+    button.dataset.state = state;
+    button.textContent = Answer.#words[state];
+  }
+
+  static #choose(head, button) {
+    const chosen = head.getAttribute("aria-pressed") !== "true";
+    Answer.choose(head, chosen);
+    Answer.#tell(button, "ready");
+    if (chosen && document.documentElement.dataset.fold === "on") head.closest(".card").dispatchEvent(new Event("fold"));
+  }
+
+  static async #write() {
+    try {
+      await navigator.clipboard.writeText(Answer.#text());
+      return "done";
+    } catch {
+      return "refused";
+    }
   }
 
   static async #copy(button) {
-    await navigator.clipboard.writeText(Answer.#text());
-    button.textContent = "Copied";
+    Answer.#tell(button, await Answer.#write());
+    for (const animation of button.getAnimations()) animation.cancel();
+    const flash = button.animate([{ filter: "brightness(1.5)" }, { filter: "none", offset: 0.25 }, { filter: "none" }], 1500);
+    flash.addEventListener("finish", event => Answer.#tell(button, "ready"));
+  }
+
+  static #finish(event, textareaNote) {
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    textareaNote.blur();
   }
 
   static #press(event, head, button) {
@@ -1664,6 +1870,7 @@ class Answer {
       head.addEventListener("click", event => Answer.#choose(head, button));
       head.addEventListener("keydown", event => Answer.#press(event, head, button));
     }
+    for (const textareaNote of document.querySelectorAll(".note")) textareaNote.addEventListener("keydown", event => Answer.#finish(event, textareaNote));
     button.addEventListener("click", event => Answer.#copy(button));
   }
 }
@@ -1681,21 +1888,24 @@ class Rail {
 
   static #mark(link, section, number) {
     const letter = Answer.letter(section.querySelector(".h[aria-pressed='true']"));
-    link.textContent = letter === "" ? number : `${number} · ${letter}`;
+    const spanLetter = Object.assign(document.createElement("span"), { className: "letter", textContent: letter });
+    link.replaceChildren(number, ...letter === "" ? [] : [spanLetter]);
   }
 
   static #line(line) {
-    const number = line.querySelector("b").textContent;
+    const number = line.querySelector(".num").textContent;
     line.id = `solved-${number}`;
     return Object.assign(document.createElement("a"), { href: `#solved-${number}`, textContent: number });
   }
 
-  static start(nav) {
+  static start(divLinks) {
     const links = new Map();
     for (const group of document.querySelectorAll("main > .group")) {
-      nav.append(Object.assign(document.createElement("div"), { className: "topic", textContent: group.ariaLabel }));
-      for (const section of group.querySelectorAll(".card")) links.set(section, nav.appendChild(Rail.#link(section)));
-      for (const line of group.querySelectorAll(".solved > div")) links.set(line, nav.appendChild(Rail.#line(line)));
+      const divTopic = Object.assign(document.createElement("div"), { className: "topic description", textContent: group.ariaLabel });
+      const divItems = document.createElement("div");
+      divLinks.append(divTopic, divItems);
+      for (const section of group.querySelectorAll(".card")) links.set(section, divItems.appendChild(Rail.#link(section)));
+      for (const line of group.querySelectorAll(".solved > .line")) links.set(line, divItems.appendChild(Rail.#line(line)));
     }
     const visible = new Set();
     const observer = new IntersectionObserver(entries => Rail.#current(entries, visible, links), { rootMargin: "0px 0px -60% 0px" });
@@ -1711,7 +1921,80 @@ class Rail {
     for (const [section, link] of links) link.setAttribute("aria-current", String(section === current));
   }
 }
-Rail.start(document.querySelector("nav.rail"));
+Rail.start(document.querySelector(".rail .links"));
+
+class Memory {
+  static #heads(section) {
+    return [...section.querySelectorAll(".h[data-case]")];
+  }
+
+  static #state(section) {
+    const heads = Memory.#heads(section);
+    const picked = heads.find(head => head.getAttribute("aria-pressed") === "true") ?? null;
+    return {
+      answer: picked === null ? null : Answer.text(picked),
+      shown: [...section.querySelectorAll(".switch :is([aria-pressed='true'], [data-kept])")].map(button => button.dataset.case),
+      folded: section.hasAttribute("data-folded"),
+      note: section.querySelector(".note").value,
+      columns: heads.map(Answer.text)
+    };
+  }
+
+  // A card whose columns changed since the visit opens fresh, so a new option is never hidden behind an old answer.
+  static #restore(section, state) {
+    const heads = Memory.#heads(section);
+    if (JSON.stringify(state.columns) !== JSON.stringify(heads.map(Answer.text))) return;
+    const picked = heads.find(head => Answer.text(head) === state.answer) ?? null;
+    if (picked !== null) Answer.choose(picked, true);
+    section.querySelector(".note").value = state.note ?? "";
+    section.dispatchEvent(new CustomEvent("restore", { detail: { shown: [...state.shown], folded: state.folded } }));
+  }
+
+  static #follow(store, section, divUnsaved) {
+    let changed = false;
+    let busy = false;
+    const save = async () => {
+      changed = true;
+      if (busy) return;
+      busy = true;
+      try {
+        while (changed) {
+          changed = false;
+          await store.doc(`answers/${section.id}`).set(Memory.#state(section));
+        }
+        divUnsaved.hidden = true;
+      } catch {
+        divUnsaved.hidden = false;
+      } finally {
+        busy = false;
+      }
+    };
+    for (const name of ["pick", "answer", "input"]) section.addEventListener(name, event => save());
+    return save;
+  }
+
+  static async start(sections, divUnsaved) {
+    const touched = new Set();
+    for (const section of sections) {
+      for (const name of ["pick", "answer", "input"]) section.addEventListener(name, event => touched.add(section));
+    }
+    try {
+      const store = await window.claude?.use("db") ?? null;
+      if (store === null) throw new ReferenceError("Page storage is unavailable");
+      const { docs } = await store.collection("answers").get();
+      const states = new Map(docs.map(document => [document.id, document.data()]));
+      for (const section of sections) {
+        const mine = touched.has(section);
+        if (!mine && states.has(section.id)) Memory.#restore(section, states.get(section.id));
+        const save = Memory.#follow(store, section, divUnsaved);
+        if (mine) save();
+      }
+    } catch {
+      divUnsaved.hidden = false;
+    }
+  }
+}
+Memory.start(document.querySelectorAll(".card"), document.querySelector(".unsaved"));
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
 <script>
@@ -1727,17 +2010,18 @@ require(["vs/editor/editor.main"], async () => {
   const markdown = (await import("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/markdown.mjs/+esm")).default;
   const css = (await import("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/css.mjs/+esm")).default;
   const html = (await import("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/html.mjs/+esm")).default;
+  const javascript = (await import("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/javascript.mjs/+esm")).default;
   const grammar = async id => {
     const response = await fetch(`${id}.tmLanguage.json`);
     if (!response.ok) throw new ReferenceError(`Grammar '${id}.tmLanguage.json' is not published beside the page`);
     return { ...(await response.json()), name: id };
   };
-  const known = ["csharp", "css", "markdown", "html", "plaintext"];
+  const known = ["csharp", "css", "markdown", "html", "javascript", "plaintext"];
   const extra = [...new Set([...document.querySelectorAll(".code[data-language]")].map(divCode => divCode.dataset.language))].filter(id => !known.includes(id));
   const grammars = await Promise.all(extra.map(grammar));
   const theme = Object.assign({}, window.themeVs2019, { name: "vs2019-dark", type: "dark" });
-  const highlighter = await createHighlighterCore({ themes: [theme], langs: [csharp, css, markdown, html, ...grammars], engine: createJavaScriptRegexEngine({ forgiving: true }) });
-  for (const id of ["csharp", "css", "markdown", "html", ...extra]) monaco.languages.register({ id });
+  const highlighter = await createHighlighterCore({ themes: [theme], langs: [csharp, css, markdown, html, javascript, ...grammars], engine: createJavaScriptRegexEngine({ forgiving: true }) });
+  for (const id of ["csharp", "css", "markdown", "html", "javascript", ...extra]) monaco.languages.register({ id });
   shikiToMonaco(highlighter, monaco);
   monaco.editor.setTheme("vs2019-dark");
 

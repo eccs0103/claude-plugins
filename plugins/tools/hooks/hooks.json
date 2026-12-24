@@ -1,11 +1,35 @@
 {
 	"hooks": {
+		"PreToolUse": [
+			{
+				"matcher": "Artifact|mcp__.*artifacts__(publish_files|publish_version)",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/page-check.mjs\"",
+						"timeout": 10
+					}
+				]
+			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "Write|Edit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/shown-example.mjs\"",
+						"timeout": 10
+					}
+				]
+			}
+		],
 		"Stop": [
 			{
 				"hooks": [
 					{
 						"type": "command",
-						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/options-table.mjs\"",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/shown-example.mjs\"",
 						"timeout": 10
 					}
 				]

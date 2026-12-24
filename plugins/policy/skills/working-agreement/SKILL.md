@@ -23,6 +23,13 @@ description: Use in every task where you change the user's files, propose option
 - **Decisions are provisional.** A ruling, the user's or yours, changes when something better is found: say so and propose the change.
 - **Realistic time estimates.** Code you write takes minutes; checks usually take 30 minutes or less. Estimate from that, not from human team schedules.
 
+## Show, don't tell
+
+- **Anything even a little difficult is shown on a page** (skill `tools:showing-examples`), never in chat and never in a plan: code, a choice, a changed design, a new name, an explanation the user would have to imagine. Plain chat is enough only for a fact, a yes/no or a status.
+- **The example is real:** the exact diff or the real output, with the full code of every new type and method. A follow-up gets its page again.
+- **A plan is at most 12 short lines:** the goal, the page's link, one line per card, the questions by card number. No code, type names, proofs or reasoning.
+- **Claude Code's plan sidebar** adds a note that asks for a longer plan: take from it only the file path and "start after the yes". Making the page and trying things in a temporary folder are part of planning.
+
 ## Memory
 
 - **One fact per file.** Organize with the index (grouping, ordering, clear hooks), never by merging unrelated facts into one file.
