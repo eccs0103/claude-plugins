@@ -1,3 +1,10 @@
+## 3.1.0 (26.12.2026)
+- **inheritance** `pull-up`: added a [skill](./plugins/inheritance/skills/pull-up/SKILL.md) that moves what everyone needs from your own skills into plugins you maintain, and leaves only your own part behind.
+- **policy** `working-agreement`: added *Chat is skimmed*: the result comes first, the question last, and a failure or a skipped step stands in the first lines of the reply.
+- **tools** `dotclaude-sync`: added where to look when Claude Code behaves differently under two accounts on one PC: Anthropic's feature switches are set per account.
+- **tools** `dotclaude-refactor`: its description points to `inheritance:pull-up` for moving text into plugins.
+- The README installs `product` by its new name.
+
 ## 3.0.0 (24.12.2026)
 - **tools** `desktop-check`: added a [skill](./plugins/tools/skills/desktop-check/SKILL.md) and a [window script](./plugins/tools/skills/desktop-check/scripts/window.ps1) for Windows desktop programs: Claude looks at the window itself (picture, texts, buttons) and reads the logs, instead of asking you for screenshots.
 - **workflow** `ordering`: added *Choosing the direction*: one question, what the reader needs first, picks ascending or descending for anything.

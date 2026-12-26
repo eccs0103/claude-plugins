@@ -37,6 +37,7 @@ With more than one account, or to keep Code's setup on the PC:
 - `settings.json` → `env.ENABLE_CLAUDEAI_MCP_SERVERS: "false"` hides every claude.ai connector in Code. They stay on the account and in the web client. Cost: Claude Docs is gone in Code (it exists only as a connector).
 - Every service is a local MCP server in `~/.claude.json` instead. Its login is stored on the PC, not in the account.
 - Still tied to the account: published artifacts, claude.ai chats and projects, scheduled cloud tasks.
+- Also per account: Anthropic's feature switches, so a new feature can exist under one account and not under the other on the same PC. Compare `cachedGrowthBookFeatures` in `~/.claude.json` after logging in to each, before blaming settings or plugins. Only read it: the next refresh overwrites an edit.
 
 ## Adding a service: the integration ladder
 

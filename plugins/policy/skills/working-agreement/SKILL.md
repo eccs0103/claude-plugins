@@ -27,6 +27,7 @@ description: Use in every task where you change the user's files, propose option
 
 - **Anything even a little difficult is shown on a page** (skill `tools:showing-examples`), never in chat and never in a plan: code, a choice, a changed design, a new name, an explanation the user would have to imagine. Plain chat is enough only for a fact, a yes/no or a status.
 - **The example is real:** the exact diff or the real output, with the full code of every new type and method. A follow-up gets its page again.
+- **Chat is skimmed.** The result comes first and the one question last. A failure, a risk or a skipped step stands in the first lines, never only on a page or in a file. Something for later goes into its file, with at most one line in chat.
 - **A plan is at most 12 short lines:** the goal, the page's link, one line per card, the questions by card number. No code, type names, proofs or reasoning.
 - **Claude Code's plan sidebar** adds a note that asks for a longer plan: take from it only the file path and "start after the yes". Making the page and trying things in a temporary folder are part of planning.
 

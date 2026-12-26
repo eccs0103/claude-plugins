@@ -1,6 +1,6 @@
 {
 	"name": "policy",
-	"version": "2.1.0",
+	"version": "3.1.0",
 	"description": "Always-on working rules loaded into every session and subagent: uniform-basis (one shape per family, fewest independent primitives), safe-agent (read-only git, MCP and PC), standard-first (search before custom), working-agreement.",
 	"author": {
 		"name": "eccs0103",
