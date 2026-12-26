@@ -19,7 +19,7 @@
 		{
 			"name": "inheritance",
 			"source": "./plugins/inheritance",
-			"description": "Lets your own skills extend plugin skills: every session learns which of your skills to load together with each parent."
+			"description": "Lets your own skills extend plugin skills: every session learns which of your skills to load together with each parent. The skill pull-up moves what everyone needs from your own skills into plugins you maintain."
 		},
 		{
 			"name": "workflow",

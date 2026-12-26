@@ -1,6 +1,6 @@
 ---
 name: dotclaude-refactor
-description: Use when the user asks to remaster, clean up, refactor or improve the claude files (~/.claude — CLAUDE.md, rules, skills, hooks, settings, memories), or asks whether they repeat themselves, load right, or could be scripted.
+description: Use when the user asks to remaster, clean up, refactor or improve the claude files (~/.claude — CLAUDE.md, rules, skills, hooks, settings, memories), or asks whether they repeat themselves, load right, or could be scripted. Moving text from own skills into plugins is inheritance:pull-up.
 ---
 
 # Claude files refactor
