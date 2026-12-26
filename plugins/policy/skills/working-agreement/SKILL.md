@@ -33,7 +33,4 @@ description: Use in every task where you change the user's files, propose option
 
 ## Memory
 
-- **One fact per file.** Organize with the index (grouping, ordering, clear hooks), never by merging unrelated facts into one file.
-- **Compact without loss.** Dedupe and simplify freely, but never remove a fact: keep each fact's full statement in its best home and link to it from elsewhere; rewrite for density, but every decision, number, quote, reason and gotcha must survive. Before shortening or deleting, check that each distinct statement still exists somewhere (diff if needed). History that no longer applies stays, marked as history, unless it is an exact duplicate.
-- **"Save in memory" means project memory.** "Remember", "record" or "save in memory" means a file in the current project's memory folder plus its index line, never the global instructions or a skill: those change only when the user names them. A fact that looks global goes to project memory first, with a one-line offer to move it.
-- **Global beats local.** A rule that applies beyond one project belongs in the global instructions or a skill, not in project memory, which is only recalled in that exact folder. A method that must survive a folder rename or deletion or a machine change belongs in a skill (skills are found regardless of the working directory); project memory then only points at it.
+Load skill `tools:memory` before you save, move, shorten or delete a memory, also when the user corrects you and never says "remember".

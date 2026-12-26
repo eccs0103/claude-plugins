@@ -1,3 +1,7 @@
+## 4.0.0 (27.12.2026)
+- **tools** `memory`: added a [skill](./plugins/tools/skills/memory/SKILL.md) that saves each fact where it will be read: in the project it is about, in your own skill for its topic, or in `~/.claude/rules/always.md`.
+- **Breaking:** **policy** `working-agreement` no longer holds the memory rules, and "save in memory" no longer means the current project's memory. The rules are in `tools:memory`: install **tools** beside **policy** to keep them.
+
 ## 3.1.0 (26.12.2026)
 - **inheritance** `pull-up`: added a [skill](./plugins/inheritance/skills/pull-up/SKILL.md) that moves what everyone needs from your own skills into plugins you maintain, and leaves only your own part behind.
 - **policy** `working-agreement`: added *Chat is skimmed*: the result comes first, the question last, and a failure or a skipped step stands in the first lines of the reply.
