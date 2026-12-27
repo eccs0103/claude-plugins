@@ -626,7 +626,6 @@ function normalize(value, min, max) {
 }
 function lerp(value, min1, max1, min2, max2) {
 	if (min1 === max1) throw new Error("Minimum and maximum of the original range cant be equal");
-	if (min2 === max2) throw new Error("Minimum and maximum of the target range cant be equal");
 	return min2 + (max2 - min2) * ((value - min1) / (max1 - min1));
 }
 Number.prototype.lerp = function(min1, max1, min2, max2) {

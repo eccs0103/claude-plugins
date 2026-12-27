@@ -722,7 +722,6 @@ function normalize(value, min, max) {
 }
 function lerp(value, min1, max1, min2, max2) {
 	if (min1 === max1) throw new Error("Minimum and maximum of the original range cant be equal");
-	if (min2 === max2) throw new Error("Minimum and maximum of the target range cant be equal");
 	return min2 + (max2 - min2) * ((value - min1) / (max1 - min1));
 }
 Number.prototype.lerp = function(min1, max1, min2, max2) {
@@ -2662,6 +2661,10 @@ Element.prototype.getClosest = function(type, selectors) {
 };
 Element.prototype.getClosestAsync = async function(type, selectors) {
 	return this.getClosest(type, selectors);
+};
+// node_modules/adaptive-extender/dist/web/document.js
+Document.prototype.createElementSVG = function(name) {
+	return this.createElementNS("http://www.w3.org/2000/svg", name);
 };
 // node_modules/adaptive-extender/dist/web/archive.js
 /**

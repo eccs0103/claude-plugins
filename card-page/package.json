@@ -25,6 +25,6 @@
 		"vite-plugin-singlefile": "^2.3.4"
 	},
 	"dependencies": {
-		"adaptive-extender": "^1.3.3"
+		"adaptive-extender": "^1.3.4"
 	}
 }
