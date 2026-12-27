@@ -1,0 +1,16 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"lib": [ "DOM", "DOM.Iterable", "ES2025", "ESNext.Array" ],
+		"types": [ ],
+		"skipLibCheck": true
+	},
+	"include": [
+		"environment/services/**/*.ts",
+		"cards/controllers/**/*.ts",
+		"cards/services/**/*.ts",
+		"cards/view/**/*.ts",
+		"settings/controllers/**/*.ts",
+		"settings/services/**/*.ts"
+	]
+}

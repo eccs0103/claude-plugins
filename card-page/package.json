@@ -1,0 +1,30 @@
+{
+	"private": true,
+	"name": "card-page",
+	"author": "eccs0103",
+	"version": "4.0.0",
+	"type": "module",
+	"packageManager": "npm@11.6.2",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
+		"dev": "vite --config cards/vite.config.ts",
+		"build": "vite build --config cards/vite.config.ts && vite build --config settings/vite.config.ts && vite build --config check/vite.config.ts"
+	},
+	"devDependencies": {
+		"@shikijs/core": "3.13.0",
+		"@shikijs/engine-javascript": "3.13.0",
+		"@shikijs/langs": "3.13.0",
+		"@shikijs/monaco": "3.13.0",
+		"@types/node": "^26.6.6",
+		"monaco-editor": "0.52.2",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6",
+		"vite-plugin-singlefile": "^2.3.4"
+	},
+	"dependencies": {
+		"adaptive-extender": "^1.3.3"
+	}
+}
