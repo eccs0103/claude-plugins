@@ -5,7 +5,7 @@ description: Use when the user asks to optimize code, make code faster, run a pe
 
 # Optimize
 
-The project's loaded rulesets and detectors apply, and every edit still obeys them. It runs alone, or as the optimize step of `entire-refactor`, which then owns the baseline, the ask round and the report.
+The project's loaded rulesets and detectors apply, and every edit still obeys them. It runs alone, or as the speed part of the `finish` step of `entire-refactor`, which then owns the baseline, the ask rounds and the report.
 
 **Goal: the same output in less time, proven by numbers.** Better math where the algorithm is weak; machine-level fixes where good math runs slow. A change without a measurement is not an optimization.
 

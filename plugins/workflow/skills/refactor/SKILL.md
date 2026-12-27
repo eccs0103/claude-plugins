@@ -58,7 +58,7 @@ Work **per rule**, jumping through search results. Read a file only where a rule
 | Class          | Examples                                                                                                               | Handling                                                          |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | **Mechanical** | names, syntax bans, top-level bindings to class members, hoists, debug leftovers, hand-wrapped lines                   | applied                                                           |
-| **Structural** | guard clauses, extracting small functions, moving behaviour onto its type                                              | applied when contained in one file; cross-file moves are proposed |
+| **Structural** | guard clauses, extracting small functions, moving behaviour onto its type                                              | applied when contained in one file, or when its card was answered yes; other cross-file moves are proposed |
 | **Semantic**   | absence and fabricated defaults, error handling, `Math.floor` vs `Math.trunc`, anything that changes runtime behaviour | proposed only                                                     |
 
 A finding on a frozen surface is *proposed* whatever its class.
@@ -69,7 +69,7 @@ A finding on a frozen surface is *proposed* whatever its class.
 
 One rule per pass. Pass order, so each pass leaves less for the next: **the leaf's Pass 0 when it has one → syntax bans → names → globals and constants → language patterns → structural → formatter** (`gofmt`, `dotnet format`) **last**.
 
-After each pass run the fast check (typecheck or compile) and fix forward until green. Count what changed.
+Before each pass, copy the files it touches to a temporary folder. After it, run the fast check (typecheck or compile). Red: restore the copy and make the pass again in smaller parts, so the project is never left broken to be repaired later. Count what changed.
 
 **Done when** each applied class has been through its pass and the fast check is green after each one.
 

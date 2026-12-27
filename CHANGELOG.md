@@ -1,3 +1,10 @@
+## 4.1.0 (27.12.2026)
+- **workflow** `entire-refactor`: large changes come first. A run maps every class and file, asks you about each split, merge or move on its own card, then goes golden split, approach, your house library, and last speed, bugs and style. It used to start with style.
+- **workflow** `entire-refactor`: a pass starts at most four agents, and a step rests once it finds one fifth or less of what its first pass found. It used to run until a whole pass found nothing.
+- **workflow** `entire-refactor`: the checks run after every batch, and a batch that breaks one is undone. A bug is reproduced first, and its fix is asked with the output before and after.
+- **workflow** `entire-refactor`: added a `library` step. It runs only when you have your own agent for your project's house library.
+- **workflow** `golden-split`: a split must end with fewer lines than before. One that ends longer is undone and asked on its own card.
+
 ## 4.0.0 (27.12.2026)
 - **tools** `memory`: added a [skill](./plugins/tools/skills/memory/SKILL.md) that saves each fact where it will be read: in the project it is about, in your own skill for its topic, or in `~/.claude/rules/always.md`.
 - **Breaking:** **policy** `working-agreement` no longer holds the memory rules, and "save in memory" no longer means the current project's memory. The rules are in `tools:memory`: install **tools** beside **policy** to keep them.

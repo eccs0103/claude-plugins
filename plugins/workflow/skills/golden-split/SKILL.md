@@ -54,6 +54,19 @@ Merge into the class that owns the data. A merged class keeps its name unless th
 
 Fewer files is a result, never the target.
 
+## Length
+
+**A split ends with fewer lines than before.** Measure each one: the lines of every file it touches, before and after.
+
+| A split that ends longer | Do |
+| ------------------------ | -- |
+| First                    | Look at what grew. Usually it is wrapping (imports, headers, blank lines, declarations), not working code: put classes with one user back into that user's file, merge the thin ones, and measure again |
+| Still longer             | Undo it and show it as its own card: lines before and after, what grew, and why the split is worth it |
+| The user says yes        | The yes covers that one split and nothing else |
+| More than 3 for every 100 splits | The splitting itself is wrong: stop, go back to the verdicts, and split again |
+
+Example: 4 files became 16 and 3001 lines became 3332. Working code changed by −3; imports, blank lines, brackets, declarations and region marks grew by 334. The classes were right and the files were not.
+
 ## Procedure
 
 Every step ends on its criterion.
@@ -61,13 +74,14 @@ Every step ends on its criterion.
 1. **Baseline.** Run the project's success check (build + tests) and record the exit codes. Build the behaviour proof (`workflow:refactor` → *Proving behaviour identical*) and record its baseline. *Done when both are green and recorded; red stops the run.*
 2. **Inventory.** For every class in scope, list its fields, public operations, callers (by search) and file. *Done when no class in scope is missing.*
 3. **Verdicts.** Run the two edge questions and the signal table on each class, and the file signals on each file. *Done when every class and file has a verdict (keep / merge into / split into / move to) and the signal that fired.*
-4. **Plan.** Show the verdict tables, the file map after the change, and the known issues you will not fix. Cross-file moves are the point of this skill, so the approved plan authorizes them. Inside an entire-refactor agent the plan goes back as `proposed`, and the main chat's ask round approves it. *Done when the user approves.*
+4. **Plan.** Show the verdict tables, the file map after the change, and the known issues you will not fix. Cross-file moves are the point of this skill, so the approved plan authorizes them. Inside an entire-refactor agent the plan is the map: one card per split, merge or move, answered one by one before the first edit. A card with a yes is applied whole, across files too; a refused one is left as it is. *Done when the user approves.*
 5. **Apply, one area at a time** (models → core services → runtime and workers → view → wiring and settings → styles):
    - Move bodies verbatim. Diff each moved class body against its source and require it to be identical.
    - Then make the planned change.
-   - Then run the fast check.
+   - Then run the fast check and the probe. Red: restore the files as they were before this split, and make it again in smaller steps.
+   - Then measure its length (*Length* above).
 
-   *Done when each area typechecks and its probe matches the baseline.*
+   *Done when each area typechecks, its probe matches the baseline, and no split is longer without its own yes.*
 6. **Sweep.** Run the loaded refactor rules' detectors on every touched file, plus `workflow:refactor` → *Universal detectors*. *Done when every hit is fixed or kept with a reason.*
 7. **Verify.** Run the full success check plus every probe. *Done when everything is identical to the baseline.*
 8. **Report.**
@@ -82,6 +96,8 @@ Every step ends on its criterion.
 | Mistake                                                         | Correction                                                     |
 | --------------------------------------------------------------- | -------------------------------------------------------------- |
 | Splitting until each class has one method ("one job per class") | One reason to change; run the remove test                      |
+| A god class kept because "it is one idea", with no test shown   | Write down both edge questions with the field groups each method uses |
+| One file per class by habit                                     | A class with one user stays in that user's file                |
 | A facade that forwards the same arguments to N parts            | The facade owns the inputs; the parts become its private state |
 | Merging classes with different data lifetimes to cut file count | A lifetime difference is a seam; file count is a result        |
 | Moving code and editing it in the same step                     | Verbatim move, diff, then change                               |

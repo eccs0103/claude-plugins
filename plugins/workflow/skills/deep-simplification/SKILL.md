@@ -5,7 +5,7 @@ description: Use when the user asks to simplify, for deep simplification, "deep-
 
 # Deep Simplification
 
-It works under the project's loaded rulesets and the proof method of `workflow:refactor` (*Proving behaviour identical*). It runs alone with its own loop below, or as the simplify step of `entire-refactor`, which then owns the baseline, the ask round and the report.
+It works under the project's loaded rulesets and the proof method of `workflow:refactor` (*Proving behaviour identical*). It runs alone with its own loop below, or as the `approach` step of `entire-refactor`, which then owns the baseline, the ask rounds, the stop rule and the report.
 
 **Goal: the same behaviour from the fewest instructions, at any cost.** Delete, replace or move as much code as possible, with fewer variables and less data, while behaviour stays exactly the same. "Finished" while one deletable instruction is left is not finished.
 
@@ -86,7 +86,7 @@ Trimming lines inside the old body finds small wins; re-deriving a module from *
 | Drop  | failed the proof, reads worse, or slower on a hot path                    | kept in the report with the reason                                                                                              |
 | Stop  | hits a stop point, or the user said keep; a spot already marked `// Not simplified:` is a stop point | a `// Not simplified: <reason>` comment at the spot, so later runs read it instead of re-proposing                               |
 
-Large changes are allowed, never required: the size of a change decides nothing, only structure and result do. Plan approval is never the yes an Ask needs.
+Large changes are allowed, never required: the size of a change decides nothing, only structure and result do. Plan approval is never the yes an Ask needs. A card of the entire-refactor map that was answered yes is that yes, for that card.
 
 Before asking, find out **why the code exists** (git log -S, project memory, roadmap). The user will ask "why do we need that?", so bring the history with the question.
 
@@ -98,8 +98,8 @@ Before asking, find out **why the code exists** (git log -S, project memory, roa
 4. **Prove what the probe can't reach** with the differential fuzz (queries included) from the same section.
 5. **After each batch,** all of these hold: the fast check, probe hash equal, fuzz equal, the leaf's success check green, and the hot-path timing within noise.
 6. **Ask round** for the pass, then mark every Stop with its comment.
-7. **Next pass from the first file,** because each cut opens new ones. The loop ends when one full pass gives 0 Apply and 0 new Ask.
-8. **UI touched:** drive it in a browser on a scratch origin, both orientations, a full flow (start, finish, restart). Inside an entire-refactor agent, list the touched views instead; entire-refactor's Step 4 runs the check.
+7. **Next pass from the first file,** because each cut opens new ones. The loop ends when one full pass gives 0 Apply and 0 new Ask. Inside an entire-refactor agent, make one full pass and return: that skill decides whether another one runs.
+8. **UI touched:** drive it in a browser on a scratch origin, both orientations, a full flow (start, finish, restart). Inside an entire-refactor agent, list the touched views instead; entire-refactor's Step 5 runs the check.
 9. **Report** one row for **every** module in scope, not only the promising ones: module, contract (one line), check(s), instructions before → after, proof (probe, fuzz cases), verdict (Apply / Ask outcome / Stop reason / Drop reason). Then instructions removed per file and gates passed. Record finished work where the project keeps it (roadmap or its done-memory).
 
 ## Red flags: you are about to fail
