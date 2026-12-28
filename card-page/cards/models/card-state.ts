@@ -11,6 +11,7 @@ export interface CardStateScheme {
 	note: string;
 	noted: boolean | null;
 	columns: string[];
+	seen: number | null;
 }
 
 export class CardState extends Model {
@@ -32,17 +33,31 @@ export class CardState extends Model {
 	@Field(Array.Of(String), { name: "columns" })
 	columns: string[];
 
+	@Field(Nullable.Of(Number), { name: "seen" })
+	seen: number | null = null;
+
 	constructor();
-	constructor(answer: string | null, shown: string[], folded: boolean, note: string, noted: boolean, columns: string[]);
-	constructor(answer?: string | null, shown?: string[], folded?: boolean, note?: string, noted?: boolean, columns?: string[]) {
+	constructor(answer: string | null, shown: string[], folded: boolean, note: string, noted: boolean, columns: string[], seen: number | null);
+	constructor(answer?: string | null, shown?: string[], folded?: boolean, note?: string, noted?: boolean, columns?: string[], seen?: number | null) {
 		super();
-		if (answer === undefined || shown === undefined || folded === undefined || note === undefined || noted === undefined || columns === undefined) return;
+		if (answer === undefined || shown === undefined || folded === undefined || note === undefined || noted === undefined || columns === undefined || seen === undefined) return;
 		this.answer = answer;
 		this.shown = shown;
 		this.folded = folded;
 		this.note = note;
 		this.noted = noted;
 		this.columns = columns;
+		this.seen = seen;
+	}
+
+	// Claude has read this note, and it was not the answer.
+	get spent(): boolean {
+		return this.seen !== null && this.answer === null;
+	}
+
+	// The mark is true only for the answer and the note that Claude saw.
+	confirms(state: CardState): boolean {
+		return this.seen !== null && this.answer === state.answer && this.note === state.note;
 	}
 
 	// A card whose columns changed since the visit opens fresh, so a new option is never hidden behind an old answer.

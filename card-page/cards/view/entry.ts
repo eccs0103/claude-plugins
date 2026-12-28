@@ -28,17 +28,33 @@ export class Entry extends EventTarget {
 	get letter(): string | null {
 		return null;
 	}
+
+	// The time when Claude read the answer, one for all answers read together. A decision made elsewhere has none, and counts as the oldest.
+	get seen(): number | null {
+		return null;
+	}
 }
 //#endregion
 
 //#region Decision view
 export class DecisionView extends Entry {
+	#letter: string | null;
+
 	constructor({ number, problem, letter, answer }: Decision) {
-		const divLine = Markup.create("div", "line", null);
-		super(divLine, "solved", number);
+		const sectionCard = Markup.create("section", "card", null);
+		super(sectionCard, "solved", number);
+		this.#letter = letter;
 		const spanPicked = Markup.create("span", "picked", null);
 		spanPicked.append(...Markup.answer(letter ?? String.empty, answer));
-		divLine.append(Markup.create("span", "num", String(number)), Markup.create("span", "problem", problem), spanPicked);
+		const divFold = Markup.create("div", "fold", null);
+		divFold.append(Markup.create("span", "num", `${number}.`), Markup.create("span", "problem", problem), spanPicked);
+		const headerCard = Markup.create("header", "head", null);
+		headerCard.append(divFold);
+		sectionCard.append(headerCard);
+	}
+
+	get letter(): string | null {
+		return this.#letter;
 	}
 }
 //#endregion

@@ -29,7 +29,7 @@ export interface DecisionScheme {
 }
 
 export class Decision extends Model {
-	static #letter: RegExp = /^(Now|[A-Z])$/;
+	static #letter: RegExp = /^(Now|Note|[A-Z])$/;
 
 	@Field(Number, { name: "number" })
 	number: number;

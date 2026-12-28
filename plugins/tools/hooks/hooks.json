@@ -14,6 +14,16 @@
 		],
 		"PostToolUse": [
 			{
+				"matcher": "mcp__.*artifacts__db_(query|list)",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/read-mark.mjs\"",
+						"timeout": 10
+					}
+				]
+			},
+			{
 				"matcher": "Write|Edit",
 				"hooks": [
 					{

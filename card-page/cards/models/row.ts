@@ -14,6 +14,7 @@ export interface FactsScheme {
 	better: string | null;
 	rank: string[][] | null;
 	say: Record<string, string>;
+	live: boolean;
 }
 
 export class Facts extends Model {
@@ -41,6 +42,9 @@ export class Facts extends Model {
 	@Field(Map.AsRecord(String), { name: "say" })
 	say: Map<string, string>;
 
+	@Field(Boolean, { name: "live" })
+	live: boolean;
+
 	constructor() {
 		super();
 		this.kind = null;
@@ -50,6 +54,7 @@ export class Facts extends Model {
 		this.better = null;
 		this.rank = null;
 		this.say = new Map();
+		this.live = false;
 	}
 }
 //#endregion
@@ -58,6 +63,7 @@ export class Facts extends Model {
 export class Row {
 	static #kinds: readonly string[] = Object.freeze(["code", "output", "number", "result"]);
 	static #code: RegExp = /[·`(){}\[\]<>=;:_\\/|]|\.\w|[a-z][A-Z]/;
+	static #reaction: RegExp = /\s(on[a-z]+|interestfor|commandfor|popovertarget|title)\s*=/i;
 	static #letter: RegExp = /^(now|[a-z])$/i;
 	#facts: Facts;
 	#cells: ReadonlyMap<string, Cell>;
@@ -98,6 +104,11 @@ export class Row {
 
 	get language(): string {
 		return this.#facts.language;
+	}
+
+	// The reader can press, point at or type into its cells.
+	get live(): boolean {
+		return this.#facts.live;
 	}
 
 	get unit(): string {
@@ -165,6 +176,12 @@ export class Row {
 		}
 	}
 
+	*#liveMistakes(letters: readonly string[]): Iterable<string> {
+		const { kind, live } = this;
+		if (live && kind !== "result") yield "only a result row can be live";
+		if (!live && kind === "result" && letters.some(letter => Row.#reaction.test(this.text(letter)))) yield "a cell reacts to the reader, so the row needs live: true";
+	}
+
 	*#rankMistakes(letters: readonly string[]): Iterable<string> {
 		const { rank } = this.#facts;
 		if (rank === null) return yield "no rank";
@@ -184,6 +201,7 @@ export class Row {
 		const missing = letters.filter(letter => !this.#cells.has(letter));
 		if (missing.length > 0) return yield `no cell for ${missing.join(", ")}`;
 		yield* this.#cellMistakes(letters);
+		yield* this.#liveMistakes(letters);
 		if (kind === "number") yield* this.#numberMistakes(letters);
 		else yield* this.#rankMistakes(letters);
 		if (new Set(letters.map(letter => this.text(letter))).size === 1) yield "every cell is equal, so it shows no diff";

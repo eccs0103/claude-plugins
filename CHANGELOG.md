@@ -1,3 +1,14 @@
+## 4.3.0 (28.12.2026)
+- **tools** `showing-examples`: added rounds. Once Claude has read your answers, those questions move under one folding line, "Round 1", "Round 2", newest first, in the page and in the list. A [hook](./plugins/tools/hooks/read-mark.mjs) reminds Claude to mark them as read.
+- **tools** `showing-examples`: a solved question can be opened and compared, but not changed by accident. Its Reopen button asks first, then moves the question back to its topic.
+- **tools** `showing-examples`: a note has its own circle. Checked, the note is your answer; unchecked, it is only a comment, and it is cleared once Claude has read it.
+- **tools** `showing-examples`: added `"live": true` for a `result` row you can press, point at or type into. The page marks it with "Live, try it" and a dashed blue frame, buttons and fields in other rows do not react, and the page check refuses a cell with a handler that is not marked.
+- **tools** `showing-examples`: one setting, Descriptions, shows, hides or shows on hover every small sentence. On hover uses the browser's own bubble, opened by mouse, long press or Tab. Browsers without it (Firefox, Safari) do not offer it and show the sentences.
+- **tools** `showing-examples`: every column letter switches off, and switching off the last one closes the question.
+- **tools** `showing-examples`: Copy says how many questions are answered ("Copy 3 of 7") and skips the untouched ones.
+- **tools** `showing-examples`: settings stand in three groups, Page, Code and Answers. Space around code is gone: the gap is always inside the dark block.
+- **tools** `showing-examples`: the same circle marks an answered question in the list, in a closed question and beside its answer.
+
 ## 4.2.0 (28.12.2026)
 - **code** `core`: added *A found bug gets a test*: in a project that has tests, every bug found there gets a test that fails without the fix and passes with it.
 - **tools** `showing-examples`: a page follows the Windows theme when the viewer gives no theme or an unknown one. It used to open light on a dark PC when it was published with the Artifact tool.

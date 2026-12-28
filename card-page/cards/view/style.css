@@ -26,6 +26,14 @@ dialog > form {
 	padding: var(--size-large-gap);
 }
 
+dialog#reopen footer {
+	justify-content: end;
+}
+
+form > .section {
+	padding-top: var(--size-large-gap);
+}
+
 section.option > select.value {
 	place-self: center stretch;
 }
@@ -33,7 +41,7 @@ section.option > select.value {
 /* Page: a look changes only the tokens of :root; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
 :root {
 	--size-column: calc(10 * var(--size-standart));
-	--size-rail: 8em;
+	--size-rail: 9em;
 	--size-label: 9em;
 	--size-arrow: 1em;
 	--size-number: 1.5em;
@@ -47,19 +55,13 @@ section.option > select.value {
 	--color-page: var(--color-main);
 	--size-radius: 0;
 	--border-card: var(--size-separator) solid var(--color-heavy-main);
-	--padding-strip: var(--size-gap);
-	--padding-editor: 0px;
 	--padding-block: var(--size-large-gap);
 	--padding-inline: 0;
-	--padding-rail: 0;
+	--padding-rail: 0px;
 	--gap-card: 0;
 	--border-row: 0;
 	--gap-row: var(--size-gap);
-}
-
-:root[data-space="inside"] {
-	--padding-strip: 0px;
-	--padding-editor: var(--size-gap);
+	--time-waiting: 2s;
 }
 
 :root[data-look="panel"] {
@@ -80,7 +82,7 @@ body {
 	overflow-wrap: break-word;
 	padding: var(--size-large-gap) max(var(--size-large-gap), env(safe-area-inset-right, 0)) 0 max(var(--size-large-gap), env(safe-area-inset-left, 0));
 	display: grid;
-	grid-template-columns: var(--size-rail) minmax(0, 1fr);
+	grid-template-columns: minmax(calc(var(--size-rail) + 2 * var(--padding-rail)), max-content) minmax(0, 1fr);
 	align-items: start;
 	gap: var(--size-large-gap);
 }
@@ -117,9 +119,18 @@ main {
 	background-color: var(--color-main);
 }
 
-.rail .links {
+.rail .links,
+.part[open]::details-content,
+div.part {
 	display: grid;
 	gap: var(--size-gap);
+}
+
+.part[open]::details-content {
+	padding-top: var(--size-gap);
+}
+
+.rail .links {
 	min-height: 0;
 	overflow-y: auto;
 	scrollbar-width: thin;
@@ -131,7 +142,7 @@ main {
 }
 
 .rail .topic,
-.rail .topic + div {
+.rail .items {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-small-gap) var(--size-gap);
@@ -169,6 +180,7 @@ main {
 	gap: var(--size-gap);
 	justify-content: center;
 	align-items: center;
+	white-space: nowrap;
 }
 
 .answer > .icon {
@@ -180,8 +192,7 @@ main {
 	color: var(--color-error);
 }
 
-.card,
-.solved {
+.card {
 	padding: 0 var(--padding-inline) var(--padding-block);
 	border-bottom: var(--border-card);
 	border-radius: var(--size-radius);
@@ -192,8 +203,54 @@ main {
 	margin-top: calc(-1 * var(--padding-block));
 }
 
-.group:last-child > :last-child {
+.group:not(:has(~ .group:not([hidden], .solved))) > :last-child {
 	border-bottom: 0;
+}
+
+/* The saved answers come a moment after the page, so the questions wait for them, but never longer than this */
+[data-waiting] :is(.group, .rail) {
+	animation: waiting var(--time-waiting);
+}
+
+@keyframes waiting {
+	from,
+	to {
+		visibility: hidden;
+	}
+}
+
+/* The line that folds one round of solved questions */
+summary {
+	display: flex;
+	gap: var(--size-gap);
+	align-items: center;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+summary::before {
+	content: "\eab4";
+	font: 1em/1 codicon;
+	transition: rotate var(--time-duration);
+}
+
+summary::after {
+	content: "";
+	flex: 1;
+	border-top: var(--size-small-separator) solid var(--color-light-negative);
+}
+
+details:not([open]) > summary::before {
+	rotate: -90deg;
+}
+
+.solved > summary {
+	padding-block: var(--size-gap);
+}
+
+.solved::details-content {
+	display: grid;
+	gap: var(--gap-card);
 }
 
 .card {
@@ -201,8 +258,7 @@ main {
 	isolation: isolate;
 }
 
-.card > .head,
-.solved > summary {
+.card > .head {
 	position: sticky;
 	top: var(--size-bar);
 	z-index: 3;
@@ -213,14 +269,14 @@ main {
 	container-type: scroll-state;
 }
 
-:is(.card > .head, .solved > summary)::after,
+.card > .head::after,
 .grid > .base::after {
 	position: absolute;
 	pointer-events: none;
 	--color-fade: color-mix(in srgb, var(--color-shadow) 50%, transparent);
 }
 
-:is(.card > .head, .solved > summary)::after {
+.card > .head::after {
 	inset: 100% 0 auto;
 	height: var(--size-gap);
 }
@@ -241,16 +297,19 @@ main {
 	font-weight: normal;
 }
 
-.fold::before {
+button.fold::before {
 	content: "\eab4";
 	font: 1em/1 codicon;
 	align-self: center;
 	transition: rotate var(--time-duration);
 }
 
-.fold[aria-expanded="false"]::before,
-.solved:not([open]) .fold::before {
+.fold[aria-expanded="false"]::before {
 	rotate: -90deg;
+}
+
+.fold > .num {
+	grid-column: 2;
 }
 
 .fold > :is(.about, .picked) {
@@ -265,8 +324,7 @@ main {
 
 .num,
 .problem,
-.h > .title,
-summary .title {
+.h > .title {
 	font-weight: 600;
 }
 
@@ -291,18 +349,28 @@ summary .title {
 	color: var(--color-light-negative);
 }
 
-:is(.picked, .rail) .bullet,
-.h[aria-pressed="true"] > .bullet {
+:is(.picked, [data-answered], [aria-pressed="true"]) > .bullet {
 	--url: url(../../assets/icons/circle-check.svg);
 	color: var(--color-highlight);
 }
 
+.reply {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--size-gap);
+	align-items: baseline;
+	padding-top: var(--size-gap);
+	padding-left: calc(var(--size-arrow) + var(--size-number) + 2 * var(--size-gap));
+}
+
+.choice {
+	display: flex;
+	gap: var(--size-gap);
+	align-items: baseline;
+}
+
 .note {
-	display: block;
 	field-sizing: content;
-	--size-indent: calc(var(--size-arrow) + var(--size-number) + 2 * var(--size-gap));
-	width: calc(100% - var(--size-indent));
-	margin: var(--size-gap) 0 0 var(--size-indent);
 	padding: var(--size-gap);
 	border-radius: var(--size-gap);
 	font: inherit;
@@ -311,7 +379,12 @@ summary .title {
 	resize: none;
 }
 
-.card:not([data-noted]) .note {
+/* A dark field says "write here" */
+.note:read-only {
+	background-color: transparent;
+}
+
+.card:not([data-noted]) .reply {
 	display: none;
 }
 
@@ -319,21 +392,41 @@ summary .title {
 	--url: url(../../assets/icons/note-sticky-outline.svg);
 }
 
+.reopen > .icon {
+	--url: url(../../assets/icons/arrow-rotate-left.svg);
+}
+
 .card:has(.note:not(:placeholder-shown)) .annotate > .icon {
 	--url: url(../../assets/icons/note-sticky.svg);
 }
 
-.switch {
+.switch,
+.actions {
 	display: flex;
 	gap: var(--size-small-gap);
 }
 
-:is(.switch button, .annotate) {
-	color: var(--color-light-negative);
+.tools {
+	display: flex;
+	gap: var(--size-gap);
+}
+
+/* Answers stand before this line, actions after it */
+.actions {
+	padding-left: var(--size-gap);
+	border-left: var(--size-small-separator) solid var(--color-light-negative);
+}
+
+:is(.switch button, .annotate, .reopen) {
 	padding-inline: var(--size-small-gap);
 }
 
-:is(.switch button, .annotate):is([aria-pressed="true"], [data-kept]) {
+/* Grey is a switch that is off */
+:is(.switch button, .annotate) {
+	color: var(--color-light-negative);
+}
+
+:is(.switch button, .annotate)[aria-pressed="true"] {
 	color: inherit;
 }
 
@@ -341,38 +434,8 @@ summary .title {
 	color: var(--color-highlight);
 }
 
-.switch button[data-recommended]:not([aria-pressed="true"], [data-kept]) {
+.switch button[data-recommended]:not([aria-pressed="true"]) {
 	opacity: 0.5;
-}
-
-.solved > summary {
-	list-style: none;
-	cursor: pointer;
-	padding-bottom: var(--size-gap);
-}
-
-.solved > summary::-webkit-details-marker {
-	display: none;
-}
-
-.solved > summary .title {
-	grid-column: 2 / -1;
-}
-
-.solved > .line {
-	display: grid;
-	grid-template-columns: var(--size-arrow) auto minmax(0, 1fr);
-	gap: 0 var(--size-gap);
-	padding-top: var(--size-gap);
-	scroll-margin-top: calc(1lh + var(--padding-block) + var(--size-gap));
-}
-
-.solved > .line > .num {
-	grid-column: 2;
-}
-
-.solved > .line > .picked {
-	grid-column: 3;
 }
 
 .grid {
@@ -406,6 +469,7 @@ summary .title {
 
 .grid > .h {
 	border-top: 0;
+	text-align: left;
 	display: grid;
 	grid-template-columns: auto auto minmax(0, 1fr);
 	gap: 0 var(--size-gap);
@@ -425,12 +489,12 @@ summary .title {
 	opacity: 1;
 }
 
-.h[data-case]:hover > .bullet {
+.h:not([aria-readonly="true"]):hover > .bullet {
 	opacity: 0.8;
 }
 
 .grid > .strip {
-	padding: var(--padding-strip) 0;
+	padding: 0;
 }
 
 .grid > .strip .editor {
@@ -471,7 +535,12 @@ summary .title {
 }
 
 @media (orientation: landscape) {
-	.rail .topic + div {
+	/* The copy button sets the width of the rail, and longer texts wrap */
+	.rail > :not(.answer) {
+		contain: inline-size;
+	}
+
+	.rail .items {
 		flex-direction: column;
 		flex-wrap: nowrap;
 	}
@@ -485,7 +554,7 @@ summary .title {
 
 /* Edge keeps old pixels under this box when a card folds, so it exists only while its shadow shows */
 @container scroll-state(stuck: top) {
-	:is(.head, summary)::after {
+	.head::after {
 		content: "";
 		background: linear-gradient(to bottom, var(--color-fade), transparent);
 	}
@@ -495,9 +564,72 @@ summary .title {
 	content: " · ";
 }
 
-:is([data-describe="hide"], [data-describe="hover"]) .h .idea,
-:is([data-why="hide"], [data-why="hover"]) .tag .reason {
+:is([data-describe="hide"], [data-describe="hover"]) :is(.about, .idea, .reason, .detail, .say, .say > span) {
 	display: none;
+}
+
+[data-describe="hover"] .say:has(.question) {
+	display: block;
+}
+
+/* A solved answer is read-only, and its description still opens */
+[interestfor] {
+	cursor: help;
+	pointer-events: auto;
+}
+
+.question {
+	margin-inline-start: var(--size-small-gap);
+	color: var(--color-light-negative);
+}
+
+.question:not([interestfor]) {
+	display: none;
+}
+
+.question > .icon {
+	--url: url(../../assets/icons/circle-question.svg);
+}
+
+#hint {
+	position-area: block-end span-inline-end;
+	position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --hint-inside;
+	inset: auto;
+	margin: var(--size-small-gap) 0;
+	width: fit-content;
+	max-width: var(--size-column);
+	border: var(--size-small-separator) solid var(--color-light-negative);
+	background-color: var(--color-heavy-main);
+	color: inherit;
+	white-space: pre-line;
+}
+
+/* A part taller than the screen has no free side */
+@position-try --hint-inside {
+	position-area: none;
+	inset: auto auto var(--size-gap) anchor(left);
+}
+
+/* A dashed frame is only ever a live example; the controls of any other result are a picture */
+.grid > .live {
+	outline: var(--size-small-separator) dashed var(--color-highlight);
+	outline-offset: calc(-2 * var(--size-small-separator));
+}
+
+.result:not(.live) :is(a, button, input, label, select, summary, textarea, [role="button"]) {
+	pointer-events: none;
+}
+
+.mark-live {
+	display: flex;
+	gap: var(--size-small-gap);
+	align-items: center;
+	font-weight: 600;
+}
+
+.mark-live > .icon {
+	--url: url(../../assets/icons/hand-pointer.svg);
+	inset-block-start: 0;
 }
 
 .v {
@@ -548,7 +680,7 @@ summary .title {
 
 .editor {
 	box-sizing: content-box;
-	padding-block: var(--padding-editor);
+	padding-block: var(--size-gap);
 	height: var(--size-content, auto);
 	min-height: var(--size-code-line);
 	overflow: hidden;
@@ -576,6 +708,7 @@ summary .title {
 	.rail a,
 	.switch button,
 	.annotate,
+	.reopen,
 	.gear {
 		min-width: var(--size-standart);
 		min-height: var(--size-standart);
@@ -740,8 +873,19 @@ summary .title {
 		width: auto;
 	}
 
+	div.part,
+	.part[open] {
+		display: flex;
+		align-items: center;
+		gap: var(--size-large-gap);
+	}
+
+	.part[open]::details-content {
+		padding-top: 0;
+	}
+
 	.rail .topic,
-	.rail .topic + div {
+	.rail .items {
 		flex-wrap: nowrap;
 		white-space: nowrap;
 	}

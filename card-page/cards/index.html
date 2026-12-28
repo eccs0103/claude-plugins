@@ -15,7 +15,7 @@
 	<script type="module" src="./controllers/cards-controller.ts"></script>
 </head>
 
-<body data-uncommentable>
+<body data-uncommentable data-waiting>
 	<div class="side">
 		<button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps long lines" aria-label="Settings"><span class="icon"></span></button>
 		<nav class="rail" aria-label="Cards">
@@ -28,40 +28,46 @@
 		<dialog id="settings" class="layer rounded" aria-labelledby="settings-title" closedby="any">
 			<form name="settings">
 				<h3 id="settings-title">Settings</h3>
+				<h4 class="section description font-smaller-2">Page</h4>
 				<section class="option">
 					<h4 class="title">Appearance</h4>
 					<span class="definition description font-smaller-2">The theme of the page. Flat puts everything on one surface with lines between questions, Cards gives each question its own card.</span>
 					<select name="look" class="value depth rounded with-padding" aria-label="Appearance"><option value="line">Flat</option><option value="panel">Cards</option></select>
 				</section>
 				<section class="option">
-					<h4 class="title">Space around code</h4>
-					<span class="definition description font-smaller-2">The gap above and below code and output. Outside keeps the dark block close to its lines, Inside makes the dark block taller.</span>
-					<select name="space" class="value depth rounded with-padding" aria-label="Space around code"><option value="outside">Outside</option><option value="inside">Inside</option></select>
+					<h4 class="title">Descriptions</h4>
+					<span class="definition description font-smaller-2">Every small sentence that explains a question, an answer, a recommendation, a row or a cell. On hover shows it when you point at that part, hold a finger on it or reach it with Tab.</span>
+					<select name="describe" class="value depth rounded with-padding" aria-label="Descriptions"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
 				</section>
-				<section class="option">
-					<h4 class="title">Answer descriptions</h4>
-					<span class="definition description font-smaller-2">The grey sentence under each answer's title. On hover shows it when you point at the answer.</span>
-					<select name="describe" class="value depth rounded with-padding" aria-label="Answer descriptions"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
-				</section>
-				<section class="option">
-					<h4 class="title">Recommendation reasons</h4>
-					<span class="definition description font-smaller-2">The blue sentence after the word Recommended. On hover shows it when you point at that word.</span>
-					<select name="why" class="value depth rounded with-padding" aria-label="Recommendation reasons"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
-				</section>
-				<section class="option">
-					<h4 class="title">Close answered questions</h4>
-					<span class="definition description font-smaller-2">A question closes as soon as you pick its answer. Click the question to open it again.</span>
-					<input id="toggle-fold" name="fold" type="checkbox" hidden>
-					<label for="toggle-fold" role="checkbox" class="value toggle depth" aria-label="Close answered questions"><span class="knob layer"></span></label>
-				</section>
+				<h4 class="section description font-smaller-2">Code</h4>
 				<section class="option">
 					<h4 class="title">Wrap long lines</h4>
 					<span class="definition description font-smaller-2">Long lines of code and output continue below instead of scrolling sideways, but equal lines no longer stand side by side. Press <kbd>Alt</kbd>+<kbd>Z</kbd> to switch it.</span>
 					<input id="toggle-wrap" name="wrap" type="checkbox" hidden>
 					<label for="toggle-wrap" role="checkbox" class="value toggle depth" aria-label="Wrap long lines"><span class="knob layer"></span></label>
 				</section>
+				<h4 class="section description font-smaller-2">Answers</h4>
+				<section class="option">
+					<h4 class="title">Close answered questions</h4>
+					<span class="definition description font-smaller-2">A question closes as soon as you pick its answer. Click the question to open it again.</span>
+					<input id="toggle-fold" name="fold" type="checkbox" hidden>
+					<label for="toggle-fold" role="checkbox" class="value toggle depth" aria-label="Close answered questions"><span class="knob layer"></span></label>
+				</section>
 			</form>
 		</dialog>
+		<dialog id="reopen" class="pop-up layer rounded" aria-labelledby="reopen-title" closedby="any">
+			<div class="container flex column with-gap with-padding large-padding">
+				<form method="dialog" class="contents">
+					<h3 id="reopen-title">Reopen question <span id="reopen-number"></span>?</h3>
+					<p class="description">It leaves its round and goes back to the open questions, where you can change its answer.</p>
+					<footer class="flex with-gap">
+						<button type="submit" value="cancel" class="depth rounded with-padding" autofocus>Cancel</button>
+						<button type="submit" value="reopen" class="depth rounded warn with-padding">Reopen</button>
+					</footer>
+				</form>
+			</div>
+		</dialog>
+		<p id="hint" class="rounded with-padding font-smaller-2" role="tooltip" popover="hint"></p>
 		<div id="shared"></div>
 	</main>
 	<script type="application/json" id="cards">
@@ -315,7 +321,7 @@
     {"number":9,"problem":"How should a card be laid out?","letter":"A","answer":"One column per answer with Now first, one row per difference"},
     {"number":10,"problem":"How should code be shown?","letter":"A","answer":"As one VS Code diff strip in a VS Code theme"},
     {"number":11,"problem":"How many answers may a card hold?","letter":"A","answer":"Every real one; the columns scroll sideways when they do not fit"},
-    {"number":12,"problem":"How should questions be grouped on the page?","letter":"A","answer":"By topic in the left rail, with the solved ones folded at the end"}
+    {"number":12,"problem":"How should questions be grouped on the page?","letter":"A","answer":"By topic in the left rail, with the solved ones after a line"}
   ]
 }
 	</script>

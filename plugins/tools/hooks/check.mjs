@@ -2352,9 +2352,9 @@ var EditsCell = class extends Cell {
 	}
 };
 // cards/models/row.ts
-var _superclass$2, _kind_dec, _label_dec, _detail_dec, _language_dec, _unit_dec, _better_dec, _rank_dec, _say_dec;
+var _superclass$2, _kind_dec, _label_dec, _detail_dec, _language_dec, _unit_dec, _better_dec, _rank_dec, _say_dec, _live_dec;
 var _init$2;
-var Facts = class extends (_superclass$2 = Model, _kind_dec = [[void 0, Field(Nullable.Of(String), { name: "kind" })]], _label_dec = [[void 0, Field(String, { name: "label" })]], _detail_dec = [[void 0, Field(Nullable.Of(String), { name: "detail" })]], _language_dec = [[void 0, Field(String, { name: "language" })]], _unit_dec = [[void 0, Field(Nullable.Of(String), { name: "unit" })]], _better_dec = [[void 0, Field(Nullable.Of(String), { name: "better" })]], _rank_dec = [[void 0, Field(Nullable.Of(Array.Of(Array.Of(String))), { name: "rank" })]], _say_dec = [[void 0, Field(Map.AsRecord(String), { name: "say" })]], _superclass$2) {
+var Facts = class extends (_superclass$2 = Model, _kind_dec = [[void 0, Field(Nullable.Of(String), { name: "kind" })]], _label_dec = [[void 0, Field(String, { name: "label" })]], _detail_dec = [[void 0, Field(Nullable.Of(String), { name: "detail" })]], _language_dec = [[void 0, Field(String, { name: "language" })]], _unit_dec = [[void 0, Field(Nullable.Of(String), { name: "unit" })]], _better_dec = [[void 0, Field(Nullable.Of(String), { name: "better" })]], _rank_dec = [[void 0, Field(Nullable.Of(Array.Of(Array.Of(String))), { name: "rank" })]], _say_dec = [[void 0, Field(Map.AsRecord(String), { name: "say" })]], _live_dec = [[void 0, Field(Boolean, { name: "live" })]], _superclass$2) {
 	constructor() {
 		super();
 		_defineProperty(this, "kind", _runInitializers(_init$2, 8, this));
@@ -2373,6 +2373,8 @@ var Facts = class extends (_superclass$2 = Model, _kind_dec = [[void 0, Field(Nu
 		_runInitializers(_init$2, 35, this);
 		_defineProperty(this, "say", _runInitializers(_init$2, 36, this));
 		_runInitializers(_init$2, 39, this);
+		_defineProperty(this, "live", _runInitializers(_init$2, 40, this));
+		_runInitializers(_init$2, 43, this);
 		this.kind = null;
 		this.detail = null;
 		this.language = "plaintext";
@@ -2380,6 +2382,7 @@ var Facts = class extends (_superclass$2 = Model, _kind_dec = [[void 0, Field(Nu
 		this.better = null;
 		this.rank = null;
 		this.say = /* @__PURE__ */ new Map();
+		this.live = false;
 	}
 };
 _init$2 = _decoratorStart(_superclass$2);
@@ -2391,6 +2394,7 @@ _decorateElement(_init$2, 5, "unit", _unit_dec, Facts);
 _decorateElement(_init$2, 5, "better", _better_dec, Facts);
 _decorateElement(_init$2, 5, "rank", _rank_dec, Facts);
 _decorateElement(_init$2, 5, "say", _say_dec, Facts);
+_decorateElement(_init$2, 5, "live", _live_dec, Facts);
 _decoratorMetadata(_init$2, Facts);
 var Row = class Row {
 	static #kinds = Object.freeze([
@@ -2400,6 +2404,7 @@ var Row = class Row {
 		"result"
 	]);
 	static #code = /[·`(){}\[\]<>=;:_\\/|]|\.\w|[a-z][A-Z]/;
+	static #reaction = /\s(on[a-z]+|interestfor|commandfor|popovertarget|title)\s*=/i;
 	static #letter = /^(now|[a-z])$/i;
 	#facts;
 	#cells;
@@ -2428,6 +2433,9 @@ var Row = class Row {
 	}
 	get language() {
 		return this.#facts.language;
+	}
+	get live() {
+		return this.#facts.live;
 	}
 	get unit() {
 		const { unit } = this.#facts;
@@ -2480,6 +2488,11 @@ var Row = class Row {
 		if (better !== "lower" && better !== "higher") yield `better is "${better}", expected lower or higher`;
 		for (const letter of letters) if (this.value(letter) === null) yield `${letter} is not a number`;
 	}
+	*#liveMistakes(letters) {
+		const { kind, live } = this;
+		if (live && kind !== "result") yield "only a result row can be live";
+		if (!live && kind === "result" && letters.some((letter) => Row.#reaction.test(this.text(letter)))) yield "a cell reacts to the reader, so the row needs live: true";
+	}
 	*#rankMistakes(letters) {
 		const { rank } = this.#facts;
 		if (rank === null) return yield "no rank";
@@ -2494,6 +2507,7 @@ var Row = class Row {
 		const missing = letters.filter((letter) => !this.#cells.has(letter));
 		if (missing.length > 0) return yield `no cell for ${missing.join(", ")}`;
 		yield* this.#cellMistakes(letters);
+		yield* this.#liveMistakes(letters);
 		if (kind === "number") yield* this.#numberMistakes(letters);
 		else yield* this.#rankMistakes(letters);
 		if (new Set(letters.map((letter) => this.text(letter))).size === 1) yield "every cell is equal, so it shows no diff";
@@ -2669,7 +2683,7 @@ _decorateElement(_init2, 5, "problem", _problem_dec, _Decision);
 _decorateElement(_init2, 5, "letter", _letter_dec, _Decision);
 _decorateElement(_init2, 5, "answer", _answer_dec, _Decision);
 _decoratorMetadata(_init2, _Decision);
-_classPrivateFieldInitSpec(_Decision, _letter, /^(Now|[A-Z])$/);
+_classPrivateFieldInitSpec(_Decision, _letter, /^(Now|Note|[A-Z])$/);
 var Decision = _Decision;
 var _Deck_brand = /* @__PURE__ */ new WeakSet();
 var _Deck = class Deck extends (_superclass3 = Model, _topics_dec = [[void 0, Field(Array.Of(Topic), { name: "groups" })]], _solved_dec = [[void 0, Field(Array.Of(Decision), { name: "solved" })]], _superclass3) {

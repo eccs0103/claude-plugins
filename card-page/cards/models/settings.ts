@@ -15,11 +15,6 @@ export enum Visibility {
 	hide = "hide",
 }
 
-export enum Space {
-	outside = "outside",
-	inside = "inside",
-}
-
 export enum Power {
 	on = "on",
 	off = "off",
@@ -27,9 +22,7 @@ export enum Power {
 
 export interface SettingsScheme {
 	look: string;
-	space: string;
 	describe: string;
-	why: string;
 	fold: string;
 	wrap: string;
 }
@@ -38,14 +31,8 @@ export class Settings extends Model {
 	@Field(Enum.Of(Look), { name: "look" })
 	look: Look;
 
-	@Field(Enum.Of(Space), { name: "space" })
-	space: Space;
-
 	@Field(Enum.Of(Visibility), { name: "describe" })
 	describe: Visibility;
-
-	@Field(Enum.Of(Visibility), { name: "why" })
-	why: Visibility;
 
 	@Field(Enum.Of(Power), { name: "fold" })
 	fold: Power;
@@ -56,9 +43,7 @@ export class Settings extends Model {
 	constructor() {
 		super();
 		this.look = Look.line;
-		this.space = Space.outside;
 		this.describe = Visibility.show;
-		this.why = Visibility.show;
 		this.fold = Power.on;
 		this.wrap = Power.off;
 	}

@@ -2,49 +2,39 @@
 
 import "adaptive-extender/web";
 import { type Solution } from "../models/card.js";
-import { Visibility, type Settings } from "../models/settings.js";
+import { type Choice } from "./choice.js";
 import { Markup } from "./markup.js";
 
 //#region Head view
-export class HeadView extends EventTarget {
+export class HeadView extends EventTarget implements Choice {
 	#letter: string;
 	#title: string;
-	#element: HTMLDivElement;
-	#divIdea: HTMLDivElement | null = null;
-	#spanReason: HTMLSpanElement | null = null;
+	#element: HTMLButtonElement;
+	#recommended: boolean;
 
 	constructor(letter: string, { title, idea, recommended }: Solution) {
 		super();
 		this.#letter = letter;
 		this.#title = title ?? String.empty;
-		const divHead = Markup.create("div", "h", null);
-		divHead.dataset["case"] = letter;
-		divHead.append(...Markup.answer(this.name, title));
-		if (idea !== null) divHead.append(this.#divIdea = Markup.create("div", "idea description font-smaller-2", idea));
-		if (recommended !== null) divHead.append(this.#tag(recommended));
-		divHead.tabIndex = 0;
-		divHead.role = "button";
-		divHead.ariaPressed = "false";
-		divHead.addEventListener("click", event => this.dispatchEvent(new Event("press")));
-		divHead.addEventListener("keydown", event => this.#press(event));
-		this.#element = divHead;
+		const buttonHead = Markup.button("h", null);
+		buttonHead.dataset["case"] = letter;
+		buttonHead.append(...Markup.answer(this.name, title));
+		if (idea !== null) buttonHead.append(Markup.create("span", "idea description font-smaller-2", idea));
+		if (recommended !== null) buttonHead.append(this.#tag(recommended));
+		Markup.explain(buttonHead, [idea, recommended === null ? null : `Recommended · ${recommended}`]);
+		this.#recommended = recommended !== null;
+		buttonHead.ariaPressed = "false";
+		buttonHead.addEventListener("click", event => this.dispatchEvent(new Event("press")));
+		this.#element = buttonHead;
 	}
 
-	#tag(reason: string): HTMLDivElement {
-		const divTag = Markup.create("div", "tag highlight font-smaller-2", "Recommended");
-		const spanReason = Markup.create("span", "reason", reason);
-		divTag.append(spanReason);
-		this.#spanReason = spanReason;
-		return divTag;
+	#tag(reason: string): HTMLSpanElement {
+		const spanTag = Markup.create("span", "tag highlight font-smaller-2", "Recommended");
+		spanTag.append(Markup.create("span", "reason", reason));
+		return spanTag;
 	}
 
-	#press(event: KeyboardEvent): void {
-		if (event.key !== "Enter" && event.key !== " ") return;
-		event.preventDefault();
-		this.dispatchEvent(new Event("press"));
-	}
-
-	get element(): HTMLDivElement {
+	get element(): HTMLElement {
 		return this.#element;
 	}
 
@@ -53,7 +43,8 @@ export class HeadView extends EventTarget {
 	}
 
 	get name(): string {
-		return Markup.name(this.#letter);
+		const letter = this.#letter;
+		return letter === "now" ? "Now" : letter;
 	}
 
 	get title(): string {
@@ -65,23 +56,19 @@ export class HeadView extends EventTarget {
 	}
 
 	get recommended(): boolean {
-		return this.#spanReason !== null;
+		return this.#recommended;
+	}
+
+	get chosen(): boolean {
+		return this.#element.ariaPressed === "true";
 	}
 
 	set chosen(value: boolean) {
 		this.#element.ariaPressed = String(value);
 	}
 
-	static #tooltip(host: HTMLElement, source: HTMLElement | null, mode: Visibility): void {
-		if (source === null || mode !== Visibility.hover) return host.removeAttribute("title");
-		host.title = source.textContent;
-	}
-
-	explain({ describe, why }: Settings): void {
-		HeadView.#tooltip(this.#element, this.#divIdea, describe);
-		const spanReason = this.#spanReason;
-		const parent = spanReason?.parentElement ?? null;
-		if (parent !== null) HeadView.#tooltip(parent, spanReason, why);
+	set locked(value: boolean) {
+		this.#element.ariaReadOnly = String(value);
 	}
 }
 //#endregion

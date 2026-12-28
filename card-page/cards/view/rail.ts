@@ -9,41 +9,59 @@ import { Markup } from "./markup.js";
 export class Rail {
 	static #reach: number = 0.4;
 	static #slack: number = 1.5;
+	#divLinks: HTMLElement;
 	#links: Map<Element, HTMLAnchorElement> = new Map();
 	#visible: Set<Element> = new Set();
 	#observer: IntersectionObserver | null = null;
 
-	constructor(divLinks: HTMLElement, sections: Iterable<SectionView>) {
-		for (const { name, entries } of sections) {
-			const divItems = Markup.create("div", null, null);
-			divItems.append(...entries.map(entry => this.#link(entry)));
-			divLinks.append(Markup.create("div", "topic description", name), divItems);
-		}
+	constructor(divLinks: HTMLElement) {
+		this.#divLinks = divLinks;
 	}
 
-	#link(entry: Entry): HTMLAnchorElement {
+	fill(sections: Iterable<SectionView>): void {
+		const previous = this.#links;
+		const links = new Map<Element, HTMLAnchorElement>();
+		const items: HTMLElement[] = [];
+		for (const section of sections) {
+			const { entries, rail } = section;
+			if (entries.length === 0) continue;
+			const divItems = Markup.create("div", "items", null);
+			for (const entry of entries) {
+				const { element } = entry;
+				const link = previous.get(element) ?? Rail.#link(entry);
+				links.set(element, link);
+				divItems.append(link);
+			}
+			rail.querySelector(".items")?.remove();
+			rail.append(divItems);
+			items.push(rail);
+		}
+		this.#divLinks.replaceChildren(...items);
+		this.#links = links;
+	}
+
+	static #link(entry: Entry): HTMLAnchorElement {
 		const { element } = entry;
 		const link = Markup.create("a", null, null);
 		link.href = `#${element.id}`;
 		Rail.#mark(link, entry);
 		entry.addEventListener("answer", event => Rail.#mark(link, entry));
-		this.#links.set(element, link);
 		return link;
 	}
 
 	static #mark(link: HTMLAnchorElement, { number, letter }: Entry): void {
-		link.replaceChildren(String(number));
-		if (letter !== null) link.append(Markup.create("span", "bullet icon in-line", null), Markup.create("span", "letter", letter));
+		link.toggleAttribute("data-answered", letter !== null);
+		link.replaceChildren(Markup.create("span", "bullet icon in-line", null), `${number}.`, Markup.create("span", "letter", letter));
 	}
 
 	static #pixels(element: Element, name: string): number {
 		return parseFloat(getComputedStyle(element).getPropertyValue(name));
 	}
 
-	// Without an explicit root the margins are ignored in a cross-origin frame. The bar, the stuck title's padding and one and a half lines hide the item before a jump target: it touches the edge or lies under the stuck Solved title.
+	// Without an explicit root the margins are ignored in a cross-origin frame. The bar, the stuck title's padding and one and a half lines hide the item before a jump target, which touches the edge.
 	watch(): void {
 		const { body, documentElement } = document;
-		const head = document.querySelector(".head, .solved > summary");
+		const head = document.querySelector(".head");
 		if (head === null) return;
 		this.#observer?.disconnect();
 		this.#visible.clear();

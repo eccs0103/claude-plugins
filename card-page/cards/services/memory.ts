@@ -1,7 +1,7 @@
 "use strict";
 
 import "adaptive-extender/web";
-import { type ClaudeDatabase } from "../../environment/services/claude.js";
+import { type ClaudeDatabase, type ClaudeQuery } from "../../environment/services/claude.js";
 import { CardState } from "../models/card-state.js";
 import { type CardView } from "../view/card-view.js";
 
@@ -45,11 +45,20 @@ export class Memory extends EventTarget {
 		if (touched) void save();
 	}
 
+	// Claude can mark the answers as read while the page is open.
+	#confirm(cards: readonly CardView[], { docs }: ClaudeQuery): void {
+		for (const snapshot of docs) {
+			const { id } = snapshot;
+			cards.find(card => card.element.id === id)?.confirm(CardState.import(snapshot.data(), id));
+		}
+	}
+
 	async connect(cards: readonly CardView[]): Promise<void> {
 		try {
 			const database = await window.claude?.use("db") ?? null;
 			if (database === null) return this.#tell(false);
-			const { docs } = await database.collection(Memory.#collection).get();
+			const collection = database.collection(Memory.#collection);
+			const { docs } = await collection.get();
 			const snapshots = new Map(docs.map(snapshot => [snapshot.id, snapshot]));
 			for (const card of cards) {
 				const { touched, element } = card;
@@ -58,6 +67,7 @@ export class Memory extends EventTarget {
 				if (!touched && snapshot !== undefined) card.restore(CardState.import(snapshot.data(), id));
 				this.#follow(database, card, touched);
 			}
+			collection.onSnapshot(query => this.#confirm(cards, query));
 		} catch {
 			this.#tell(false);
 		}

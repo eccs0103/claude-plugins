@@ -1,8 +1,9 @@
 "use strict";
 
 import "adaptive-extender/web";
-import { Power, type SettingsScheme } from "../models/settings.js";
+import { Power, Visibility, type SettingsScheme } from "../models/settings.js";
 import { type SettingsService } from "../services/settings-service.js";
+import { HintView } from "./hint-view.js";
 
 //#region Settings form
 export class SettingsForm {
@@ -10,8 +11,9 @@ export class SettingsForm {
 
 	constructor(form: HTMLFormElement, service: SettingsService) {
 		this.#form = form;
+		if (!HintView.supported) form.getElement(HTMLOptionElement, `option[value="${Visibility.hover}"]`).remove();
 		this.#fill(service.values);
-		form.addEventListener("change", event => service.save(this.#values));
+		form.addEventListener("change", event => service.save(this.#read(event.target)));
 		service.addEventListener("change", event => this.#fill(service.values));
 		document.addEventListener("keydown", event => this.#press(event, service));
 	}
@@ -23,16 +25,15 @@ export class SettingsForm {
 		service.save({ wrap });
 	}
 
-	get #values(): object {
-		const values = new Map<string, string>();
-		for (const control of this.#form.elements) {
-			if (control instanceof HTMLSelectElement) values.set(control.name, control.value);
-			if (control instanceof HTMLInputElement) values.set(control.name, control.checked ? Power.on : Power.off);
-		}
-		return Object.fromEntries(values);
+	// Only the changed setting is saved: every browser shares the settings, and this one may not offer all their values.
+	#read(control: EventTarget | null): object {
+		if (control instanceof HTMLSelectElement) return { [control.name]: control.value };
+		if (control instanceof HTMLInputElement) return { [control.name]: control.checked ? Power.on : Power.off };
+		return {};
 	}
 
 	#fill(values: SettingsScheme): void {
+		if (!HintView.supported && values.describe === Visibility.hover) values.describe = Visibility.show;
 		const { elements } = this.#form;
 		for (const [name, value] of Object.entries(values)) {
 			const control = elements.namedItem(name);

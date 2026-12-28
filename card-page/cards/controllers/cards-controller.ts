@@ -10,7 +10,9 @@ import { SharedSettings } from "../services/shared-settings.js";
 import { Comparer } from "../view/comparer.js";
 import { CopyButton } from "../view/copy-button.js";
 import { DeckView } from "../view/deck-view.js";
+import { HintView } from "../view/hint-view.js";
 import { Rail } from "../view/rail.js";
+import { ReopenDialog } from "../view/reopen-dialog.js";
 import { SettingsForm } from "../view/settings-form.js";
 import { Strip } from "../view/strip.js";
 
@@ -47,6 +49,8 @@ class CardsController extends Controller {
 		const divUnsaved = body.getElement(HTMLElement, "div#unsaved");
 		memory.addEventListener("change", event => divUnsaved.hidden = memory.saved);
 		await memory.connect(deck.cards);
+		deck.settle();
+		delete body.dataset["waiting"];
 	}
 
 	async #paint(deck: DeckView, settings: SettingsService): Promise<void> {
@@ -79,10 +83,18 @@ class CardsController extends Controller {
 		const view = new DeckView(deck);
 		main.append(...view.sections.map(section => section.element));
 		DeckView.report(main, Array.from(deck.mistakes()));
-		view.explain(settings.settings);
-		settings.addEventListener("change", event => view.explain(settings.settings));
-		new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
-		this.#watch(new Rail(body.getElement(HTMLElement, "nav.rail div.links"), view.sections), settings);
+		if (HintView.supported) new HintView(body.getElement(HTMLElement, "p#hint"), settings);
+		new ReopenDialog(body.getElement(HTMLDialogElement, "dialog#reopen"), view.cards);
+		const copy = new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
+		const rail = new Rail(body.getElement(HTMLElement, "nav.rail div.links"));
+		rail.fill(view.sections);
+		this.#watch(rail, settings);
+		view.addEventListener("arrange", (event) => {
+			main.append(...view.sections.map(section => section.element).filter(element => !element.isConnected));
+			rail.fill(view.sections);
+			rail.watch();
+			copy.refresh();
+		});
 		await Promise.all([this.#share(settings), this.#remember(view), this.#paint(view, settings)]);
 	}
 

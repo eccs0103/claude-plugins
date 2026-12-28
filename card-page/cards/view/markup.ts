@@ -23,12 +23,26 @@ export class Markup {
 		return button;
 	}
 
-	static answer(letter: string, title: string | null): HTMLSpanElement[] {
-		return [Markup.create("span", "bullet icon in-line", null), Markup.create("span", "letter", letter), Markup.create("span", "title", title)];
+	static name(name: string): HTMLSpanElement[] {
+		return [Markup.create("span", "bullet icon in-line", null), Markup.create("span", "letter", `${name}.`)];
 	}
 
-	static name(letter: string): string {
-		return letter === "now" ? "Now" : letter;
+	static answer(name: string, title: string | null): HTMLSpanElement[] {
+		return [...Markup.name(name), Markup.create("span", "title", title)];
+	}
+
+	static explain(button: HTMLButtonElement, texts: readonly (string | null)[]): void {
+		const hint = texts.filter(text => text !== null).join("\n");
+		if (hint !== String.empty) button.dataset["hint"] = hint;
+	}
+
+	// Stands for the description of a part that is no button itself.
+	static question(text: string): HTMLButtonElement {
+		const buttonQuestion = Markup.button("question", null);
+		buttonQuestion.ariaLabel = "Description";
+		buttonQuestion.append(Markup.create("span", "icon in-line", null));
+		Markup.explain(buttonQuestion, [text]);
+		return buttonQuestion;
 	}
 
 	// The reader looks at this element, so the page moves around it.

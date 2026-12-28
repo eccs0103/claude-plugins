@@ -4101,9 +4101,9 @@ var EditsCell = class extends Cell {
 	}
 };
 // cards/models/row.ts
-var _superclass$4, _kind_dec, _label_dec, _detail_dec, _language_dec, _unit_dec, _better_dec, _rank_dec, _say_dec;
+var _superclass$4, _kind_dec, _label_dec, _detail_dec, _language_dec, _unit_dec, _better_dec, _rank_dec, _say_dec, _live_dec;
 var _init$4;
-var Facts = class extends (_superclass$4 = Model, _kind_dec = [[void 0, Field(Nullable.Of(String), { name: "kind" })]], _label_dec = [[void 0, Field(String, { name: "label" })]], _detail_dec = [[void 0, Field(Nullable.Of(String), { name: "detail" })]], _language_dec = [[void 0, Field(String, { name: "language" })]], _unit_dec = [[void 0, Field(Nullable.Of(String), { name: "unit" })]], _better_dec = [[void 0, Field(Nullable.Of(String), { name: "better" })]], _rank_dec = [[void 0, Field(Nullable.Of(Array.Of(Array.Of(String))), { name: "rank" })]], _say_dec = [[void 0, Field(Map.AsRecord(String), { name: "say" })]], _superclass$4) {
+var Facts = class extends (_superclass$4 = Model, _kind_dec = [[void 0, Field(Nullable.Of(String), { name: "kind" })]], _label_dec = [[void 0, Field(String, { name: "label" })]], _detail_dec = [[void 0, Field(Nullable.Of(String), { name: "detail" })]], _language_dec = [[void 0, Field(String, { name: "language" })]], _unit_dec = [[void 0, Field(Nullable.Of(String), { name: "unit" })]], _better_dec = [[void 0, Field(Nullable.Of(String), { name: "better" })]], _rank_dec = [[void 0, Field(Nullable.Of(Array.Of(Array.Of(String))), { name: "rank" })]], _say_dec = [[void 0, Field(Map.AsRecord(String), { name: "say" })]], _live_dec = [[void 0, Field(Boolean, { name: "live" })]], _superclass$4) {
 	constructor() {
 		super();
 		_defineProperty(this, "kind", _runInitializers(_init$4, 8, this));
@@ -4122,6 +4122,8 @@ var Facts = class extends (_superclass$4 = Model, _kind_dec = [[void 0, Field(Nu
 		_runInitializers(_init$4, 35, this);
 		_defineProperty(this, "say", _runInitializers(_init$4, 36, this));
 		_runInitializers(_init$4, 39, this);
+		_defineProperty(this, "live", _runInitializers(_init$4, 40, this));
+		_runInitializers(_init$4, 43, this);
 		this.kind = null;
 		this.detail = null;
 		this.language = "plaintext";
@@ -4129,6 +4131,7 @@ var Facts = class extends (_superclass$4 = Model, _kind_dec = [[void 0, Field(Nu
 		this.better = null;
 		this.rank = null;
 		this.say = /* @__PURE__ */ new Map();
+		this.live = false;
 	}
 };
 _init$4 = _decoratorStart(_superclass$4);
@@ -4140,6 +4143,7 @@ _decorateElement(_init$4, 5, "unit", _unit_dec, Facts);
 _decorateElement(_init$4, 5, "better", _better_dec, Facts);
 _decorateElement(_init$4, 5, "rank", _rank_dec, Facts);
 _decorateElement(_init$4, 5, "say", _say_dec, Facts);
+_decorateElement(_init$4, 5, "live", _live_dec, Facts);
 _decoratorMetadata(_init$4, Facts);
 var Row = class Row {
 	static #kinds = Object.freeze([
@@ -4149,6 +4153,7 @@ var Row = class Row {
 		"result"
 	]);
 	static #code = /[\u00B7`(){}\[\]<>=;:_\\/|]|\.\w|[a-z][A-Z]/;
+	static #reaction = /\s(on[a-z]+|interestfor|commandfor|popovertarget|title)\s*=/i;
 	static #letter = /^(now|[a-z])$/i;
 	#facts;
 	#cells;
@@ -4177,6 +4182,9 @@ var Row = class Row {
 	}
 	get language() {
 		return this.#facts.language;
+	}
+	get live() {
+		return this.#facts.live;
 	}
 	get unit() {
 		const { unit } = this.#facts;
@@ -4229,6 +4237,11 @@ var Row = class Row {
 		if (better !== "lower" && better !== "higher") yield `better is "${better}", expected lower or higher`;
 		for (const letter of letters) if (this.value(letter) === null) yield `${letter} is not a number`;
 	}
+	*#liveMistakes(letters) {
+		const { kind, live } = this;
+		if (live && kind !== "result") yield "only a result row can be live";
+		if (!live && kind === "result" && letters.some((letter) => Row.#reaction.test(this.text(letter)))) yield "a cell reacts to the reader, so the row needs live: true";
+	}
 	*#rankMistakes(letters) {
 		const { rank } = this.#facts;
 		if (rank === null) return yield "no rank";
@@ -4243,6 +4256,7 @@ var Row = class Row {
 		const missing = letters.filter((letter) => !this.#cells.has(letter));
 		if (missing.length > 0) return yield `no cell for ${missing.join(", ")}`;
 		yield* this.#cellMistakes(letters);
+		yield* this.#liveMistakes(letters);
 		if (kind === "number") yield* this.#numberMistakes(letters);
 		else yield* this.#rankMistakes(letters);
 		if (new Set(letters.map((letter) => this.text(letter))).size === 1) yield "every cell is equal, so it shows no diff";
@@ -4418,7 +4432,7 @@ _decorateElement(_init2, 5, "problem", _problem_dec, _Decision);
 _decorateElement(_init2, 5, "letter", _letter_dec, _Decision);
 _decorateElement(_init2, 5, "answer", _answer_dec$1, _Decision);
 _decoratorMetadata(_init2, _Decision);
-_classPrivateFieldInitSpec(_Decision, _letter, /^(Now|[A-Z])$/);
+_classPrivateFieldInitSpec(_Decision, _letter, /^(Now|Note|[A-Z])$/);
 var Decision = _Decision;
 var _Deck_brand = /* @__PURE__ */ new WeakSet();
 var _Deck = class Deck extends (_superclass3 = Model, _topics_dec = [[void 0, Field(Array.Of(Topic), { name: "groups" })]], _solved_dec = [[void 0, Field(Array.Of(Decision), { name: "solved" })]], _superclass3) {
@@ -4454,10 +4468,10 @@ _decorateElement(_init3, 5, "solved", _solved_dec, _Deck);
 _decoratorMetadata(_init3, _Deck);
 var Deck = _Deck;
 // cards/models/card-state.ts
-var _superclass$1, _answer_dec, _shown_dec, _folded_dec, _note_dec, _noted_dec, _columns_dec;
+var _superclass$1, _answer_dec, _shown_dec, _folded_dec, _note_dec, _noted_dec, _columns_dec, _seen_dec;
 var _init$1;
-var CardState = class extends (_superclass$1 = Model, _answer_dec = [[void 0, Field(Nullable.Of(String), { name: "answer" })]], _shown_dec = [[void 0, Field(Array.Of(String), { name: "shown" })]], _folded_dec = [[void 0, Field(Boolean, { name: "folded" })]], _note_dec = [[void 0, Field(String, { name: "note" })]], _noted_dec = [[void 0, Field(Nullable.Of(Boolean), { name: "noted" })]], _columns_dec = [[void 0, Field(Array.Of(String), { name: "columns" })]], _superclass$1) {
-	constructor(answer, shown, folded, note, noted, columns) {
+var _CardState = class CardState extends (_superclass$1 = Model, _answer_dec = [[void 0, Field(Nullable.Of(String), { name: "answer" })]], _shown_dec = [[void 0, Field(Array.Of(String), { name: "shown" })]], _folded_dec = [[void 0, Field(Boolean, { name: "folded" })]], _note_dec = [[void 0, Field(String, { name: "note" })]], _noted_dec = [[void 0, Field(Nullable.Of(Boolean), { name: "noted" })]], _columns_dec = [[void 0, Field(Array.Of(String), { name: "columns" })]], _seen_dec = [[void 0, Field(Nullable.Of(Number), { name: "seen" })]], _superclass$1) {
+	constructor(answer, shown, folded, note, noted, columns, seen) {
 		super();
 		_defineProperty(this, "answer", _runInitializers(_init$1, 8, this, null));
 		_runInitializers(_init$1, 11, this);
@@ -4471,81 +4485,37 @@ var CardState = class extends (_superclass$1 = Model, _answer_dec = [[void 0, Fi
 		_runInitializers(_init$1, 27, this);
 		_defineProperty(this, "columns", _runInitializers(_init$1, 28, this));
 		_runInitializers(_init$1, 31, this);
-		if (answer === void 0 || shown === void 0 || folded === void 0 || note === void 0 || noted === void 0 || columns === void 0) return;
+		_defineProperty(this, "seen", _runInitializers(_init$1, 32, this, null));
+		_runInitializers(_init$1, 35, this);
+		if (answer === void 0 || shown === void 0 || folded === void 0 || note === void 0 || noted === void 0 || columns === void 0 || seen === void 0) return;
 		this.answer = answer;
 		this.shown = shown;
 		this.folded = folded;
 		this.note = note;
 		this.noted = noted;
 		this.columns = columns;
+		this.seen = seen;
+	}
+	get spent() {
+		return this.seen !== null && this.answer === null;
+	}
+	confirms(state) {
+		return this.seen !== null && this.answer === state.answer && this.note === state.note;
 	}
 	fits(columns) {
 		return this.columns.length === columns.length && this.columns.every((column, index) => column === columns[index]);
 	}
 };
 _init$1 = _decoratorStart(_superclass$1);
-_decorateElement(_init$1, 5, "answer", _answer_dec, CardState);
-_decorateElement(_init$1, 5, "shown", _shown_dec, CardState);
-_decorateElement(_init$1, 5, "folded", _folded_dec, CardState);
-_decorateElement(_init$1, 5, "note", _note_dec, CardState);
-_decorateElement(_init$1, 5, "noted", _noted_dec, CardState);
-_decorateElement(_init$1, 5, "columns", _columns_dec, CardState);
-_decoratorMetadata(_init$1, CardState);
-// cards/models/settings.ts
-var _superclass, _look_dec, _space_dec, _describe_dec, _why_dec, _fold_dec, _wrap_dec;
-var _init;
-var Look = /* @__PURE__ */ function(Look) {
-	Look["line"] = "line";
-	Look["panel"] = "panel";
-	return Look;
-}({});
-var Visibility = /* @__PURE__ */ function(Visibility) {
-	Visibility["show"] = "show";
-	Visibility["hover"] = "hover";
-	Visibility["hide"] = "hide";
-	return Visibility;
-}({});
-var Space = /* @__PURE__ */ function(Space) {
-	Space["outside"] = "outside";
-	Space["inside"] = "inside";
-	return Space;
-}({});
-var Power = /* @__PURE__ */ function(Power) {
-	Power["on"] = "on";
-	Power["off"] = "off";
-	return Power;
-}({});
-var Settings = class extends (_superclass = Model, _look_dec = [[void 0, Field(Enum.Of(Look), { name: "look" })]], _space_dec = [[void 0, Field(Enum.Of(Space), { name: "space" })]], _describe_dec = [[void 0, Field(Enum.Of(Visibility), { name: "describe" })]], _why_dec = [[void 0, Field(Enum.Of(Visibility), { name: "why" })]], _fold_dec = [[void 0, Field(Enum.Of(Power), { name: "fold" })]], _wrap_dec = [[void 0, Field(Enum.Of(Power), { name: "wrap" })]], _superclass) {
-	constructor() {
-		super();
-		_defineProperty(this, "look", _runInitializers(_init, 8, this));
-		_runInitializers(_init, 11, this);
-		_defineProperty(this, "space", _runInitializers(_init, 12, this));
-		_runInitializers(_init, 15, this);
-		_defineProperty(this, "describe", _runInitializers(_init, 16, this));
-		_runInitializers(_init, 19, this);
-		_defineProperty(this, "why", _runInitializers(_init, 20, this));
-		_runInitializers(_init, 23, this);
-		_defineProperty(this, "fold", _runInitializers(_init, 24, this));
-		_runInitializers(_init, 27, this);
-		_defineProperty(this, "wrap", _runInitializers(_init, 28, this));
-		_runInitializers(_init, 31, this);
-		this.look = "line";
-		this.space = "outside";
-		this.describe = "show";
-		this.why = "show";
-		this.fold = "on";
-		this.wrap = "off";
-	}
-};
-_init = _decoratorStart(_superclass);
-_decorateElement(_init, 5, "look", _look_dec, Settings);
-_decorateElement(_init, 5, "space", _space_dec, Settings);
-_decorateElement(_init, 5, "describe", _describe_dec, Settings);
-_decorateElement(_init, 5, "why", _why_dec, Settings);
-_decorateElement(_init, 5, "fold", _fold_dec, Settings);
-_decorateElement(_init, 5, "wrap", _wrap_dec, Settings);
-_decoratorMetadata(_init, Settings);
+_decorateElement(_init$1, 5, "answer", _answer_dec, _CardState);
+_decorateElement(_init$1, 5, "shown", _shown_dec, _CardState);
+_decorateElement(_init$1, 5, "folded", _folded_dec, _CardState);
+_decorateElement(_init$1, 5, "note", _note_dec, _CardState);
+_decorateElement(_init$1, 5, "noted", _noted_dec, _CardState);
+_decorateElement(_init$1, 5, "columns", _columns_dec, _CardState);
+_decorateElement(_init$1, 5, "seen", _seen_dec, _CardState);
+_decoratorMetadata(_init$1, _CardState);
+var CardState = _CardState;
 // cards/view/markup.ts
 var Markup = class Markup {
 	static create(tag, classes, text) {
@@ -4559,15 +4529,22 @@ var Markup = class Markup {
 		button.type = "button";
 		return button;
 	}
-	static answer(letter, title) {
-		return [
-			Markup.create("span", "bullet icon in-line", null),
-			Markup.create("span", "letter", letter),
-			Markup.create("span", "title", title)
-		];
+	static name(name) {
+		return [Markup.create("span", "bullet icon in-line", null), Markup.create("span", "letter", `${name}.`)];
 	}
-	static name(letter) {
-		return letter === "now" ? "Now" : letter;
+	static answer(name, title) {
+		return [...Markup.name(name), Markup.create("span", "title", title)];
+	}
+	static explain(button, texts) {
+		const hint = texts.filter((text) => text !== null).join("\n");
+		if (hint !== String.empty) button.dataset["hint"] = hint;
+	}
+	static question(text) {
+		const buttonQuestion = Markup.button("question", null);
+		buttonQuestion.ariaLabel = "Description";
+		buttonQuestion.append(Markup.create("span", "icon in-line", null));
+		Markup.explain(buttonQuestion, [text]);
+		return buttonQuestion;
 	}
 	static hold(element, change) {
 		const { top } = element.getBoundingClientRect();
@@ -4589,8 +4566,14 @@ var CellView = class {
 		this.#row = row;
 		this.#letter = letter;
 		const element = this.#build();
-		element.append(Markup.create("div", "say description font-smaller-2", row.say(letter)));
+		element.append(this.#buildSay());
 		this.#element = element;
+	}
+	#buildSay() {
+		const divSay = Markup.create("div", "say description font-smaller-2", null);
+		const text = this.#row.say(this.#letter);
+		if (text !== String.empty) divSay.append(Markup.create("span", null, text), Markup.question(text));
+		return divSay;
 	}
 	#build() {
 		switch (this.#row.kind) {
@@ -4608,7 +4591,8 @@ var CellView = class {
 		return divCell;
 	}
 	#buildResult() {
-		const divCell = Markup.create("div", null, null);
+		const divCell = Markup.create("div", "result", null);
+		divCell.classList.toggle("live", this.#row.live);
 		divCell.setHTMLUnsafe(this.text);
 		return divCell;
 	}
@@ -4649,9 +4633,24 @@ var CellView = class {
 var RowView = class {
 	#row;
 	#cells;
+	#divLabel;
 	constructor(row, letters) {
 		this.#row = row;
 		this.#cells = letters.map((letter) => new CellView(row, letter));
+		this.#divLabel = this.#buildLabel(row);
+	}
+	#buildLabel({ label, detail, live }) {
+		const divLabel = Markup.create("div", "l font-smaller-2", null);
+		const divText = Markup.create("div", "text", label);
+		if (detail !== null) divText.append(Markup.question(detail), Markup.create("div", "detail description", detail));
+		if (live) divText.append(this.#mark());
+		divLabel.append(divText);
+		return divLabel;
+	}
+	#mark() {
+		const divMark = Markup.create("div", "mark-live highlight", null);
+		divMark.append(Markup.create("span", "icon in-line", null), "Live, try it");
+		return divMark;
 	}
 	get language() {
 		return this.#row.language;
@@ -4659,13 +4658,8 @@ var RowView = class {
 	get cells() {
 		return this.#cells;
 	}
-	label() {
-		const { label, detail } = this.#row;
-		const divLabel = Markup.create("div", "l font-smaller-2", null);
-		const divText = Markup.create("div", "text", label);
-		if (detail !== null) divText.append(Markup.create("div", "detail description", detail));
-		divLabel.append(divText);
-		return divLabel;
+	get label() {
+		return this.#divLabel;
 	}
 };
 // cards/view/entry.ts
@@ -4688,50 +4682,53 @@ var Entry = class Entry extends EventTarget {
 	get letter() {
 		return null;
 	}
+	get seen() {
+		return null;
+	}
 };
 var DecisionView = class extends Entry {
+	#letter;
 	constructor({ number, problem, letter, answer }) {
-		const divLine = Markup.create("div", "line", null);
-		super(divLine, "solved", number);
+		const sectionCard = Markup.create("section", "card", null);
+		super(sectionCard, "solved", number);
+		this.#letter = letter;
 		const spanPicked = Markup.create("span", "picked", null);
 		spanPicked.append(...Markup.answer(letter ?? String.empty, answer));
-		divLine.append(Markup.create("span", "num", String(number)), Markup.create("span", "problem", problem), spanPicked);
+		const divFold = Markup.create("div", "fold", null);
+		divFold.append(Markup.create("span", "num", `${number}.`), Markup.create("span", "problem", problem), spanPicked);
+		const headerCard = Markup.create("header", "head", null);
+		headerCard.append(divFold);
+		sectionCard.append(headerCard);
+	}
+	get letter() {
+		return this.#letter;
 	}
 };
 // cards/view/head-view.ts
-var HeadView = class HeadView extends EventTarget {
+var HeadView = class extends EventTarget {
 	#letter;
 	#title;
 	#element;
-	#divIdea = null;
-	#spanReason = null;
+	#recommended;
 	constructor(letter, { title, idea, recommended }) {
 		super();
 		this.#letter = letter;
 		this.#title = title ?? String.empty;
-		const divHead = Markup.create("div", "h", null);
-		divHead.dataset["case"] = letter;
-		divHead.append(...Markup.answer(this.name, title));
-		if (idea !== null) divHead.append(this.#divIdea = Markup.create("div", "idea description font-smaller-2", idea));
-		if (recommended !== null) divHead.append(this.#tag(recommended));
-		divHead.tabIndex = 0;
-		divHead.role = "button";
-		divHead.ariaPressed = "false";
-		divHead.addEventListener("click", (event) => this.dispatchEvent(new Event("press")));
-		divHead.addEventListener("keydown", (event) => this.#press(event));
-		this.#element = divHead;
+		const buttonHead = Markup.button("h", null);
+		buttonHead.dataset["case"] = letter;
+		buttonHead.append(...Markup.answer(this.name, title));
+		if (idea !== null) buttonHead.append(Markup.create("span", "idea description font-smaller-2", idea));
+		if (recommended !== null) buttonHead.append(this.#tag(recommended));
+		Markup.explain(buttonHead, [idea, recommended === null ? null : `Recommended \u00B7 ${recommended}`]);
+		this.#recommended = recommended !== null;
+		buttonHead.ariaPressed = "false";
+		buttonHead.addEventListener("click", (event) => this.dispatchEvent(new Event("press")));
+		this.#element = buttonHead;
 	}
 	#tag(reason) {
-		const divTag = Markup.create("div", "tag highlight font-smaller-2", "Recommended");
-		const spanReason = Markup.create("span", "reason", reason);
-		divTag.append(spanReason);
-		this.#spanReason = spanReason;
-		return divTag;
-	}
-	#press(event) {
-		if (event.key !== "Enter" && event.key !== " ") return;
-		event.preventDefault();
-		this.dispatchEvent(new Event("press"));
+		const spanTag = Markup.create("span", "tag highlight font-smaller-2", "Recommended");
+		spanTag.append(Markup.create("span", "reason", reason));
+		return spanTag;
 	}
 	get element() {
 		return this.#element;
@@ -4740,7 +4737,8 @@ var HeadView = class HeadView extends EventTarget {
 		return this.#letter;
 	}
 	get name() {
-		return Markup.name(this.#letter);
+		const letter = this.#letter;
+		return letter === "now" ? "Now" : letter;
 	}
 	get title() {
 		return this.#title;
@@ -4749,20 +4747,107 @@ var HeadView = class HeadView extends EventTarget {
 		return `${this.name} \u00B7 ${this.#title}`;
 	}
 	get recommended() {
-		return this.#spanReason !== null;
+		return this.#recommended;
+	}
+	get chosen() {
+		return this.#element.ariaPressed === "true";
 	}
 	set chosen(value) {
 		this.#element.ariaPressed = String(value);
 	}
-	static #tooltip(host, source, mode) {
-		if (source === null || mode !== Visibility.hover) return host.removeAttribute("title");
-		host.title = source.textContent;
+	set locked(value) {
+		this.#element.ariaReadOnly = String(value);
 	}
-	explain({ describe, why }) {
-		HeadView.#tooltip(this.#element, this.#divIdea, describe);
-		const spanReason = this.#spanReason;
-		const parent = spanReason?.parentElement ?? null;
-		if (parent !== null) HeadView.#tooltip(parent, spanReason, why);
+};
+// cards/view/note-view.ts
+var NoteView = class extends EventTarget {
+	#element;
+	#buttonChoice;
+	#textareaNote;
+	#meant = false;
+	constructor(number) {
+		super();
+		const divReply = Markup.create("div", "reply", null);
+		const buttonChoice = this.#buildChoice(number);
+		const textareaNote = this.#buildNote(number);
+		divReply.append(buttonChoice, textareaNote);
+		this.#element = divReply;
+		this.#buttonChoice = buttonChoice;
+		this.#textareaNote = textareaNote;
+	}
+	#buildChoice(number) {
+		const buttonChoice = Markup.button("choice", null);
+		buttonChoice.title = "Use the note as the answer";
+		buttonChoice.ariaLabel = `Use the note as the answer to question ${number}`;
+		buttonChoice.ariaPressed = "false";
+		buttonChoice.append(...Markup.name(this.name));
+		buttonChoice.addEventListener("click", (event) => this.#press());
+		return buttonChoice;
+	}
+	#buildNote(number) {
+		const textareaNote = Markup.create("textarea", "note", null);
+		textareaNote.rows = 1;
+		textareaNote.placeholder = "Add a note";
+		textareaNote.ariaLabel = `Note for question ${number}`;
+		textareaNote.addEventListener("input", (event) => this.dispatchEvent(new Event("input")));
+		textareaNote.addEventListener("keydown", (event) => this.#finish(event));
+		textareaNote.addEventListener("blur", (event) => this.#leave());
+		return textareaNote;
+	}
+	#press() {
+		if (!this.blank) return void this.dispatchEvent(new Event("press"));
+		this.expect();
+	}
+	#finish(event) {
+		if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+		event.preventDefault();
+		this.#textareaNote.blur();
+		this.dispatchEvent(new Event("finish"));
+	}
+	#leave() {
+		if (this.blank) this.#meant = false;
+	}
+	get element() {
+		return this.#element;
+	}
+	get name() {
+		return "Note";
+	}
+	get text() {
+		return this.name;
+	}
+	get title() {
+		return this.value.trim().replace(/\s+/g, " ");
+	}
+	get blank() {
+		return this.title === String.empty;
+	}
+	get meant() {
+		return this.#meant;
+	}
+	get value() {
+		return this.#textareaNote.value;
+	}
+	set value(value) {
+		this.#textareaNote.value = value;
+	}
+	get chosen() {
+		return this.#buttonChoice.ariaPressed === "true";
+	}
+	set chosen(value) {
+		this.#buttonChoice.ariaPressed = String(value);
+		this.#meant = value;
+	}
+	set locked(value) {
+		this.#element.ariaReadOnly = String(value);
+		this.#textareaNote.readOnly = value;
+	}
+	expect() {
+		this.#meant = true;
+		this.focus();
+	}
+	focus() {
+		this.#textareaNote.focus({ preventScroll: true });
 	}
 };
 // cards/view/card-view.ts
@@ -4774,32 +4859,35 @@ var CardView = class extends Entry {
 	#spanPicked;
 	#buttonFold;
 	#buttonAnnotate;
-	#textareaNote;
+	#buttonReopen;
+	#note;
 	#divHeads;
 	#divRows;
 	#picks = ["now"];
 	#folded = false;
 	#noted = false;
 	#touched = false;
+	#seen = null;
+	#settled = false;
 	#chosen = null;
 	constructor(card) {
-		const { number, problem, letters } = card;
+		const { number, problem, about, letters } = card;
 		super(Markup.create("section", "card", null), "card", number);
 		this.#heads = Array.from(card.solutions).map(([letter, solution]) => new HeadView(letter, solution));
 		this.#rows = card.rows.map((row) => new RowView(row, letters));
 		this.#switches = this.#buildSwitches();
 		this.#spanProblem = Markup.create("span", "problem", problem);
 		this.#spanPicked = Markup.create("span", "picked", null);
-		this.#buttonFold = this.#buildFold(card);
+		this.#buttonFold = this.#buildFold(number, about);
 		this.#buttonAnnotate = this.#buildAnnotate();
-		this.#textareaNote = this.#buildNote();
+		this.#buttonReopen = this.#buildReopen();
+		this.#note = this.#buildNote(number);
 		this.#divHeads = this.#buildHeads();
 		this.#divRows = this.#buildRows();
 		this.#assemble();
 		const first = this.#heads.find((head) => head.recommended && head.letter !== "now") ?? this.#heads.find((head) => head.letter !== "now");
 		if (first !== void 0) this.#picks.push(first.letter);
 		this.#show();
-		this.#touched = false;
 	}
 	#buildSwitches() {
 		const switches = /* @__PURE__ */ new Map();
@@ -4812,9 +4900,10 @@ var CardView = class extends Entry {
 		}
 		return switches;
 	}
-	#buildFold({ number, about }) {
+	#buildFold(number, about) {
 		const buttonFold = Markup.button("fold", null);
-		buttonFold.append(Markup.create("span", "num", String(number)), this.#spanProblem, Markup.create("span", "about description font-smaller-2", about), this.#spanPicked);
+		buttonFold.append(Markup.create("span", "num", `${number}.`), this.#spanProblem, Markup.create("span", "about description font-smaller-2", about), this.#spanPicked);
+		Markup.explain(buttonFold, [about]);
 		buttonFold.addEventListener("click", (event) => this.#fold(!this.#folded));
 		return buttonFold;
 	}
@@ -4826,14 +4915,21 @@ var CardView = class extends Entry {
 		buttonAnnotate.addEventListener("click", (event) => this.#annotate());
 		return buttonAnnotate;
 	}
-	#buildNote() {
-		const textareaNote = Markup.create("textarea", "note", null);
-		textareaNote.rows = 1;
-		textareaNote.placeholder = "Add a note";
-		textareaNote.ariaLabel = `Note for question ${this.number}`;
-		textareaNote.addEventListener("input", (event) => this.#tell("input"));
-		textareaNote.addEventListener("keydown", (event) => this.#finish(event));
-		return textareaNote;
+	#buildReopen() {
+		const buttonReopen = Markup.button("reopen", null);
+		buttonReopen.hidden = true;
+		buttonReopen.title = "Reopen, to change the answer";
+		buttonReopen.ariaLabel = `Reopen question ${this.number}`;
+		buttonReopen.append(Markup.create("span", "icon in-line", null));
+		buttonReopen.addEventListener("click", (event) => this.dispatchEvent(new Event("ask")));
+		return buttonReopen;
+	}
+	#buildNote(number) {
+		const note = new NoteView(number);
+		note.addEventListener("press", (event) => this.#press(note));
+		note.addEventListener("input", (event) => this.#write(note));
+		note.addEventListener("finish", (event) => this.#finish(note));
+		return note;
 	}
 	#buildHeads() {
 		const divHeads = Markup.create("div", "grid", null);
@@ -4846,21 +4942,28 @@ var CardView = class extends Entry {
 	}
 	#buildRows() {
 		const divRows = Markup.create("div", "grid", null);
-		for (const row of this.#rows) divRows.append(row.label(), ...row.cells.map((cell) => cell.element));
+		for (const row of this.#rows) divRows.append(row.label, ...row.cells.map((cell) => cell.element));
 		divRows.addEventListener("scroll", (event) => this.#divHeads.scrollLeft = divRows.scrollLeft);
 		return divRows;
 	}
 	#assemble() {
 		const divSwitch = Markup.create("div", "switch", null);
 		divSwitch.append(...this.#switches.values());
+		const divActions = Markup.create("div", "actions", null);
+		divActions.append(this.#buttonAnnotate, this.#buttonReopen);
+		const divTools = Markup.create("div", "tools", null);
+		divTools.append(divSwitch, divActions);
 		const divTop = Markup.create("div", "top", null);
-		divTop.append(this.#buttonFold, divSwitch, this.#buttonAnnotate);
+		divTop.append(this.#buttonFold, divTools);
 		const headerCard = Markup.create("header", "head", null);
-		headerCard.append(divTop, this.#textareaNote, this.#divHeads);
+		headerCard.append(divTop, this.#note.element, this.#divHeads);
 		this.element.append(headerCard, this.#divRows);
 	}
 	get letter() {
 		return this.#chosen?.name ?? null;
+	}
+	get seen() {
+		return this.#seen;
 	}
 	get rows() {
 		return this.#rows;
@@ -4868,14 +4971,18 @@ var CardView = class extends Entry {
 	get touched() {
 		return this.#touched;
 	}
+	get solved() {
+		return this.#settled;
+	}
 	get shown() {
 		if (this.#folded) return [];
 		return this.#heads.map((head) => head.letter).filter((letter) => this.#picks.includes(letter));
 	}
 	get line() {
 		const { number, letter } = this;
-		const note = this.#textareaNote.value.trim().replace(/\s+/g, " ");
-		return letter === null ? `${number}: ${note}` : `${number}: ${letter}. ${note}`;
+		const { blank, title } = this.#note;
+		if (letter !== null) return `${number}: ${letter}. ${title}`;
+		return blank ? null : `${number}: ${title}`;
 	}
 	get #columns() {
 		return this.#heads.map((head) => head.text);
@@ -4883,57 +4990,94 @@ var CardView = class extends Entry {
 	get state() {
 		const picks = this.#picks;
 		const shown = this.#heads.map((head) => head.letter).filter((letter) => picks.includes(letter));
-		return new CardState(this.#chosen?.text ?? null, shown, this.#folded, this.#textareaNote.value, this.#noted, this.#columns);
-	}
-	explain(settings) {
-		for (const head of this.#heads) head.explain(settings);
+		return new CardState(this.#chosen?.text ?? null, shown, this.#folded, this.#note.value, this.#noted, this.#columns, this.#seen);
 	}
 	restore(state) {
-		const { note, noted, answer, shown, folded } = state;
-		this.#textareaNote.value = note;
-		this.#noted = noted ?? note !== String.empty;
+		const { note, noted, answer, shown, folded, seen, spent } = state;
+		const view = this.#note;
+		if (!spent) {
+			view.value = note;
+			this.#noted = noted ?? note !== String.empty;
+		}
 		if (state.fits(this.#columns)) {
-			const head = this.#heads.find((head) => head.text === answer);
-			if (head !== void 0) this.#choose(head);
-			this.#picks = shown;
+			const choice = [...this.#heads, view].find((choice) => choice.text === answer);
+			if (choice !== void 0) this.#choose(choice);
+			if (shown.length > 0) this.#picks = shown;
 			this.#folded = folded;
 		}
+		this.#seen = seen;
 		this.#show();
 	}
-	#tell(name) {
+	confirm(state) {
+		if (state.confirms(this.state)) this.#seen = state.seen;
+	}
+	settle() {
+		if (this.#seen === null || this.#chosen === null) return;
+		this.#lock(true);
+		if (this.#folded && !this.#noted) return;
+		this.#noted = false;
+		this.#fold(true);
+	}
+	reopen() {
+		this.#lock(false);
+		this.#seen = null;
+		this.#folded = false;
+		this.#show();
+		this.dispatchEvent(new Event("reopen"));
+	}
+	#lock(settled) {
+		this.#settled = settled;
+		const note = this.#note;
+		note.locked = settled;
+		for (const head of this.#heads) head.locked = settled;
+		this.#buttonReopen.hidden = !settled;
+		this.#buttonAnnotate.hidden = settled && note.blank;
+	}
+	#change(name) {
 		this.#touched = true;
+		this.#seen = null;
 		this.dispatchEvent(new Event(name));
 	}
-	#press(head) {
-		const chosen = this.#chosen !== head;
-		this.#choose(chosen ? head : null);
-		if (chosen && document.documentElement.dataset["fold"] === "on") this.#fold(true);
+	#press(choice) {
+		if (this.#settled) return;
+		const chosen = this.#chosen !== choice;
+		this.#choose(chosen ? choice : null);
+		if (chosen) this.#close();
 	}
-	#choose(head) {
-		this.#chosen = head;
-		for (const other of this.#heads) other.chosen = other === head;
-		this.#spanPicked.replaceChildren(...head === null ? [] : Markup.answer(head.name, head.title));
-		this.#tell("answer");
+	#write(note) {
+		if (note.meant && !note.blank) return this.#choose(note);
+		if (this.#chosen !== note) return this.#change("input");
+		this.#choose(null);
+		note.expect();
+	}
+	#finish(note) {
+		if (!this.#settled && this.#chosen === note) this.#close();
+	}
+	#close() {
+		if (document.documentElement.dataset["fold"] === "on") this.#fold(true);
+	}
+	#choose(choice) {
+		const note = this.#note;
+		this.#chosen = choice;
+		for (const other of this.#heads) other.chosen = other === choice;
+		note.chosen = note === choice;
+		this.#spanPicked.replaceChildren(...choice === null ? [] : Markup.answer(choice.name, choice.title));
+		this.#change("answer");
 	}
 	#fold(folded) {
+		const note = this.#note;
 		this.#folded = folded;
-		if (folded && this.#textareaNote.value.trim() === String.empty) this.#noted = false;
+		if (folded && (note.blank || note === this.#chosen)) this.#noted = false;
 		this.#show();
 	}
 	#annotate() {
 		const noted = !this.#noted;
 		this.#noted = noted;
 		this.#show();
-		if (noted) this.#textareaNote.focus({ preventScroll: true });
-	}
-	#finish(event) {
-		if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
-		event.preventDefault();
-		this.#textareaNote.blur();
+		if (noted) this.#note.focus();
 	}
 	#click(letter) {
 		this.#toggle(letter);
-		this.#show();
 		if (this.#folded) return;
 		(this.#rows.at(0)?.cells.find((cell) => cell.letter === letter))?.element.scrollIntoView({
 			inline: "start",
@@ -4942,16 +5086,20 @@ var CardView = class extends Entry {
 		});
 	}
 	#toggle(letter) {
+		if (this.#folded) {
+			this.#picks = [letter];
+			return this.#fold(false);
+		}
 		const picks = this.#picks;
 		const index = picks.indexOf(letter);
-		const open = !this.#folded && index >= 0;
-		this.#folded = open && picks.length === 1;
+		if (index >= 0 && picks.length === 1) return this.#fold(true);
 		if (index < 0) picks.push(letter);
-		else if (open && picks.length > 1) picks.splice(index, 1);
+		else picks.splice(index, 1);
+		this.#show();
 	}
 	#show() {
 		Markup.hold(this.#spanProblem, this.#render.bind(this));
-		this.#tell("pick");
+		this.dispatchEvent(new Event("pick"));
 	}
 	#render() {
 		const { element, shown } = this;
@@ -4963,11 +5111,7 @@ var CardView = class extends Entry {
 		element.style.setProperty("--shown", String(picks.length));
 		this.#buttonFold.ariaExpanded = String(!folded);
 		this.#buttonAnnotate.ariaPressed = String(noted);
-		for (const [letter, buttonSwitch] of this.#switches) {
-			const on = picks.includes(letter);
-			buttonSwitch.ariaPressed = String(on && !folded);
-			buttonSwitch.toggleAttribute("data-kept", on && folded);
-		}
+		for (const [letter, buttonSwitch] of this.#switches) buttonSwitch.ariaPressed = String(shown.includes(letter));
 		this.#divHeads.hidden = folded;
 		this.#divRows.hidden = folded;
 		const [base] = shown;
@@ -5021,11 +5165,18 @@ var Memory = class Memory extends EventTarget {
 		for (const name of Memory.#events) card.addEventListener(name, (event) => void save());
 		if (touched) save();
 	}
+	#confirm(cards, { docs }) {
+		for (const snapshot of docs) {
+			const { id } = snapshot;
+			cards.find((card) => card.element.id === id)?.confirm(CardState.import(snapshot.data(), id));
+		}
+	}
 	async connect(cards) {
 		try {
 			const database = await window.claude?.use("db") ?? null;
 			if (database === null) return this.#tell(false);
-			const { docs } = await database.collection(Memory.#collection).get();
+			const collection = database.collection(Memory.#collection);
+			const { docs } = await collection.get();
 			const snapshots = new Map(docs.map((snapshot) => [snapshot.id, snapshot]));
 			for (const card of cards) {
 				const { touched, element } = card;
@@ -5034,6 +5185,7 @@ var Memory = class Memory extends EventTarget {
 				if (!touched && snapshot !== void 0) card.restore(CardState.import(snapshot.data(), id));
 				this.#follow(database, card, touched);
 			}
+			collection.onSnapshot((query) => this.#confirm(cards, query));
 		} catch {
 			this.#tell(false);
 		}
@@ -5238,6 +5390,48 @@ var MonacoLoader = class MonacoLoader {
 		return monaco;
 	}
 };
+// cards/models/settings.ts
+var _superclass, _look_dec, _describe_dec, _fold_dec, _wrap_dec;
+var _init;
+var Look = /* @__PURE__ */ function(Look) {
+	Look["line"] = "line";
+	Look["panel"] = "panel";
+	return Look;
+}({});
+var Visibility = /* @__PURE__ */ function(Visibility) {
+	Visibility["show"] = "show";
+	Visibility["hover"] = "hover";
+	Visibility["hide"] = "hide";
+	return Visibility;
+}({});
+var Power = /* @__PURE__ */ function(Power) {
+	Power["on"] = "on";
+	Power["off"] = "off";
+	return Power;
+}({});
+var Settings = class extends (_superclass = Model, _look_dec = [[void 0, Field(Enum.Of(Look), { name: "look" })]], _describe_dec = [[void 0, Field(Enum.Of(Visibility), { name: "describe" })]], _fold_dec = [[void 0, Field(Enum.Of(Power), { name: "fold" })]], _wrap_dec = [[void 0, Field(Enum.Of(Power), { name: "wrap" })]], _superclass) {
+	constructor() {
+		super();
+		_defineProperty(this, "look", _runInitializers(_init, 8, this));
+		_runInitializers(_init, 11, this);
+		_defineProperty(this, "describe", _runInitializers(_init, 12, this));
+		_runInitializers(_init, 15, this);
+		_defineProperty(this, "fold", _runInitializers(_init, 16, this));
+		_runInitializers(_init, 19, this);
+		_defineProperty(this, "wrap", _runInitializers(_init, 20, this));
+		_runInitializers(_init, 23, this);
+		this.look = "line";
+		this.describe = "show";
+		this.fold = "on";
+		this.wrap = "off";
+	}
+};
+_init = _decoratorStart(_superclass);
+_decorateElement(_init, 5, "look", _look_dec, Settings);
+_decorateElement(_init, 5, "describe", _describe_dec, Settings);
+_decorateElement(_init, 5, "fold", _fold_dec, Settings);
+_decorateElement(_init, 5, "wrap", _wrap_dec, Settings);
+_decoratorMetadata(_init, Settings);
 // cards/services/settings-service.ts
 var SettingsService = class SettingsService extends EventTarget {
 	static #key = "settings";
@@ -5426,69 +5620,111 @@ var Comparer = class {
 	}
 };
 // cards/view/deck-view.ts
-var SectionView = class SectionView {
-	#name;
-	#entries;
+var SectionView = class {
+	#entries = [];
 	#element;
-	constructor(name, entries, ...content) {
-		const sectionGroup = Markup.create("section", "group", null);
-		sectionGroup.ariaLabel = name;
-		sectionGroup.append(...content);
-		this.#name = name;
-		this.#entries = entries;
-		this.#element = sectionGroup;
-	}
-	static solved(decisions) {
-		const lines = decisions.map((decision) => new DecisionView(decision));
-		const detailsSolved = Markup.create("details", "solved", null);
-		const summarySolved = Markup.create("summary", "top", null);
-		const spanFold = Markup.create("span", "fold", null);
-		const spanTitle = Markup.create("span", "title", "Solved questions");
-		spanFold.append(spanTitle);
-		summarySolved.append(spanFold, Markup.create("span", "description", String(lines.length)));
-		summarySolved.addEventListener("click", (event) => {
-			event.preventDefault();
-			Markup.hold(spanTitle, () => detailsSolved.open = !detailsSolved.open);
-		});
-		detailsSolved.append(summarySolved, ...lines.map((line) => line.element));
-		return new SectionView("Solved", lines, detailsSolved);
-	}
-	get name() {
-		return this.#name;
+	#rail;
+	constructor(element, rail) {
+		this.#element = element;
+		this.#rail = rail;
 	}
 	get entries() {
 		return this.#entries;
 	}
+	set entries(entries) {
+		const section = this.#element;
+		for (const { element } of this.#entries) if (element.parentElement === section && !entries.some((entry) => entry.element === element)) element.remove();
+		let next = null;
+		for (const { element } of entries.toReversed()) {
+			if (element.parentElement !== section || element.nextElementSibling !== next) section.insertBefore(element, next);
+			next = element;
+		}
+		section.hidden = entries.length === 0;
+		this.#entries = entries;
+	}
 	get element() {
 		return this.#element;
 	}
+	get rail() {
+		return this.#rail;
+	}
 };
-var DeckView = class {
+var TopicView = class extends SectionView {
+	constructor(name) {
+		const sectionGroup = Markup.create("section", "group", null);
+		sectionGroup.ariaLabel = name;
+		const divRail = Markup.create("div", "part", null);
+		divRail.append(Markup.create("div", "topic description", name));
+		super(sectionGroup, divRail);
+	}
+};
+var RoundView = class RoundView extends SectionView {
+	constructor(number) {
+		const name = `Round ${number}`;
+		const detailsGroup = RoundView.#fold("group solved", name);
+		const detailsRail = RoundView.#fold("part", name);
+		detailsGroup.addEventListener("toggle", (event) => detailsRail.open = detailsGroup.open);
+		detailsRail.addEventListener("toggle", (event) => detailsGroup.open = detailsRail.open);
+		super(detailsGroup, detailsRail);
+	}
+	static #fold(classes, name) {
+		const detailsFold = Markup.create("details", classes, null);
+		detailsFold.append(Markup.create("summary", "description font-smaller-2", name));
+		return detailsFold;
+	}
+};
+var DeckView = class extends EventTarget {
 	#cards;
-	#sections;
+	#topics;
+	#decisions;
+	#rounds = /* @__PURE__ */ new Map();
 	constructor({ topics, solved }) {
-		const sections = [];
-		const all = [];
-		for (const { name, cards } of topics) {
-			const views = cards.map((card) => new CardView(card));
-			all.push(...views);
-			sections.push(new SectionView(name, views, ...views.map((view) => view.element)));
-		}
-		if (solved.length > 0) sections.push(SectionView.solved(solved));
-		this.#cards = all;
-		this.#sections = sections;
+		super();
+		const sections = /* @__PURE__ */ new Map();
+		for (const { name, cards } of topics) sections.set(new TopicView(name), cards.map((card) => new CardView(card)));
+		const cards = Array.from(sections.values()).flat();
+		for (const card of cards) card.addEventListener("reopen", (event) => this.#reopen(card));
+		this.#cards = cards;
+		this.#topics = sections;
+		this.#decisions = solved.map((decision) => new DecisionView(decision));
+		this.#arrange();
+	}
+	#arrange() {
+		for (const [topic, cards] of this.#topics) topic.entries = cards.filter((card) => !card.solved);
+		const { solved } = this;
+		for (const [seen, round] of this.#rounds) round.entries = solved.filter((entry) => entry.seen === seen);
+		this.dispatchEvent(new Event("arrange"));
+	}
+	#reopen(card) {
+		this.#arrange();
+		card.element.scrollIntoView({
+			block: "start",
+			behavior: "instant"
+		});
 	}
 	get cards() {
 		return this.#cards;
 	}
+	get solved() {
+		return [...this.#decisions, ...this.#cards.filter((card) => card.solved)].toSorted((entry, entry2) => entry.number - entry2.number);
+	}
 	get sections() {
-		return this.#sections;
+		return [...this.#topics.keys(), ...Array.from(this.#rounds.values()).reverse()];
 	}
-	get text() {
-		return this.#cards.map((card) => card.line).join("\n");
+	get open() {
+		return this.#cards.filter((card) => !card.solved);
 	}
-	explain(settings) {
-		for (const card of this.#cards) card.explain(settings);
+	get lines() {
+		return this.open.map((card) => card.line).filter((line) => line !== null);
+	}
+	settle() {
+		for (const card of this.#cards) card.settle();
+		const { solved } = this;
+		const times = new Set(solved.map((entry) => entry.seen).filter((seen) => seen !== null));
+		const rounds = Array.from(times).toSorted((time, time2) => time - time2);
+		if (solved.some((entry) => entry.seen === null)) rounds.unshift(null);
+		this.#rounds = new Map(rounds.map((seen, index) => [seen, new RoundView(index + 1)]));
+		this.#arrange();
 	}
 	static report(main, mistakes) {
 		if (mistakes.length === 0) return;
@@ -5501,16 +5737,31 @@ var DeckView = class {
 	}
 };
 // cards/view/copy-button.ts
-var CopyButton = class CopyButton {
-	static #ready = "Copy";
+var CopyButton = class CopyButton extends EventTarget {
 	static #done = "Copied";
 	static #refused = "Try again";
 	static #flash = 1500;
 	#button;
 	constructor(button, deck) {
+		super();
 		this.#button = button;
 		button.addEventListener("click", (event) => void this.#copy(deck));
-		for (const card of deck.cards) card.addEventListener("answer", (event) => this.#tell(CopyButton.#ready));
+		this.addEventListener("refresh", (event) => this.#count(deck));
+		for (const card of deck.cards) {
+			card.addEventListener("answer", (event) => this.refresh());
+			card.addEventListener("input", (event) => this.refresh());
+		}
+		this.refresh();
+	}
+	#count({ open, lines }) {
+		const button = this.#button;
+		const { length } = lines;
+		button.hidden = open.length === 0;
+		button.disabled = length === 0;
+		this.#tell(`Copy ${length} of ${open.length}`);
+	}
+	refresh() {
+		this.dispatchEvent(new Event("refresh"));
 	}
 	#tell(word) {
 		this.#button.getElement(HTMLSpanElement, "span.word").textContent = word;
@@ -5525,7 +5776,7 @@ var CopyButton = class CopyButton {
 	}
 	async #copy(deck) {
 		const button = this.#button;
-		const written = await CopyButton.#write(deck.text);
+		const written = await CopyButton.#write(deck.lines.join("\n"));
 		this.#tell(written ? CopyButton.#done : CopyButton.#refused);
 		for (const animation of button.getAnimations()) animation.cancel();
 		button.animate([
@@ -5535,42 +5786,81 @@ var CopyButton = class CopyButton {
 				offset: .25
 			},
 			{ filter: "none" }
-		], CopyButton.#flash).addEventListener("finish", (event) => this.#tell(CopyButton.#ready));
+		], CopyButton.#flash).addEventListener("finish", (event) => this.refresh());
+	}
+};
+// cards/view/hint-view.ts
+var HintView = class {
+	#element;
+	constructor(element, settings) {
+		this.#element = element;
+		element.addEventListener("interest", (event) => this.#fill(event.source));
+		document.addEventListener("click", (event) => element.hidePopover());
+		settings.addEventListener("change", (event) => this.#connect(settings));
+		this.#connect(settings);
+	}
+	static get supported() {
+		return "interestForElement" in HTMLButtonElement.prototype;
+	}
+	#fill(source) {
+		if (source instanceof HTMLElement) this.#element.textContent = source.dataset["hint"] ?? String.empty;
+	}
+	#connect({ settings }) {
+		const { id } = this.#element;
+		for (const button of document.querySelectorAll("button[data-hint]")) if (settings.describe === Visibility.hover) button.setAttribute("interestfor", id);
+		else button.removeAttribute("interestfor");
 	}
 };
 // cards/view/rail.ts
 var Rail = class Rail {
 	static #reach = .4;
 	static #slack = 1.5;
+	#divLinks;
 	#links = /* @__PURE__ */ new Map();
 	#visible = /* @__PURE__ */ new Set();
 	#observer = null;
-	constructor(divLinks, sections) {
-		for (const { name, entries } of sections) {
-			const divItems = Markup.create("div", null, null);
-			divItems.append(...entries.map((entry) => this.#link(entry)));
-			divLinks.append(Markup.create("div", "topic description", name), divItems);
-		}
+	constructor(divLinks) {
+		this.#divLinks = divLinks;
 	}
-	#link(entry) {
+	fill(sections) {
+		const previous = this.#links;
+		const links = /* @__PURE__ */ new Map();
+		const items = [];
+		for (const section of sections) {
+			const { entries, rail } = section;
+			if (entries.length === 0) continue;
+			const divItems = Markup.create("div", "items", null);
+			for (const entry of entries) {
+				const { element } = entry;
+				const link = previous.get(element) ?? Rail.#link(entry);
+				links.set(element, link);
+				divItems.append(link);
+			}
+			rail.querySelector(".items")?.remove();
+			rail.append(divItems);
+			items.push(rail);
+		}
+		this.#divLinks.replaceChildren(...items);
+		this.#links = links;
+	}
+	static #link(entry) {
 		const { element } = entry;
 		const link = Markup.create("a", null, null);
 		link.href = `#${element.id}`;
 		Rail.#mark(link, entry);
 		entry.addEventListener("answer", (event) => Rail.#mark(link, entry));
-		this.#links.set(element, link);
 		return link;
 	}
 	static #mark(link, { number, letter }) {
-		link.replaceChildren(String(number));
-		if (letter !== null) link.append(Markup.create("span", "bullet icon in-line", null), Markup.create("span", "letter", letter));
+		link.toggleAttribute("data-answered", letter !== null);
+		link.replaceChildren(Markup.create("span", "bullet icon in-line", null), `${number}.`, Markup.create("span", "letter", letter));
 	}
 	static #pixels(element, name) {
 		return parseFloat(getComputedStyle(element).getPropertyValue(name));
 	}
 	watch() {
 		const { body, documentElement } = document;
-		const head = document.querySelector(".head, .solved > summary");
+		const head = document.querySelector(".head");
 		if (head === null) return;
 		this.#observer?.disconnect();
 		this.#visible.clear();
@@ -5598,13 +5888,29 @@ var Rail = class Rail {
 		}
 	}
 };
+// cards/view/reopen-dialog.ts
+var ReopenDialog = class {
+	constructor(dialog, cards) {
+		for (const card of cards) card.addEventListener("ask", (event) => this.#ask(dialog, card));
+	}
+	#ask(dialog, card) {
+		dialog.getElement(HTMLSpanElement, "span#reopen-number").textContent = String(card.number);
+		dialog.returnValue = String.empty;
+		dialog.addEventListener("close", (event) => this.#close(dialog, card), { once: true });
+		dialog.showModal();
+	}
+	#close(dialog, card) {
+		if (dialog.returnValue === "reopen") card.reopen();
+	}
+};
 // cards/view/settings-form.ts
 var SettingsForm = class {
 	#form;
 	constructor(form, service) {
 		this.#form = form;
+		if (!HintView.supported) form.getElement(HTMLOptionElement, `option[value="${Visibility.hover}"]`).remove();
 		this.#fill(service.values);
-		form.addEventListener("change", (event) => service.save(this.#values));
+		form.addEventListener("change", (event) => service.save(this.#read(event.target)));
 		service.addEventListener("change", (event) => this.#fill(service.values));
 		document.addEventListener("keydown", (event) => this.#press(event, service));
 	}
@@ -5614,15 +5920,13 @@ var SettingsForm = class {
 		const wrap = service.settings.wrap === Power.on ? Power.off : Power.on;
 		service.save({ wrap });
 	}
-	get #values() {
-		const values = /* @__PURE__ */ new Map();
-		for (const control of this.#form.elements) {
-			if (control instanceof HTMLSelectElement) values.set(control.name, control.value);
-			if (control instanceof HTMLInputElement) values.set(control.name, control.checked ? Power.on : Power.off);
-		}
-		return Object.fromEntries(values);
+	#read(control) {
+		if (control instanceof HTMLSelectElement) return { [control.name]: control.value };
+		if (control instanceof HTMLInputElement) return { [control.name]: control.checked ? Power.on : Power.off };
+		return {};
 	}
 	#fill(values) {
+		if (!HintView.supported && values.describe === Visibility.hover) values.describe = Visibility.show;
 		const { elements } = this.#form;
 		for (const [name, value] of Object.entries(values)) {
 			const control = elements.namedItem(name);
@@ -5856,6 +6160,8 @@ var CardsController = class extends Controller {
 		const divUnsaved = body.getElement(HTMLElement, "div#unsaved");
 		memory.addEventListener("change", (event) => divUnsaved.hidden = memory.saved);
 		await memory.connect(deck.cards);
+		deck.settle();
+		delete body.dataset["waiting"];
 	}
 	async #paint(deck, settings) {
 		const { cards } = deck;
@@ -5884,10 +6190,18 @@ var CardsController = class extends Controller {
 		const view = new DeckView(deck);
 		main.append(...view.sections.map((section) => section.element));
 		DeckView.report(main, Array.from(deck.mistakes()));
-		view.explain(settings.settings);
-		settings.addEventListener("change", (event) => view.explain(settings.settings));
-		new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
-		this.#watch(new Rail(body.getElement(HTMLElement, "nav.rail div.links"), view.sections), settings);
+		if (HintView.supported) new HintView(body.getElement(HTMLElement, "p#hint"), settings);
+		new ReopenDialog(body.getElement(HTMLDialogElement, "dialog#reopen"), view.cards);
+		const copy = new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
+		const rail = new Rail(body.getElement(HTMLElement, "nav.rail div.links"));
+		rail.fill(view.sections);
+		this.#watch(rail, settings);
+		view.addEventListener("arrange", (event) => {
+			main.append(...view.sections.map((section) => section.element).filter((element) => !element.isConnected));
+			rail.fill(view.sections);
+			rail.watch();
+			copy.refresh();
+		});
 		await Promise.all([
 			this.#share(settings),
 			this.#remember(view),
@@ -6646,6 +6960,14 @@ dialog > form {
 	padding: var(--size-large-gap);
 }
 
+dialog#reopen footer {
+	justify-content: end;
+}
+
+form > .section {
+	padding-top: var(--size-large-gap);
+}
+
 section.option > select.value {
 	place-self: center stretch;
 }
@@ -6653,7 +6975,7 @@ section.option > select.value {
 /* Page: a look changes only the tokens of :root; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
 :root {
 	--size-column: calc(10 * var(--size-standart));
-	--size-rail: 8em;
+	--size-rail: 9em;
 	--size-label: 9em;
 	--size-arrow: 1em;
 	--size-number: 1.5em;
@@ -6667,19 +6989,13 @@ section.option > select.value {
 	--color-page: var(--color-main);
 	--size-radius: 0;
 	--border-card: var(--size-separator) solid var(--color-heavy-main);
-	--padding-strip: var(--size-gap);
-	--padding-editor: 0px;
 	--padding-block: var(--size-large-gap);
 	--padding-inline: 0;
-	--padding-rail: 0;
+	--padding-rail: 0px;
 	--gap-card: 0;
 	--border-row: 0;
 	--gap-row: var(--size-gap);
-}
-
-:root[data-space="inside"] {
-	--padding-strip: 0px;
-	--padding-editor: var(--size-gap);
+	--time-waiting: 2s;
 }
 
 :root[data-look="panel"] {
@@ -6700,7 +7016,7 @@ body {
 	overflow-wrap: break-word;
 	padding: var(--size-large-gap) max(var(--size-large-gap), env(safe-area-inset-right, 0)) 0 max(var(--size-large-gap), env(safe-area-inset-left, 0));
 	display: grid;
-	grid-template-columns: var(--size-rail) minmax(0, 1fr);
+	grid-template-columns: minmax(calc(var(--size-rail) + 2 * var(--padding-rail)), max-content) minmax(0, 1fr);
 	align-items: start;
 	gap: var(--size-large-gap);
 }
@@ -6737,9 +7053,18 @@ main {
 	background-color: var(--color-main);
 }
 
-.rail .links {
+.rail .links,
+.part[open]::details-content,
+div.part {
 	display: grid;
 	gap: var(--size-gap);
+}
+
+.part[open]::details-content {
+	padding-top: var(--size-gap);
+}
+
+.rail .links {
 	min-height: 0;
 	overflow-y: auto;
 	scrollbar-width: thin;
@@ -6751,7 +7076,7 @@ main {
 }
 
 .rail .topic,
-.rail .topic + div {
+.rail .items {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-small-gap) var(--size-gap);
@@ -6789,6 +7114,7 @@ main {
 	gap: var(--size-gap);
 	justify-content: center;
 	align-items: center;
+	white-space: nowrap;
 }
 
 .answer > .icon {
@@ -6800,8 +7126,7 @@ main {
 	color: var(--color-error);
 }
 
-.card,
-.solved {
+.card {
 	padding: 0 var(--padding-inline) var(--padding-block);
 	border-bottom: var(--border-card);
 	border-radius: var(--size-radius);
@@ -6812,8 +7137,54 @@ main {
 	margin-top: calc(-1 * var(--padding-block));
 }
 
-.group:last-child > :last-child {
+.group:not(:has(~ .group:not([hidden], .solved))) > :last-child {
 	border-bottom: 0;
+}
+
+/* The saved answers come a moment after the page, so the questions wait for them, but never longer than this */
+[data-waiting] :is(.group, .rail) {
+	animation: waiting var(--time-waiting);
+}
+
+@keyframes waiting {
+	from,
+	to {
+		visibility: hidden;
+	}
+}
+
+/* The line that folds one round of solved questions */
+summary {
+	display: flex;
+	gap: var(--size-gap);
+	align-items: center;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+summary::before {
+	content: "\eab4";
+	font: 1em/1 codicon;
+	transition: rotate var(--time-duration);
+}
+
+summary::after {
+	content: "";
+	flex: 1;
+	border-top: var(--size-small-separator) solid var(--color-light-negative);
+}
+
+details:not([open]) > summary::before {
+	rotate: -90deg;
+}
+
+.solved > summary {
+	padding-block: var(--size-gap);
+}
+
+.solved::details-content {
+	display: grid;
+	gap: var(--gap-card);
 }
 
 .card {
@@ -6821,8 +7192,7 @@ main {
 	isolation: isolate;
 }
 
-.card > .head,
-.solved > summary {
+.card > .head {
 	position: sticky;
 	top: var(--size-bar);
 	z-index: 3;
@@ -6833,14 +7203,14 @@ main {
 	container-type: scroll-state;
 }
 
-:is(.card > .head, .solved > summary)::after,
+.card > .head::after,
 .grid > .base::after {
 	position: absolute;
 	pointer-events: none;
 	--color-fade: color-mix(in srgb, var(--color-shadow) 50%, transparent);
 }
 
-:is(.card > .head, .solved > summary)::after {
+.card > .head::after {
 	inset: 100% 0 auto;
 	height: var(--size-gap);
 }
@@ -6861,16 +7231,19 @@ main {
 	font-weight: normal;
 }
 
-.fold::before {
+button.fold::before {
 	content: "\eab4";
 	font: 1em/1 codicon;
 	align-self: center;
 	transition: rotate var(--time-duration);
 }
 
-.fold[aria-expanded="false"]::before,
-.solved:not([open]) .fold::before {
+.fold[aria-expanded="false"]::before {
 	rotate: -90deg;
+}
+
+.fold > .num {
+	grid-column: 2;
 }
 
 .fold > :is(.about, .picked) {
@@ -6885,8 +7258,7 @@ main {
 
 .num,
 .problem,
-.h > .title,
-summary .title {
+.h > .title {
 	font-weight: 600;
 }
 
@@ -6911,18 +7283,28 @@ summary .title {
 	color: var(--color-light-negative);
 }
 
-:is(.picked, .rail) .bullet,
-.h[aria-pressed="true"] > .bullet {
+:is(.picked, [data-answered], [aria-pressed="true"]) > .bullet {
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M256%20512A256%20256%200%201%200%20256%200a256%20256%200%201%200%200%20512zM369%20209L241%20337c-9.4%209.4-24.6%209.4-33.9%200l-64-64c-9.4-9.4-9.4-24.6%200-33.9s24.6-9.4%2033.9%200l47%2047L335%20175c9.4-9.4%2024.6-9.4%2033.9%200s9.4%2024.6%200%2033.9z'/%3e%3c/svg%3e");
 	color: var(--color-highlight);
 }
 
+.reply {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--size-gap);
+	align-items: baseline;
+	padding-top: var(--size-gap);
+	padding-left: calc(var(--size-arrow) + var(--size-number) + 2 * var(--size-gap));
+}
+
+.choice {
+	display: flex;
+	gap: var(--size-gap);
+	align-items: baseline;
+}
+
 .note {
-	display: block;
 	field-sizing: content;
-	--size-indent: calc(var(--size-arrow) + var(--size-number) + 2 * var(--size-gap));
-	width: calc(100% - var(--size-indent));
-	margin: var(--size-gap) 0 0 var(--size-indent);
 	padding: var(--size-gap);
 	border-radius: var(--size-gap);
 	font: inherit;
@@ -6931,7 +7313,12 @@ summary .title {
 	resize: none;
 }
 
-.card:not([data-noted]) .note {
+/* A dark field says "write here" */
+.note:read-only {
+	background-color: transparent;
+}
+
+.card:not([data-noted]) .reply {
 	display: none;
 }
 
@@ -6939,21 +7326,41 @@ summary .title {
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M64%2080c-8.8%200-16%207.2-16%2016l0%20320c0%208.8%207.2%2016%2016%2016l224%200%200-80c0-17.7%2014.3-32%2032-32l80%200%200-224c0-8.8-7.2-16-16-16L64%2080zM288%20480L64%20480c-35.3%200-64-28.7-64-64L0%2096C0%2060.7%2028.7%2032%2064%2032l320%200c35.3%200%2064%2028.7%2064%2064l0%20224%200%205.5c0%2017-6.7%2033.3-18.7%2045.3l-90.5%2090.5c-12%2012-28.3%2018.7-45.3%2018.7l-5.5%200z'/%3e%3c/svg%3e");
 }
 
+.reopen > .icon {
+	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M125.7%20160l50.3%200c17.7%200%2032%2014.3%2032%2032s-14.3%2032-32%2032L48%20224c-17.7%200-32-14.3-32-32L16%2064c0-17.7%2014.3-32%2032-32s32%2014.3%2032%2032l0%2051.2L97.6%2097.6c87.5-87.5%20229.3-87.5%20316.8%200s87.5%20229.3%200%20316.8s-229.3%2087.5-316.8%200c-12.5-12.5-12.5-32.8%200-45.3s32.8-12.5%2045.3%200c62.5%2062.5%20163.8%2062.5%20226.3%200s62.5-163.8%200-226.3s-163.8-62.5-226.3%200L125.7%20160z'/%3e%3c/svg%3e");
+}
+
 .card:has(.note:not(:placeholder-shown)) .annotate > .icon {
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M64%2032C28.7%2032%200%2060.7%200%2096L0%20416c0%2035.3%2028.7%2064%2064%2064l224%200%200-112c0-26.5%2021.5-48%2048-48l112%200%200-224c0-35.3-28.7-64-64-64L64%2032zM448%20352l-45.3%200L336%20352c-8.8%200-16%207.2-16%2016l0%2066.7%200%2045.3%2032-32%2064-64%2032-32z'/%3e%3c/svg%3e");
 }
 
-.switch {
+.switch,
+.actions {
 	display: flex;
 	gap: var(--size-small-gap);
 }
 
-:is(.switch button, .annotate) {
-	color: var(--color-light-negative);
+.tools {
+	display: flex;
+	gap: var(--size-gap);
+}
+
+/* Answers stand before this line, actions after it */
+.actions {
+	padding-left: var(--size-gap);
+	border-left: var(--size-small-separator) solid var(--color-light-negative);
+}
+
+:is(.switch button, .annotate, .reopen) {
 	padding-inline: var(--size-small-gap);
 }
 
-:is(.switch button, .annotate):is([aria-pressed="true"], [data-kept]) {
+/* Grey is a switch that is off */
+:is(.switch button, .annotate) {
+	color: var(--color-light-negative);
+}
+
+:is(.switch button, .annotate)[aria-pressed="true"] {
 	color: inherit;
 }
 
@@ -6961,38 +7368,8 @@ summary .title {
 	color: var(--color-highlight);
 }
 
-.switch button[data-recommended]:not([aria-pressed="true"], [data-kept]) {
+.switch button[data-recommended]:not([aria-pressed="true"]) {
 	opacity: 0.5;
-}
-
-.solved > summary {
-	list-style: none;
-	cursor: pointer;
-	padding-bottom: var(--size-gap);
-}
-
-.solved > summary::-webkit-details-marker {
-	display: none;
-}
-
-.solved > summary .title {
-	grid-column: 2 / -1;
-}
-
-.solved > .line {
-	display: grid;
-	grid-template-columns: var(--size-arrow) auto minmax(0, 1fr);
-	gap: 0 var(--size-gap);
-	padding-top: var(--size-gap);
-	scroll-margin-top: calc(1lh + var(--padding-block) + var(--size-gap));
-}
-
-.solved > .line > .num {
-	grid-column: 2;
-}
-
-.solved > .line > .picked {
-	grid-column: 3;
 }
 
 .grid {
@@ -7026,6 +7403,7 @@ summary .title {
 
 .grid > .h {
 	border-top: 0;
+	text-align: left;
 	display: grid;
 	grid-template-columns: auto auto minmax(0, 1fr);
 	gap: 0 var(--size-gap);
@@ -7045,12 +7423,12 @@ summary .title {
 	opacity: 1;
 }
 
-.h[data-case]:hover > .bullet {
+.h:not([aria-readonly="true"]):hover > .bullet {
 	opacity: 0.8;
 }
 
 .grid > .strip {
-	padding: var(--padding-strip) 0;
+	padding: 0;
 }
 
 .grid > .strip .editor {
@@ -7091,7 +7469,12 @@ summary .title {
 }
 
 @media (orientation: landscape) {
-	.rail .topic + div {
+	/* The copy button sets the width of the rail, and longer texts wrap */
+	.rail > :not(.answer) {
+		contain: inline-size;
+	}
+
+	.rail .items {
 		flex-direction: column;
 		flex-wrap: nowrap;
 	}
@@ -7105,7 +7488,7 @@ summary .title {
 
 /* Edge keeps old pixels under this box when a card folds, so it exists only while its shadow shows */
 @container scroll-state(stuck: top) {
-	:is(.head, summary)::after {
+	.head::after {
 		content: "";
 		background: linear-gradient(to bottom, var(--color-fade), transparent);
 	}
@@ -7115,9 +7498,72 @@ summary .title {
 	content: " · ";
 }
 
-:is([data-describe="hide"], [data-describe="hover"]) .h .idea,
-:is([data-why="hide"], [data-why="hover"]) .tag .reason {
+:is([data-describe="hide"], [data-describe="hover"]) :is(.about, .idea, .reason, .detail, .say, .say > span) {
 	display: none;
+}
+
+[data-describe="hover"] .say:has(.question) {
+	display: block;
+}
+
+/* A solved answer is read-only, and its description still opens */
+[interestfor] {
+	cursor: help;
+	pointer-events: auto;
+}
+
+.question {
+	margin-inline-start: var(--size-small-gap);
+	color: var(--color-light-negative);
+}
+
+.question:not([interestfor]) {
+	display: none;
+}
+
+.question > .icon {
+	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3e%3c!--!%20Font%20Awesome%20Free%207.3.1%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202026%20Fonticons,%20Inc.%20--%3e%3cpath%20fill='currentColor'%20d='M464%20256a208%20208%200%201%200%20-416%200%20208%20208%200%201%200%20416%200zM0%20256a256%20256%200%201%201%20512%200%20256%20256%200%201%201%20-512%200zm256-80c-17.7%200-32%2014.3-32%2032%200%2013.3-10.7%2024-24%2024s-24-10.7-24-24c0-44.2%2035.8-80%2080-80s80%2035.8%2080%2080c0%2047.2-36%2067.2-56%2074.5l0%203.8c0%2013.3-10.7%2024-24%2024s-24-10.7-24-24l0-8.1c0-20.5%2014.8-35.2%2030.1-40.2%206.4-2.1%2013.2-5.5%2018.2-10.3%204.3-4.2%207.7-10%207.7-19.6%200-17.7-14.3-32-32-32zM224%20368a32%2032%200%201%201%2064%200%2032%2032%200%201%201%20-64%200z'/%3e%3c/svg%3e");
+}
+
+#hint {
+	position-area: block-end span-inline-end;
+	position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --hint-inside;
+	inset: auto;
+	margin: var(--size-small-gap) 0;
+	width: fit-content;
+	max-width: var(--size-column);
+	border: var(--size-small-separator) solid var(--color-light-negative);
+	background-color: var(--color-heavy-main);
+	color: inherit;
+	white-space: pre-line;
+}
+
+/* A part taller than the screen has no free side */
+@position-try --hint-inside {
+	position-area: none;
+	inset: auto auto var(--size-gap) anchor(left);
+}
+
+/* A dashed frame is only ever a live example; the controls of any other result are a picture */
+.grid > .live {
+	outline: var(--size-small-separator) dashed var(--color-highlight);
+	outline-offset: calc(-2 * var(--size-small-separator));
+}
+
+.result:not(.live) :is(a, button, input, label, select, summary, textarea, [role="button"]) {
+	pointer-events: none;
+}
+
+.mark-live {
+	display: flex;
+	gap: var(--size-small-gap);
+	align-items: center;
+	font-weight: 600;
+}
+
+.mark-live > .icon {
+	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!%20Font%20Awesome%20Free%207.3.1%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202026%20Fonticons,%20Inc.%20--%3e%3cpath%20fill='currentColor'%20d='M128%2040c0-22.1%2017.9-40%2040-40s40%2017.9%2040%2040l0%20148.2c8.5-7.6%2019.7-12.2%2032-12.2%2020.6%200%2038.2%2013%2045%2031.2%208.8-9.3%2021.2-15.2%2035-15.2%2025.3%200%2046%2019.5%2047.9%2044.3%208.5-7.7%2019.8-12.3%2032.1-12.3%2026.5%200%2048%2021.5%2048%2048l0%20112c0%2070.7-57.3%20128-128%20128l-85.3%200c-5%200-9.9-.3-14.7-1-55.3-5.6-106.2-34-140-79L8%20336c-13.3-17.7-9.7-42.7%208-56s42.7-9.7%2056%208l56%2074.7%200-322.7zM240%20304c0-8.8-7.2-16-16-16s-16%207.2-16%2016l0%2096c0%208.8%207.2%2016%2016%2016s16-7.2%2016-16l0-96zm48-16c-8.8%200-16%207.2-16%2016l0%2096c0%208.8%207.2%2016%2016%2016s16-7.2%2016-16l0-96c0-8.8-7.2-16-16-16zm80%2016c0-8.8-7.2-16-16-16s-16%207.2-16%2016l0%2096c0%208.8%207.2%2016%2016%2016s16-7.2%2016-16l0-96z'/%3e%3c/svg%3e");
+	inset-block-start: 0;
 }
 
 .v {
@@ -7168,7 +7614,7 @@ summary .title {
 
 .editor {
 	box-sizing: content-box;
-	padding-block: var(--padding-editor);
+	padding-block: var(--size-gap);
 	height: var(--size-content, auto);
 	min-height: var(--size-code-line);
 	overflow: hidden;
@@ -7196,6 +7642,7 @@ summary .title {
 	.rail a,
 	.switch button,
 	.annotate,
+	.reopen,
 	.gear {
 		min-width: var(--size-standart);
 		min-height: var(--size-standart);
@@ -7360,8 +7807,19 @@ summary .title {
 		width: auto;
 	}
 
+	div.part,
+	.part[open] {
+		display: flex;
+		align-items: center;
+		gap: var(--size-large-gap);
+	}
+
+	.part[open]::details-content {
+		padding-top: 0;
+	}
+
 	.rail .topic,
-	.rail .topic + div {
+	.rail .items {
 		flex-wrap: nowrap;
 		white-space: nowrap;
 	}
@@ -7401,7 +7859,7 @@ summary .title {
 	.current-line.current-line-margin.current-line-margin-both{border-right:0}.monaco-editor .lines-content .cdr{height:100%;position:absolute}.monaco-editor .glyph-margin{position:absolute;top:0}.monaco-editor .glyph-margin-widgets .cgmr{align-items:center;display:flex;justify-content:center;position:absolute}.monaco-editor .glyph-margin-widgets .cgmr.codicon-modifier-spin:before{left:50%;position:absolute;top:50%;transform:translate(-50%,-50%)}.monaco-editor .lines-content .core-guide{box-sizing:border-box;height:100%;position:absolute}.monaco-editor .margin-view-overlays .line-numbers{bottom:0;box-sizing:border-box;cursor:default;display:inline-block;font-variant-numeric:tabular-nums;position:absolute;text-align:right;vertical-align:middle}.monaco-editor .relative-current-line-number{display:inline-block;text-align:left;width:100%}.monaco-editor .margin-view-overlays .line-numbers.lh-odd{margin-top:1px}.monaco-editor .line-numbers{color:var(--vscode-editorLineNumber-foreground)}.monaco-editor .line-numbers.active-line-number{color:var(--vscode-editorLineNumber-activeForeground)}.mtkcontrol{background:#960000!important;color:#fff!important}.mtkoverflow{background-color:var(--vscode-button-background,var(--vscode-editor-background));border-color:var(--vscode-contrastBorder);border-radius:2px;border-style:solid;border-width:1px;color:var(--vscode-button-foreground,var(--vscode-editor-foreground));cursor:pointer;padding:4px}.mtkoverflow:hover{background-color:var(--vscode-button-hoverBackground)}.monaco-editor.no-user-select .lines-content,.monaco-editor.no-user-select .view-line,.monaco-editor.no-user-select .view-lines{user-select:none;-webkit-user-select:none}.monaco-editor.mac .lines-content:hover,.monaco-editor.mac .view-line:hover,.monaco-editor.mac .view-lines:hover{user-select:text;-webkit-user-select:text;-ms-user-select:text}.monaco-editor.enable-user-select{user-select:auto;-webkit-user-select:initial}.monaco-editor .view-lines{white-space:nowrap}.monaco-editor .view-line{position:absolute;width:100%}.monaco-editor .lines-content>.view-lines>.view-line>span{bottom:0;position:absolute;top:0}.monaco-editor .mtkw,.monaco-editor .mtkz{color:var(--vscode-editorWhitespace-foreground)!important}.monaco-editor .mtkz{display:inline-block}.monaco-editor .lines-decorations{background:#fff;position:absolute;top:0}.monaco-editor .margin-view-overlays .cldr{height:100%;position:absolute}.monaco-editor .margin{background-color:var(--vscode-editorGutter-background)}.monaco-editor .margin-view-overlays .cmdr{height:100%;left:0;position:absolute;width:100%}.monaco-editor .minimap.slider-mouseover .minimap-slider{opacity:0;transition:opacity .1s linear}.monaco-editor .minimap.slider-mouseover .minimap-slider.active,.monaco-editor .minimap.slider-mouseover:hover .minimap-slider{opacity:1}.monaco-editor .minimap-slider .minimap-slider-horizontal{background:var(--vscode-minimapSlider-background)}.monaco-editor .minimap-slider:hover .minimap-slider-horizontal{background:var(--vscode-minimapSlider-hoverBackground)}.monaco-editor .minimap-slider.active .minimap-slider-horizontal{background:var(--vscode-minimapSlider-activeBackground)}.monaco-editor .minimap-shadow-visible{box-shadow:var(--vscode-scrollbar-shadow) -6px 0 6px -6px inset}.monaco-editor .minimap-shadow-hidden{position:absolute;width:0}.monaco-editor .minimap-shadow-visible{left:-6px;position:absolute;width:6px}.monaco-editor.no-minimap-shadow .minimap-shadow-visible{left:-1px;position:absolute;width:1px}.minimap.autohide{opacity:0;transition:opacity .5s}.minimap.autohide:hover{opacity:1}.monaco-editor .minimap{z-index:5}.monaco-editor .overlayWidgets{left:0;position:absolute;top:0}.monaco-editor .view-ruler{box-shadow:1px 0 0 0 var(--vscode-editorRuler-foreground) inset;position:absolute;top:0}.monaco-editor .scroll-decoration{box-shadow:var(--vscode-scrollbar-shadow) 0 6px 6px -6px inset;height:6px;left:0;position:absolute;top:0}.monaco-editor .lines-content .cslr{position:absolute}.monaco-editor .focused .selected-text{background-color:var(--vscode-editor-selectionBackground)}.monaco-editor .selected-text{background-color:var(--vscode-editor-inactiveSelectionBackground)}.monaco-editor			.top-left-radius{border-top-left-radius:3px}.monaco-editor			.bottom-left-radius{border-bottom-left-radius:3px}.monaco-editor			.top-right-radius{border-top-right-radius:3px}.monaco-editor			.bottom-right-radius{border-bottom-right-radius:3px}.monaco-editor.hc-black .top-left-radius{border-top-left-radius:0}.monaco-editor.hc-black .bottom-left-radius{border-bottom-left-radius:0}.monaco-editor.hc-black .top-right-radius{border-top-right-radius:0}.monaco-editor.hc-black .bottom-right-radius{border-bottom-right-radius:0}.monaco-editor.hc-light .top-left-radius{border-top-left-radius:0}.monaco-editor.hc-light .bottom-left-radius{border-bottom-left-radius:0}.monaco-editor.hc-light .top-right-radius{border-top-right-radius:0}.monaco-editor.hc-light .bottom-right-radius{border-bottom-right-radius:0}.monaco-editor .cursors-layer{position:absolute;top:0}.monaco-editor .cursors-layer>.cursor{box-sizing:border-box;overflow:hidden;position:absolute}.monaco-editor .cursors-layer.cursor-smooth-caret-animation>.cursor{transition:all 80ms}.monaco-editor .cursors-layer.cursor-block-outline-style>.cursor{background:transparent!important;border-style:solid;border-width:1px}.monaco-editor .cursors-layer.cursor-underline-style>.cursor{background:transparent!important;border-bottom-style:solid;border-bottom-width:2px}.monaco-editor .cursors-layer.cursor-underline-thin-style>.cursor{background:transparent!important;border-bottom-style:solid;border-bottom-width:1px}@keyframes monaco-cursor-smooth{0%,20%{opacity:1}60%,to{opacity:0}}@keyframes monaco-cursor-phase{0%,20%{opacity:1}90%,to{opacity:0}}@keyframes monaco-cursor-expand{0%,20%{transform:scaleY(1)}80%,to{transform:scaleY(0)}}.cursor-smooth{animation:monaco-cursor-smooth .5s ease-in-out 0s 20 alternate}.cursor-phase{animation:monaco-cursor-phase .5s ease-in-out 0s 20 alternate}.cursor-expand>.cursor{animation:monaco-cursor-expand .5s ease-in-out 0s 20 alternate}.monaco-editor .mwh{color:var(--vscode-editorWhitespace-foreground)!important;position:absolute}::-ms-clear{display:none}.monaco-editor .editor-widget input{color:inherit}.monaco-editor{overflow:visible;position:relative;-webkit-text-size-adjust:100%;color:var(--vscode-editor-foreground);overflow-wrap:normal}.monaco-editor,.monaco-editor-background{background-color:var(--vscode-editor-background)}.monaco-editor .rangeHighlight{background-color:var(--vscode-editor-rangeHighlightBackground);border:1px solid var(--vscode-editor-rangeHighlightBorder);box-sizing:border-box}.monaco-editor.hc-black .rangeHighlight,.monaco-editor.hc-light .rangeHighlight{border-style:dotted}.monaco-editor .symbolHighlight{background-color:var(--vscode-editor-symbolHighlightBackground);border:1px solid var(--vscode-editor-symbolHighlightBorder);box-sizing:border-box}.monaco-editor.hc-black .symbolHighlight,.monaco-editor.hc-light .symbolHighlight{border-style:dotted}.monaco-editor .overflow-guard{overflow:hidden;position:relative}.monaco-editor .view-overlays{position:absolute;top:0}.monaco-editor .margin-view-overlays>div,.monaco-editor .view-overlays>div{position:absolute;width:100%}.monaco-editor .squiggly-error{border-bottom:4px double var(--vscode-editorError-border)}.monaco-editor .squiggly-error:before{background:var(--vscode-editorError-background);content:"";display:block;height:100%;width:100%}.monaco-editor .squiggly-warning{border-bottom:4px double var(--vscode-editorWarning-border)}.monaco-editor .squiggly-warning:before{background:var(--vscode-editorWarning-background);content:"";display:block;height:100%;width:100%}.monaco-editor .squiggly-info{border-bottom:4px double var(--vscode-editorInfo-border)}.monaco-editor .squiggly-info:before{background:var(--vscode-editorInfo-background);content:"";display:block;height:100%;width:100%}.monaco-editor .squiggly-hint{border-bottom:2px dotted var(--vscode-editorHint-border)}.monaco-editor.showUnused .squiggly-unnecessary{border-bottom:2px dashed var(--vscode-editorUnnecessaryCode-border)}.monaco-editor.showDeprecated .squiggly-inline-deprecated{text-decoration:line-through;text-decoration-color:var(--vscode-editor-foreground,inherit)}.monaco-component.diff-review{user-select:none;-webkit-user-select:none;z-index:99}.monaco-diff-editor .diff-review{position:absolute}.monaco-component.diff-review .diff-review-line-number{color:var(--vscode-editorLineNumber-foreground);display:inline-block;text-align:right}.monaco-component.diff-review .diff-review-summary{padding-left:10px}.monaco-component.diff-review .diff-review-shadow{box-shadow:var(--vscode-scrollbar-shadow) 0 -6px 6px -6px inset;position:absolute}.monaco-component.diff-review .diff-review-row{white-space:pre}.monaco-component.diff-review .diff-review-table{display:table;min-width:100%}.monaco-component.diff-review .diff-review-row{display:table-row;width:100%}.monaco-component.diff-review .diff-review-spacer{display:inline-block;vertical-align:middle;width:10px}.monaco-component.diff-review .diff-review-spacer>.codicon{font-size:9px!important}.monaco-component.diff-review .diff-review-actions{display:inline-block;position:absolute;right:10px;top:2px;z-index:100}.monaco-component.diff-review .diff-review-actions .action-label{height:16px;margin:2px 0;width:16px}.monaco-component.diff-review .revertButton{cursor:pointer}.monaco-editor .diff-hidden-lines-widget{width:100%}.monaco-editor .diff-hidden-lines{font-size:13px;height:0;line-height:14px;transform:translateY(-10px)}.monaco-editor .diff-hidden-lines .bottom.dragging,.monaco-editor .diff-hidden-lines .top.dragging,.monaco-editor .diff-hidden-lines:not(.dragging) .bottom:hover,.monaco-editor .diff-hidden-lines:not(.dragging) .top:hover{background-color:var(--vscode-focusBorder)}.monaco-editor .diff-hidden-lines .bottom,.monaco-editor .diff-hidden-lines .top{background-clip:padding-box;background-color:transparent;border-bottom:2px solid transparent;border-top:4px solid transparent;height:4px;transition:background-color .1s ease-out}.monaco-editor .diff-hidden-lines .bottom.canMoveTop:not(.canMoveBottom),.monaco-editor .diff-hidden-lines .top.canMoveTop:not(.canMoveBottom),.monaco-editor.draggingUnchangedRegion.canMoveTop:not(.canMoveBottom) *{cursor:n-resize!important}.monaco-editor .diff-hidden-lines .bottom:not(.canMoveTop).canMoveBottom,.monaco-editor .diff-hidden-lines .top:not(.canMoveTop).canMoveBottom,.monaco-editor.draggingUnchangedRegion:not(.canMoveTop).canMoveBottom *{cursor:s-resize!important}.monaco-editor .diff-hidden-lines .bottom.canMoveTop.canMoveBottom,.monaco-editor .diff-hidden-lines .top.canMoveTop.canMoveBottom,.monaco-editor.draggingUnchangedRegion.canMoveTop.canMoveBottom *{cursor:ns-resize!important}.monaco-editor .diff-hidden-lines .top{transform:translateY(4px)}.monaco-editor .diff-hidden-lines .bottom{transform:translateY(-6px)}.monaco-editor .diff-unchanged-lines{background:var(--vscode-diffEditor-unchangedCodeBackground)}.monaco-editor .noModificationsOverlay{align-items:center;background:var(--vscode-editor-background);display:flex;justify-content:center;z-index:1}.monaco-editor .diff-hidden-lines .center{background:var(--vscode-diffEditor-unchangedRegionBackground);box-shadow:inset 0 -5px 5px -7px var(--vscode-diffEditor-unchangedRegionShadow),inset 0 5px 5px -7px var(--vscode-diffEditor-unchangedRegionShadow);color:var(--vscode-diffEditor-unchangedRegionForeground);display:block;height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.monaco-editor .diff-hidden-lines .center span.codicon{vertical-align:middle}.monaco-editor .diff-hidden-lines .center a:hover .codicon{color:var(--vscode-editorLink-activeForeground)!important;cursor:pointer}.monaco-editor .diff-hidden-lines div.breadcrumb-item{cursor:pointer}.monaco-editor .diff-hidden-lines div.breadcrumb-item:hover{color:var(--vscode-editorLink-activeForeground)}.monaco-editor .movedModified,.monaco-editor .movedOriginal{border:2px solid var(--vscode-diffEditor-move-border)}.monaco-editor .movedModified.currentMove,.monaco-editor .movedOriginal.currentMove{border:2px solid var(--vscode-diffEditor-moveActive-border)}.monaco-diff-editor .moved-blocks-lines path.currentMove{stroke:var(--vscode-diffEditor-moveActive-border)}.monaco-diff-editor .moved-blocks-lines path{pointer-events:visiblestroke}.monaco-diff-editor .moved-blocks-lines .arrow{fill:var(--vscode-diffEditor-move-border)}.monaco-diff-editor .moved-blocks-lines .arrow.currentMove{fill:var(--vscode-diffEditor-moveActive-border)}.monaco-diff-editor .moved-blocks-lines .arrow-rectangle{fill:var(--vscode-editor-background)}.monaco-diff-editor .moved-blocks-lines{pointer-events:none;position:absolute}.monaco-diff-editor .moved-blocks-lines path{fill:none;stroke:var(--vscode-diffEditor-move-border);stroke-width:2}.monaco-editor .char-delete.diff-range-empty{border-left:3px solid var(--vscode-diffEditor-removedTextBackground);margin-left:-1px}.monaco-editor .char-insert.diff-range-empty{border-left:3px solid var(--vscode-diffEditor-insertedTextBackground)}.monaco-editor .fold-unchanged{cursor:pointer}.monaco-diff-editor .diff-moved-code-block{display:flex;justify-content:flex-end;margin-top:-4px}.monaco-diff-editor .diff-moved-code-block .action-bar .action-label.codicon{font-size:12px;height:12px;width:12px}.monaco-diff-editor .diffOverview{z-index:9}.monaco-diff-editor .diffOverview .diffViewport{z-index:10}.monaco-diff-editor.vs			.diffOverview{background:rgba(0,0,0,.03)}.monaco-diff-editor.vs-dark		.diffOverview{background:hsla(0,0%,100%,.01)}.monaco-scrollable-element.modified-in-monaco-diff-editor.vs		.scrollbar,.monaco-scrollable-element.modified-in-monaco-diff-editor.vs-dark	.scrollbar{background:transparent}.monaco-scrollable-element.modified-in-monaco-diff-editor.hc-black	.scrollbar,.monaco-scrollable-element.modified-in-monaco-diff-editor.hc-light	.scrollbar{background:none}.monaco-scrollable-element.modified-in-monaco-diff-editor .slider{z-index:10}.modified-in-monaco-diff-editor				.slider.active{background:hsla(0,0%,67%,.4)}.modified-in-monaco-diff-editor.hc-black	.slider.active,.modified-in-monaco-diff-editor.hc-light	.slider.active{background:none}.monaco-diff-editor .delete-sign,.monaco-diff-editor .insert-sign,.monaco-editor .delete-sign,.monaco-editor .insert-sign{align-items:center;display:flex!important;font-size:11px!important;opacity:.7!important}.monaco-diff-editor.hc-black .delete-sign,.monaco-diff-editor.hc-black .insert-sign,.monaco-diff-editor.hc-light .delete-sign,.monaco-diff-editor.hc-light .insert-sign,.monaco-editor.hc-black .delete-sign,.monaco-editor.hc-black .insert-sign,.monaco-editor.hc-light .delete-sign,.monaco-editor.hc-light .insert-sign{opacity:1}.monaco-editor .inline-added-margin-view-zone,.monaco-editor .inline-deleted-margin-view-zone{text-align:right}.monaco-editor .arrow-revert-change{position:absolute;z-index:10}.monaco-editor .arrow-revert-change:hover{cursor:pointer}.monaco-editor .view-zones .view-lines .view-line span{display:inline-block}.monaco-editor .margin-view-zones .lightbulb-glyph:hover{cursor:pointer}.monaco-diff-editor .char-insert,.monaco-editor .char-insert{background-color:var(--vscode-diffEditor-insertedTextBackground)}.monaco-diff-editor .line-insert,.monaco-editor .line-insert{background-color:var(--vscode-diffEditor-insertedLineBackground,var(--vscode-diffEditor-insertedTextBackground))}.monaco-editor .char-insert,.monaco-editor .line-insert{border:1px solid var(--vscode-diffEditor-insertedTextBorder);box-sizing:border-box}.monaco-editor.hc-black .char-insert,.monaco-editor.hc-black .line-insert,.monaco-editor.hc-light .char-insert,.monaco-editor.hc-light .line-insert{border-style:dashed}.monaco-editor .char-delete,.monaco-editor .line-delete{border:1px solid var(--vscode-diffEditor-removedTextBorder);box-sizing:border-box}.monaco-editor.hc-black .char-delete,.monaco-editor.hc-black .line-delete,.monaco-editor.hc-light .char-delete,.monaco-editor.hc-light .line-delete{border-style:dashed}.monaco-diff-editor .gutter-insert,.monaco-editor .gutter-insert,.monaco-editor .inline-added-margin-view-zone{background-color:var(--vscode-diffEditorGutter-insertedLineBackground,var(--vscode-diffEditor-insertedLineBackground),var(--vscode-diffEditor-insertedTextBackground))}.monaco-diff-editor .char-delete,.monaco-editor .char-delete,.monaco-editor .inline-deleted-text{background-color:var(--vscode-diffEditor-removedTextBackground)}.monaco-editor .inline-deleted-text{text-decoration:line-through}.monaco-diff-editor .line-delete,.monaco-editor .line-delete{background-color:var(--vscode-diffEditor-removedLineBackground,var(--vscode-diffEditor-removedTextBackground))}.monaco-diff-editor .gutter-delete,.monaco-editor .gutter-delete,.monaco-editor .inline-deleted-margin-view-zone{background-color:var(--vscode-diffEditorGutter-removedLineBackground,var(--vscode-diffEditor-removedLineBackground),var(--vscode-diffEditor-removedTextBackground))}.monaco-diff-editor.side-by-side .editor.modified{border-left:1px solid var(--vscode-diffEditor-border);box-shadow:-6px 0 5px -5px var(--vscode-scrollbar-shadow)}.monaco-diff-editor.side-by-side .editor.original{border-right:1px solid var(--vscode-diffEditor-border);box-shadow:6px 0 5px -5px var(--vscode-scrollbar-shadow)}.monaco-diff-editor .diffViewport{background:var(--vscode-scrollbarSlider-background)}.monaco-diff-editor .diffViewport:hover{background:var(--vscode-scrollbarSlider-hoverBackground)}.monaco-diff-editor .diffViewport:active{background:var(--vscode-scrollbarSlider-activeBackground)}.monaco-editor .diagonal-fill{background-image:linear-gradient(-45deg,var(--vscode-diffEditor-diagonalFill) 12.5%,#0000 12.5%,#0000 50%,var(--vscode-diffEditor-diagonalFill) 50%,var(--vscode-diffEditor-diagonalFill) 62.5%,#0000 62.5%,#0000 100%);background-size:8px 8px}.monaco-diff-editor .gutter{flex-grow:0;flex-shrink:0;overflow:hidden;position:relative}.monaco-diff-editor .gutter>div{position:absolute}.monaco-diff-editor .gutter .gutterItem{opacity:0;transition:opacity .7s}.monaco-diff-editor .gutter .gutterItem.showAlways{opacity:1;transition:none}.monaco-diff-editor .gutter .gutterItem.noTransition{transition:none}.monaco-diff-editor .gutter:hover .gutterItem{opacity:1;transition:opacity .1s ease-in-out}.monaco-diff-editor .gutter .gutterItem .background{border-left:2px solid var(--vscode-menu-border);height:100%;left:50%;position:absolute;width:1px}.monaco-diff-editor .gutter .gutterItem .buttons{align-items:center;display:flex;justify-content:center;position:absolute;width:100%}.monaco-diff-editor .gutter .gutterItem .buttons .monaco-toolbar{height:fit-content}.monaco-diff-editor .gutter .gutterItem .buttons .monaco-toolbar .monaco-action-bar{line-height:1}.monaco-diff-editor .gutter .gutterItem .buttons .monaco-toolbar .monaco-action-bar .actions-container{background:var(--vscode-editorGutter-commentRangeForeground);border-radius:4px;width:fit-content}.monaco-diff-editor .gutter .gutterItem .buttons .monaco-toolbar .monaco-action-bar .actions-container .action-item:hover{background:var(--vscode-toolbar-hoverBackground)}.monaco-diff-editor .gutter .gutterItem .buttons .monaco-toolbar .monaco-action-bar .actions-container .action-item .action-label{padding:1px 2px}.monaco-diff-editor .diff-hidden-lines-compact{display:flex;height:11px}.monaco-diff-editor .diff-hidden-lines-compact .line-left,.monaco-diff-editor .diff-hidden-lines-compact .line-right{border-top:1px solid;border-color:var(--vscode-editorCodeLens-foreground);height:1px;margin:auto;opacity:.5;width:100%}.monaco-diff-editor .diff-hidden-lines-compact .line-left{width:20px}.monaco-diff-editor .diff-hidden-lines-compact .text{color:var(--vscode-editorCodeLens-foreground);text-wrap:nowrap;font-size:11px;line-height:11px;margin:0 4px}.monaco-editor .rendered-markdown kbd{background-color:var(--vscode-keybindingLabel-background);border-color:var(--vscode-keybindingLabel-border);border-bottom-color:var(--vscode-keybindingLabel-bottomBorder);border-radius:3px;border-style:solid;border-width:1px;box-shadow:inset 0 -1px 0 var(--vscode-widget-shadow);color:var(--vscode-keybindingLabel-foreground);padding:1px 3px;vertical-align:middle}.rendered-markdown li:has(input[type=checkbox]){list-style-type:none}.monaco-component.multiDiffEditor{background:var(--vscode-multiDiffEditor-background);height:100%;overflow-y:hidden;position:relative;width:100%}.monaco-component.multiDiffEditor>div{height:100%;left:0;position:absolute;top:0;width:100%}.monaco-component.multiDiffEditor>div.placeholder{display:grid;place-content:center;place-items:center;visibility:hidden}.monaco-component.multiDiffEditor>div.placeholder.visible{visibility:visible}.monaco-component.multiDiffEditor .active{--vscode-multiDiffEditor-border:var(--vscode-focusBorder)}.monaco-component.multiDiffEditor .multiDiffEntry{display:flex;flex:1;flex-direction:column;overflow:hidden}.monaco-component.multiDiffEditor .multiDiffEntry .collapse-button{cursor:pointer;margin:0 5px}.monaco-component.multiDiffEditor .multiDiffEntry .collapse-button a{display:block}.monaco-component.multiDiffEditor .multiDiffEntry .header{background:var(--vscode-editor-background);z-index:1000}.monaco-component.multiDiffEditor .multiDiffEntry .header:not(.collapsed) .header-content{border-bottom:1px solid var(--vscode-sideBarSectionHeader-border)}.monaco-component.multiDiffEditor .multiDiffEntry .header .header-content{align-items:center;background:var(--vscode-multiDiffEditor-headerBackground);border-top:1px solid var(--vscode-multiDiffEditor-border);color:var(--vscode-foreground);display:flex;margin:8px 0 0;padding:4px 5px}.monaco-component.multiDiffEditor .multiDiffEntry .header .header-content.shadow{box-shadow:var(--vscode-scrollbar-shadow) 0 6px 6px -6px}.monaco-component.multiDiffEditor .multiDiffEntry .header .header-content .file-path{display:flex;flex:1;min-width:0}.monaco-component.multiDiffEditor .multiDiffEntry .header .header-content .file-path .title{font-size:14px;line-height:22px}.monaco-component.multiDiffEditor .multiDiffEntry .header .header-content .file-path .title.original{flex:1;min-width:0;text-overflow:ellipsis}.monaco-component.multiDiffEditor .multiDiffEntry .header .header-content .file-path .status{font-weight:600;line-height:22px;margin:0 10px;opacity:.75}.monaco-component.multiDiffEditor .multiDiffEntry .header .header-content .actions{padding:0 8px}.monaco-component.multiDiffEditor .multiDiffEntry .editorParent{border-bottom:1px solid var(--vscode-multiDiffEditor-border);display:flex;flex:1;flex-direction:column;overflow:hidden}.monaco-component.multiDiffEditor .multiDiffEntry .editorContainer{flex:1}.monaco-editor .selection-anchor{background-color:#007acc;width:2px!important}.monaco-editor .bracket-match{background-color:var(--vscode-editorBracketMatch-background);border:1px solid var(--vscode-editorBracketMatch-border);box-sizing:border-box}.monaco-editor .lightBulbWidget{align-items:center;display:flex;justify-content:center}.monaco-editor .lightBulbWidget:hover{cursor:pointer}.monaco-editor .lightBulbWidget.codicon-light-bulb,.monaco-editor .lightBulbWidget.codicon-lightbulb-sparkle{color:var(--vscode-editorLightBulb-foreground)}.monaco-editor .lightBulbWidget.codicon-lightbulb-autofix,.monaco-editor .lightBulbWidget.codicon-lightbulb-sparkle-autofix{color:var(--vscode-editorLightBulbAutoFix-foreground,var(--vscode-editorLightBulb-foreground))}.monaco-editor .lightBulbWidget.codicon-sparkle-filled{color:var(--vscode-editorLightBulbAi-foreground,var(--vscode-icon-foreground))}.monaco-editor .lightBulbWidget:before{position:relative;z-index:2}.monaco-editor .lightBulbWidget:after{content:"";display:block;height:100%;left:0;opacity:.3;position:absolute;top:0;width:100%;z-index:1}.monaco-editor .glyph-margin-widgets .cgmr[class*=codicon-gutter-lightbulb]{cursor:pointer;display:block}.monaco-editor .glyph-margin-widgets .cgmr.codicon-gutter-lightbulb,.monaco-editor .glyph-margin-widgets .cgmr.codicon-gutter-lightbulb-sparkle{color:var(--vscode-editorLightBulb-foreground)}.monaco-editor .glyph-margin-widgets .cgmr.codicon-gutter-lightbulb-aifix-auto-fix,.monaco-editor .glyph-margin-widgets .cgmr.codicon-gutter-lightbulb-auto-fix{color:var(--vscode-editorLightBulbAutoFix-foreground,var(--vscode-editorLightBulb-foreground))}.monaco-editor .glyph-margin-widgets .cgmr.codicon-gutter-lightbulb-sparkle-filled{color:var(--vscode-editorLightBulbAi-foreground,var(--vscode-icon-foreground))}.monaco-editor .codelens-decoration{color:var(--vscode-editorCodeLens-foreground);display:inline-block;font-family:var(--vscode-editorCodeLens-fontFamily),var(--vscode-editorCodeLens-fontFamilyDefault);font-feature-settings:var(--vscode-editorCodeLens-fontFeatureSettings);font-size:var(--vscode-editorCodeLens-fontSize);line-height:var(--vscode-editorCodeLens-lineHeight);overflow:hidden;padding-right:calc(var(--vscode-editorCodeLens-fontSize)*.5);text-overflow:ellipsis;white-space:nowrap}.monaco-editor .codelens-decoration>a,.monaco-editor .codelens-decoration>span{user-select:none;-webkit-user-select:none;vertical-align:sub;white-space:nowrap}.monaco-editor .codelens-decoration>a{text-decoration:none}.monaco-editor .codelens-decoration>a:hover{cursor:pointer}.monaco-editor .codelens-decoration>a:hover,.monaco-editor .codelens-decoration>a:hover .codicon{color:var(--vscode-editorLink-activeForeground)!important}.monaco-editor .codelens-decoration .codicon{color:currentColor!important;color:var(--vscode-editorCodeLens-foreground);font-size:var(--vscode-editorCodeLens-fontSize);line-height:var(--vscode-editorCodeLens-lineHeight);vertical-align:middle}.monaco-editor .codelens-decoration>a:hover .codicon:before{cursor:pointer}@keyframes fadein{0%{opacity:0;visibility:visible}to{opacity:1}}.monaco-editor .codelens-decoration.fadein{animation:fadein .1s linear}.colorpicker-widget{height:190px;user-select:none;-webkit-user-select:none}.colorpicker-color-decoration,.hc-light .colorpicker-color-decoration{border:.1em solid #000;box-sizing:border-box;cursor:pointer;display:inline-block;height:.8em;line-height:.8em;margin:.1em .2em 0;width:.8em}.hc-black .colorpicker-color-decoration,.vs-dark .colorpicker-color-decoration{border:.1em solid #eee}.colorpicker-header{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAZdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjAuMTZEaa/1AAAAHUlEQVQYV2PYvXu3JAi7uLiAMaYAjAGTQBPYLQkAa/0Zef3qRswAAAAASUVORK5CYII=);background-size:9px 9px;display:flex;height:24px;image-rendering:pixelated;position:relative}.colorpicker-header .picked-color{align-items:center;color:#fff;cursor:pointer;display:flex;flex:1;justify-content:center;line-height:24px;overflow:hidden;white-space:nowrap;width:240px}.colorpicker-header .picked-color .picked-color-presentation{margin-left:5px;margin-right:5px;white-space:nowrap}.colorpicker-header .picked-color .codicon{color:inherit;font-size:14px}.colorpicker-header .picked-color.light{color:#000}.colorpicker-header .original-color{cursor:pointer;width:74px;z-index:inherit}.standalone-colorpicker{background-color:var(--vscode-editorHoverWidget-background);border:1px solid var(--vscode-editorHoverWidget-border);color:var(--vscode-editorHoverWidget-foreground)}.colorpicker-header.standalone-colorpicker{border-bottom:none}.colorpicker-header .close-button{background-color:var(--vscode-editorHoverWidget-background);border-left:1px solid var(--vscode-editorHoverWidget-border);cursor:pointer}.colorpicker-header .close-button-inner-div{height:100%;text-align:center;width:100%}.colorpicker-header .close-button-inner-div:hover{background-color:var(--vscode-toolbar-hoverBackground)}.colorpicker-header .close-icon{padding:3px}.colorpicker-body{display:flex;padding:8px;position:relative}.colorpicker-body .saturation-wrap{flex:1;height:150px;min-width:220px;overflow:hidden;position:relative}.colorpicker-body .saturation-box{height:150px;position:absolute}.colorpicker-body .saturation-selection{border:1px solid #fff;border-radius:100%;box-shadow:0 0 2px rgba(0,0,0,.8);height:9px;margin:-5px 0 0 -5px;position:absolute;width:9px}.colorpicker-body .strip{height:150px;width:25px}.colorpicker-body .standalone-strip{height:122px;width:25px}.colorpicker-body .hue-strip{background:linear-gradient(180deg,red 0,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,red);cursor:grab;margin-left:8px;position:relative}.colorpicker-body .opacity-strip{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAZdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjAuMTZEaa/1AAAAHUlEQVQYV2PYvXu3JAi7uLiAMaYAjAGTQBPYLQkAa/0Zef3qRswAAAAASUVORK5CYII=);background-size:9px 9px;cursor:grab;image-rendering:pixelated;margin-left:8px;position:relative}.colorpicker-body .strip.grabbing{cursor:grabbing}.colorpicker-body .slider{border:1px solid hsla(0,0%,100%,.71);box-shadow:0 0 1px rgba(0,0,0,.85);box-sizing:border-box;height:4px;left:-2px;position:absolute;top:0;width:calc(100% + 4px)}.colorpicker-body .strip .overlay{height:150px;pointer-events:none}.colorpicker-body .standalone-strip .standalone-overlay{height:122px;pointer-events:none}.standalone-colorpicker-body{border:1px solid transparent;border-bottom:1px solid var(--vscode-editorHoverWidget-border);display:block;overflow:hidden}.colorpicker-body .insert-button{background:var(--vscode-button-background);border:none;border-radius:2px;bottom:8px;color:var(--vscode-button-foreground);cursor:pointer;height:20px;padding:0;position:absolute;right:8px;width:58px}.colorpicker-body .insert-button:hover{background:var(--vscode-button-hoverBackground)}.monaco-editor.hc-light .dnd-target,.monaco-editor.vs .dnd-target{border-right:2px dotted #000;color:#fff}.monaco-editor.vs-dark .dnd-target{border-right:2px dotted #aeafad;color:#51504f}.monaco-editor.hc-black .dnd-target{border-right:2px dotted #fff;color:#000}.monaco-editor.hc-black.mac.mouse-default .view-lines,.monaco-editor.hc-light.mac.mouse-default .view-lines,.monaco-editor.mouse-default .view-lines,.monaco-editor.vs-dark.mac.mouse-default .view-lines{cursor:default}.monaco-editor.hc-black.mac.mouse-copy .view-lines,.monaco-editor.hc-light.mac.mouse-copy .view-lines,.monaco-editor.mouse-copy .view-lines,.monaco-editor.vs-dark.mac.mouse-copy .view-lines{cursor:copy}.post-edit-widget{background-color:var(--vscode-editorWidget-background);border:1px solid var(--vscode-widget-border,transparent);border-radius:4px;box-shadow:0 0 8px 2px var(--vscode-widget-shadow);overflow:hidden}.post-edit-widget .monaco-button{border:none;border-radius:0;padding:2px}.post-edit-widget .monaco-button:hover{background-color:var(--vscode-button-secondaryHoverBackground)!important}.post-edit-widget .monaco-button .codicon{margin:0}.monaco-editor .findOptionsWidget{border:2px solid var(--vscode-contrastBorder)}.monaco-editor .find-widget,.monaco-editor .findOptionsWidget{background-color:var(--vscode-editorWidget-background);box-shadow:0 0 8px 2px var(--vscode-widget-shadow);color:var(--vscode-editorWidget-foreground)}.monaco-editor .find-widget{border-bottom:1px solid var(--vscode-widget-border);border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-left:1px solid var(--vscode-widget-border);border-right:1px solid var(--vscode-widget-border);box-sizing:border-box;height:33px;line-height:19px;overflow:hidden;padding:0 4px;position:absolute;transform:translateY(calc(-100% - 10px));transition:transform .2s linear;z-index:35}.monaco-workbench.reduce-motion .monaco-editor .find-widget{transition:transform 0ms linear}.monaco-editor .find-widget textarea{margin:0}.monaco-editor .find-widget.hiddenEditor{display:none}.monaco-editor .find-widget.replaceToggled>.replace-part{display:flex}.monaco-editor .find-widget.visible{transform:translateY(0)}.monaco-editor .find-widget .monaco-inputbox.synthetic-focus{outline:1px solid -webkit-focus-ring-color;outline-color:var(--vscode-focusBorder);outline-offset:-1px}.monaco-editor .find-widget .monaco-inputbox .input{background-color:transparent;min-height:0}.monaco-editor .find-widget .monaco-findInput .input{font-size:13px}.monaco-editor .find-widget>.find-part,.monaco-editor .find-widget>.replace-part{display:flex;font-size:12px;margin:3px 25px 0 17px}.monaco-editor .find-widget>.find-part .monaco-inputbox,.monaco-editor .find-widget>.replace-part .monaco-inputbox{min-height:25px}.monaco-editor .find-widget>.replace-part .monaco-inputbox>.ibwrapper>.mirror{padding-right:22px}.monaco-editor .find-widget>.find-part .monaco-inputbox>.ibwrapper>.input,.monaco-editor .find-widget>.find-part .monaco-inputbox>.ibwrapper>.mirror,.monaco-editor .find-widget>.replace-part .monaco-inputbox>.ibwrapper>.input,.monaco-editor .find-widget>.replace-part .monaco-inputbox>.ibwrapper>.mirror{padding-bottom:2px;padding-top:2px}.monaco-editor .find-widget>.find-part .find-actions,.monaco-editor .find-widget>.replace-part .replace-actions{align-items:center;display:flex;height:25px}.monaco-editor .find-widget .monaco-findInput{display:flex;flex:1;vertical-align:middle}.monaco-editor .find-widget .monaco-findInput .monaco-scrollable-element{width:100%}.monaco-editor .find-widget .monaco-findInput .monaco-scrollable-element .scrollbar.vertical{opacity:0}.monaco-editor .find-widget .matchesCount{box-sizing:border-box;display:flex;flex:initial;height:25px;line-height:23px;margin:0 0 0 3px;padding:2px 0 0 2px;text-align:center;vertical-align:middle}.monaco-editor .find-widget .button{align-items:center;background-position:50%;background-repeat:no-repeat;border-radius:5px;cursor:pointer;display:flex;flex:initial;height:16px;justify-content:center;margin-left:3px;padding:3px;width:16px}.monaco-editor .find-widget .codicon-find-selection{border-radius:5px;height:22px;padding:3px;width:22px}.monaco-editor .find-widget .button.left{margin-left:0;margin-right:3px}.monaco-editor .find-widget .button.wide{padding:1px 6px;top:-1px;width:auto}.monaco-editor .find-widget .button.toggle{border-radius:0;box-sizing:border-box;height:100%;left:3px;position:absolute;top:0;width:18px}.monaco-editor .find-widget .button.toggle.disabled{display:none}.monaco-editor .find-widget .disabled{color:var(--vscode-disabledForeground);cursor:default}.monaco-editor .find-widget>.replace-part{display:none}.monaco-editor .find-widget>.replace-part>.monaco-findInput{display:flex;flex:auto;flex-grow:0;flex-shrink:0;position:relative;vertical-align:middle}.monaco-editor .find-widget>.replace-part>.monaco-findInput>.controls{position:absolute;right:2px;top:3px}.monaco-editor .find-widget.reduced-find-widget .matchesCount{display:none}.monaco-editor .find-widget.narrow-find-widget{max-width:257px!important}.monaco-editor .find-widget.collapsed-find-widget{max-width:170px!important}.monaco-editor .find-widget.collapsed-find-widget .button.next,.monaco-editor .find-widget.collapsed-find-widget .button.previous,.monaco-editor .find-widget.collapsed-find-widget .button.replace,.monaco-editor .find-widget.collapsed-find-widget .button.replace-all,.monaco-editor .find-widget.collapsed-find-widget>.find-part .monaco-findInput .controls{display:none}.monaco-editor .find-widget.no-results .matchesCount{color:var(--vscode-errorForeground)}.monaco-editor .findMatch{animation-duration:0;animation-name:inherit!important;background-color:var(--vscode-editor-findMatchHighlightBackground)}.monaco-editor .currentFindMatch{background-color:var(--vscode-editor-findMatchBackground);border:2px solid var(--vscode-editor-findMatchBorder);box-sizing:border-box;padding:1px}.monaco-editor .findScope{background-color:var(--vscode-editor-findRangeHighlightBackground)}.monaco-editor .find-widget .monaco-sash{background-color:var(--vscode-editorWidget-resizeBorder,var(--vscode-editorWidget-border));left:0!important}.monaco-editor.hc-black .find-widget .button:before{left:2px;position:relative;top:1px}.monaco-editor .find-widget .button:not(.disabled):hover,.monaco-editor .find-widget .codicon-find-selection:hover{background-color:var(--vscode-toolbar-hoverBackground)!important}.monaco-editor.findMatch{background-color:var(--vscode-editor-findMatchHighlightBackground)}.monaco-editor.currentFindMatch{background-color:var(--vscode-editor-findMatchBackground)}.monaco-editor.findScope{background-color:var(--vscode-editor-findRangeHighlightBackground)}.monaco-editor.findMatch{background-color:var(--vscode-editorWidget-background)}.monaco-editor .find-widget>.button.codicon-widget-close{position:absolute;right:4px;top:5px}.monaco-editor .margin-view-overlays .codicon-folding-collapsed,.monaco-editor .margin-view-overlays .codicon-folding-expanded,.monaco-editor .margin-view-overlays .codicon-folding-manual-collapsed,.monaco-editor .margin-view-overlays .codicon-folding-manual-expanded{align-items:center;cursor:pointer;display:flex;font-size:140%;justify-content:center;margin-left:2px;opacity:0;transition:opacity .5s}.monaco-workbench.reduce-motion .monaco-editor .margin-view-overlays .codicon-folding-collapsed,.monaco-workbench.reduce-motion .monaco-editor .margin-view-overlays .codicon-folding-expanded,.monaco-workbench.reduce-motion .monaco-editor .margin-view-overlays .codicon-folding-manual-collapsed,.monaco-workbench.reduce-motion .monaco-editor .margin-view-overlays .codicon-folding-manual-expanded{transition:initial}.monaco-editor .margin-view-overlays .codicon.alwaysShowFoldIcons,.monaco-editor .margin-view-overlays .codicon.codicon-folding-collapsed,.monaco-editor .margin-view-overlays .codicon.codicon-folding-manual-collapsed,.monaco-editor .margin-view-overlays:hover .codicon{opacity:1}.monaco-editor .inline-folded:after{color:var(--vscode-editor-foldPlaceholderForeground);content:"\22EF";cursor:pointer;display:inline;line-height:1em;margin:.1em .2em 0}.monaco-editor .folded-background{background-color:var(--vscode-editor-foldBackground)}.monaco-editor .cldr.codicon.codicon-folding-collapsed,.monaco-editor .cldr.codicon.codicon-folding-expanded,.monaco-editor .cldr.codicon.codicon-folding-manual-collapsed,.monaco-editor .cldr.codicon.codicon-folding-manual-expanded{color:var(--vscode-editorGutter-foldingControlForeground)!important}.monaco-editor .peekview-widget .head .peekview-title .severity-icon{display:inline-block;margin-right:4px;vertical-align:text-top}.monaco-editor .marker-widget{text-overflow:ellipsis;white-space:nowrap}.monaco-editor .marker-widget>.stale{font-style:italic;opacity:.6}.monaco-editor .marker-widget .title{display:inline-block;padding-right:5px}.monaco-editor .marker-widget .descriptioncontainer{padding:8px 12px 0 20px;position:absolute;user-select:text;-webkit-user-select:text;white-space:pre}.monaco-editor .marker-widget .descriptioncontainer .message{display:flex;flex-direction:column}.monaco-editor .marker-widget .descriptioncontainer .message .details{padding-left:6px}.monaco-editor .marker-widget .descriptioncontainer .message .source,.monaco-editor .marker-widget .descriptioncontainer .message span.code{opacity:.6}.monaco-editor .marker-widget .descriptioncontainer .message a.code-link{color:inherit;opacity:.6}.monaco-editor .marker-widget .descriptioncontainer .message a.code-link:before{content:"("}.monaco-editor .marker-widget .descriptioncontainer .message a.code-link:after{content:")"}.monaco-editor .marker-widget .descriptioncontainer .message a.code-link>span{border-bottom:1px solid transparent;color:var(--vscode-textLink-activeForeground);text-decoration:underline;text-underline-position:under}.monaco-editor .marker-widget .descriptioncontainer .filename{color:var(--vscode-textLink-activeForeground);cursor:pointer}.monaco-editor .goto-definition-link{color:var(--vscode-editorLink-activeForeground)!important;cursor:pointer;text-decoration:underline}.monaco-editor .zone-widget .zone-widget-container.reference-zone-widget{border-bottom-width:1px;border-top-width:1px}.monaco-editor .reference-zone-widget .inline{display:inline-block;vertical-align:top}.monaco-editor .reference-zone-widget .messages{height:100%;padding:3em 0;text-align:center;width:100%}.monaco-editor .reference-zone-widget .ref-tree{background-color:var(--vscode-peekViewResult-background);color:var(--vscode-peekViewResult-lineForeground);line-height:23px}.monaco-editor .reference-zone-widget .ref-tree .reference{overflow:hidden;text-overflow:ellipsis}.monaco-editor .reference-zone-widget .ref-tree .reference-file{color:var(--vscode-peekViewResult-fileForeground);display:inline-flex;height:100%;width:100%}.monaco-editor .reference-zone-widget .ref-tree .monaco-list:focus .selected .reference-file{color:inherit!important}.monaco-editor .reference-zone-widget .ref-tree .monaco-list:focus .monaco-list-rows>.monaco-list-row.selected:not(.highlighted){background-color:var(--vscode-peekViewResult-selectionBackground);color:var(--vscode-peekViewResult-selectionForeground)!important}.monaco-editor .reference-zone-widget .ref-tree .reference-file .count{margin-left:auto;margin-right:12px}.monaco-editor .reference-zone-widget .ref-tree .referenceMatch .highlight{background-color:var(--vscode-peekViewResult-matchHighlightBackground)}.monaco-editor .reference-zone-widget .preview .reference-decoration{background-color:var(--vscode-peekViewEditor-matchHighlightBackground);border:2px solid var(--vscode-peekViewEditor-matchHighlightBorder);box-sizing:border-box}.monaco-editor .reference-zone-widget .preview .monaco-editor .inputarea.ime-input,.monaco-editor .reference-zone-widget .preview .monaco-editor .monaco-editor-background{background-color:var(--vscode-peekViewEditor-background)}.monaco-editor .reference-zone-widget .preview .monaco-editor .margin{background-color:var(--vscode-peekViewEditorGutter-background)}.monaco-editor.hc-black .reference-zone-widget .ref-tree .reference-file,.monaco-editor.hc-light .reference-zone-widget .ref-tree .reference-file{font-weight:700}.monaco-editor.hc-black .reference-zone-widget .ref-tree .referenceMatch .highlight,.monaco-editor.hc-light .reference-zone-widget .ref-tree .referenceMatch .highlight{border:1px dotted var(--vscode-contrastActiveBorder,transparent);box-sizing:border-box}.monaco-editor .hoverHighlight{background-color:var(--vscode-editor-hoverHighlightBackground)}.monaco-editor .monaco-hover-content{box-sizing:border-box;padding-bottom:2px;padding-right:2px}.monaco-editor .monaco-hover{background-color:var(--vscode-editorHoverWidget-background);border:1px solid var(--vscode-editorHoverWidget-border);border-radius:3px;color:var(--vscode-editorHoverWidget-foreground)}.monaco-editor .monaco-hover a{color:var(--vscode-textLink-foreground)}.monaco-editor .monaco-hover a:hover{color:var(--vscode-textLink-activeForeground)}.monaco-editor .monaco-hover .hover-row{display:flex}.monaco-editor .monaco-hover .hover-row .hover-row-contents{display:flex;flex-direction:column;min-width:0}.monaco-editor .monaco-hover .hover-row .verbosity-actions{border-right:1px solid var(--vscode-editorHoverWidget-border);display:flex;flex-direction:column;justify-content:end;padding-left:5px;padding-right:5px}.monaco-editor .monaco-hover .hover-row .verbosity-actions .codicon{cursor:pointer;font-size:11px}.monaco-editor .monaco-hover .hover-row .verbosity-actions .codicon.enabled{color:var(--vscode-textLink-foreground)}.monaco-editor .monaco-hover .hover-row .verbosity-actions .codicon.disabled{opacity:.6}.monaco-editor .monaco-hover .hover-row .actions{background-color:var(--vscode-editorHoverWidget-statusBarBackground)}.monaco-editor .monaco-hover code{background-color:var(--vscode-textCodeBlock-background)}.monaco-editor.vs .valueSetReplacement{outline:solid 2px var(--vscode-editorBracketMatch-border)}.monaco-editor .inlineSuggestionsHints.withBorder{background-color:var(--vscode-editorHoverWidget-background);border:1px solid var(--vscode-editorHoverWidget-border);color:var(--vscode-editorHoverWidget-foreground);z-index:39}.monaco-editor .inlineSuggestionsHints a,.monaco-editor .inlineSuggestionsHints a:hover{color:var(--vscode-foreground)}.monaco-editor .inlineSuggestionsHints .keybinding{display:flex;margin-left:4px;opacity:.6}.monaco-editor .inlineSuggestionsHints .keybinding .monaco-keybinding-key{font-size:8px;padding:2px 3px}.monaco-editor .inlineSuggestionsHints .availableSuggestionCount a{display:flex;justify-content:center;min-width:19px}.monaco-editor .inlineSuggestionStatusBarItemLabel{margin-right:2px}.monaco-editor .suggest-preview-additional-widget{white-space:nowrap}.monaco-editor .suggest-preview-additional-widget .content-spacer{color:transparent;white-space:pre}.monaco-editor .suggest-preview-additional-widget .button{cursor:pointer;display:inline-block;text-decoration:underline;text-underline-position:under}.monaco-editor .ghost-text-hidden{font-size:0;opacity:0}.monaco-editor .ghost-text-decoration,.monaco-editor .suggest-preview-text .ghost-text{font-style:italic}.monaco-editor .ghost-text-decoration,.monaco-editor .ghost-text-decoration-preview,.monaco-editor .suggest-preview-text .ghost-text{background-color:var(--vscode-editorGhostText-background);border:1px solid var(--vscode-editorGhostText-border);color:var(--vscode-editorGhostText-foreground)!important}.monaco-editor .inline-edit-remove{background-color:var(--vscode-editorGhostText-background);font-style:italic}.monaco-editor .inline-edit-hidden{font-size:0;opacity:0}.monaco-editor .inline-edit-decoration,.monaco-editor .suggest-preview-text .inline-edit{font-style:italic}.monaco-editor .inline-completion-text-to-replace{text-decoration:underline;text-underline-position:under}.monaco-editor .inline-edit-decoration,.monaco-editor .inline-edit-decoration-preview,.monaco-editor .suggest-preview-text .inline-edit{background-color:var(--vscode-editorGhostText-background);border:1px solid var(--vscode-editorGhostText-border);color:var(--vscode-editorGhostText-foreground)!important}.monaco-editor .inlineEditHints.withBorder{background-color:var(--vscode-editorHoverWidget-background);border:1px solid var(--vscode-editorHoverWidget-border);color:var(--vscode-editorHoverWidget-foreground);z-index:39}.monaco-editor .inlineEditHints a,.monaco-editor .inlineEditHints a:hover{color:var(--vscode-foreground)}.monaco-editor .inlineEditHints .keybinding{display:flex;margin-left:4px;opacity:.6}.monaco-editor .inlineEditHints .keybinding .monaco-keybinding-key{font-size:8px;padding:2px 3px}.monaco-editor .inlineEditStatusBarItemLabel{margin-right:2px}.monaco-editor .inlineEditSideBySide{background-color:var(--vscode-editorHoverWidget-background);border:1px solid var(--vscode-editorHoverWidget-border);color:var(--vscode-editorHoverWidget-foreground);white-space:pre;z-index:39}.monaco-editor div.inline-edits-widget{--widget-color:var(--vscode-notifications-background)}.monaco-editor div.inline-edits-widget .promptEditor .monaco-editor{--vscode-editor-placeholder-foreground:var(--vscode-editorGhostText-foreground)}.monaco-editor div.inline-edits-widget .promptEditor,.monaco-editor div.inline-edits-widget .toolbar{opacity:0;transition:opacity .2s ease-in-out}.monaco-editor div.inline-edits-widget.focused .promptEditor,.monaco-editor div.inline-edits-widget.focused .toolbar,.monaco-editor div.inline-edits-widget:hover .promptEditor,.monaco-editor div.inline-edits-widget:hover .toolbar{opacity:1}.monaco-editor div.inline-edits-widget .preview .monaco-editor{--vscode-editor-background:var(--widget-color)}.monaco-editor div.inline-edits-widget .preview .monaco-editor .mtk1{color:var(--vscode-editorGhostText-foreground)}.monaco-editor div.inline-edits-widget .preview .monaco-editor .current-line-margin,.monaco-editor div.inline-edits-widget .preview .monaco-editor .view-overlays .current-line-exact{border:none}.monaco-editor div.inline-edits-widget svg .gradient-start{stop-color:var(--vscode-editor-background)}.monaco-editor div.inline-edits-widget svg .gradient-stop{stop-color:var(--widget-color)}.inline-editor-progress-decoration{display:inline-block;height:1em;width:1em}.inline-progress-widget{align-items:center;display:flex!important;justify-content:center}.inline-progress-widget .icon{font-size:80%!important}.inline-progress-widget:hover .icon{animation:none;font-size:90%!important}.inline-progress-widget:hover .icon:before{content:var(--vscode-icon-x-content);font-family:var(--vscode-icon-x-font-family)}.monaco-editor .linked-editing-decoration{background-color:var(--vscode-editor-linkedEditingBackground);min-width:1px}.monaco-editor .detected-link,.monaco-editor .detected-link-active{text-decoration:underline;text-underline-position:under}.monaco-editor .detected-link-active{color:var(--vscode-editorLink-activeForeground)!important;cursor:pointer}.monaco-editor .monaco-editor-overlaymessage{padding-bottom:8px;z-index:10000}.monaco-editor .monaco-editor-overlaymessage.below{padding-bottom:0;padding-top:8px;z-index:10000}@keyframes fadeIn{0%{opacity:0}to{opacity:1}}.monaco-editor .monaco-editor-overlaymessage.fadeIn{animation:fadeIn .15s ease-out}@keyframes fadeOut{0%{opacity:1}to{opacity:0}}.monaco-editor .monaco-editor-overlaymessage.fadeOut{animation:fadeOut .1s ease-out}.monaco-editor .monaco-editor-overlaymessage .message{background-color:var(--vscode-editorHoverWidget-background);border:1px solid var(--vscode-inputValidation-infoBorder);border-radius:3px;color:var(--vscode-editorHoverWidget-foreground);padding:2px 4px}.monaco-editor .monaco-editor-overlaymessage .message p{margin-block:0}.monaco-editor .monaco-editor-overlaymessage .message a{color:var(--vscode-textLink-foreground)}.monaco-editor .monaco-editor-overlaymessage .message a:hover{color:var(--vscode-textLink-activeForeground)}.monaco-editor.hc-black .monaco-editor-overlaymessage .message,.monaco-editor.hc-light .monaco-editor-overlaymessage .message{border-width:2px}.monaco-editor .monaco-editor-overlaymessage .anchor{border:8px solid transparent;height:0!important;left:2px;position:absolute;width:0!important;z-index:1000}.monaco-editor .monaco-editor-overlaymessage .anchor.top{border-bottom-color:var(--vscode-inputValidation-infoBorder)}.monaco-editor .monaco-editor-overlaymessage .anchor.below{border-top-color:var(--vscode-inputValidation-infoBorder)}.monaco-editor .monaco-editor-overlaymessage.below .anchor.below,.monaco-editor .monaco-editor-overlaymessage:not(.below) .anchor.top{display:none}.monaco-editor .monaco-editor-overlaymessage.below .anchor.top{display:inherit;top:-8px}.monaco-editor .parameter-hints-widget{background-color:var(--vscode-editorHoverWidget-background);border:1px solid var(--vscode-editorHoverWidget-border);color:var(--vscode-editorHoverWidget-foreground);cursor:default;display:flex;flex-direction:column;line-height:1.5em;z-index:39}.hc-black .monaco-editor .parameter-hints-widget,.hc-light .monaco-editor .parameter-hints-widget{border-width:2px}.monaco-editor .parameter-hints-widget>.phwrapper{display:flex;flex-direction:row;max-width:440px}.monaco-editor .parameter-hints-widget.multiple{min-height:3.3em;padding:0}.monaco-editor .parameter-hints-widget.multiple .body:before{border-left:1px solid var(--vscode-editorHoverWidget-border);content:"";display:block;height:100%;opacity:.5;position:absolute}.monaco-editor .parameter-hints-widget p,.monaco-editor .parameter-hints-widget ul{margin:8px 0}.monaco-editor .parameter-hints-widget .body,.monaco-editor .parameter-hints-widget .monaco-scrollable-element{display:flex;flex:1;flex-direction:column;min-height:100%}.monaco-editor .parameter-hints-widget .signature{padding:4px 5px;position:relative}.monaco-editor .parameter-hints-widget .signature.has-docs:after{border-bottom:1px solid var(--vscode-editorHoverWidget-border);content:"";display:block;left:0;opacity:.5;padding-top:4px;position:absolute;width:100%}.monaco-editor .parameter-hints-widget .code{font-family:var(--vscode-parameterHintsWidget-editorFontFamily),var(--vscode-parameterHintsWidget-editorFontFamilyDefault)}.monaco-editor .parameter-hints-widget .docs{padding:0 10px 0 5px;white-space:pre-wrap}.monaco-editor .parameter-hints-widget .docs.empty{display:none}.monaco-editor .parameter-hints-widget .docs a{color:var(--vscode-textLink-foreground)}.monaco-editor .parameter-hints-widget .docs a:hover{color:var(--vscode-textLink-activeForeground);cursor:pointer}.monaco-editor .parameter-hints-widget .docs .markdown-docs{white-space:normal}.monaco-editor .parameter-hints-widget .docs code{background-color:var(--vscode-textCodeBlock-background);border-radius:3px;font-family:var(--monaco-monospace-font);padding:0 .4em}.monaco-editor .parameter-hints-widget .docs .code,.monaco-editor .parameter-hints-widget .docs .monaco-tokenized-source{white-space:pre-wrap}.monaco-editor .parameter-hints-widget .controls{align-items:center;display:none;flex-direction:column;justify-content:flex-end;min-width:22px}.monaco-editor .parameter-hints-widget.multiple .controls{display:flex;padding:0 2px}.monaco-editor .parameter-hints-widget.multiple .button{background-repeat:no-repeat;cursor:pointer;height:16px;width:16px}.monaco-editor .parameter-hints-widget .button.previous{bottom:24px}.monaco-editor .parameter-hints-widget .overloads{font-family:var(--monaco-monospace-font);height:12px;line-height:12px;text-align:center}.monaco-editor .parameter-hints-widget .signature .parameter.active{color:var(--vscode-editorHoverWidget-highlightForeground);font-weight:700}.monaco-editor .parameter-hints-widget .documentation-parameter>.parameter{font-weight:700;margin-right:.5em}.monaco-editor .peekview-widget .head{box-sizing:border-box;display:flex;flex-wrap:nowrap;justify-content:space-between}.monaco-editor .peekview-widget .head .peekview-title{align-items:baseline;display:flex;font-size:13px;margin-left:20px;min-width:0;overflow:hidden;text-overflow:ellipsis}.monaco-editor .peekview-widget .head .peekview-title.clickable{cursor:pointer}.monaco-editor .peekview-widget .head .peekview-title .dirname:not(:empty){font-size:.9em;margin-left:.5em}.monaco-editor .peekview-widget .head .peekview-title .dirname,.monaco-editor .peekview-widget .head .peekview-title .filename,.monaco-editor .peekview-widget .head .peekview-title .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.monaco-editor .peekview-widget .head .peekview-title .meta:not(:empty):before{content:"-";padding:0 .3em}.monaco-editor .peekview-widget .head .peekview-actions{flex:1;padding-right:2px;text-align:right}.monaco-editor .peekview-widget .head .peekview-actions>.monaco-action-bar{display:inline-block}.monaco-editor .peekview-widget .head .peekview-actions>.monaco-action-bar,.monaco-editor .peekview-widget .head .peekview-actions>.monaco-action-bar>.actions-container{height:100%}.monaco-editor .peekview-widget>.body{border-top:1px solid;position:relative}.monaco-editor .peekview-widget .head .peekview-title .codicon{align-self:center;margin-right:4px}.monaco-editor .peekview-widget .monaco-list .monaco-list-row.focused .codicon{color:inherit!important}.monaco-editor{--vscode-editor-placeholder-foreground:var(--vscode-editorGhostText-foreground)}.monaco-editor .editorPlaceholder{overflow:hidden;position:absolute;text-overflow:ellipsis;top:0;text-wrap:nowrap;color:var(--vscode-editor-placeholder-foreground);pointer-events:none}.monaco-editor .rename-box{border-radius:4px;color:inherit;z-index:100}.monaco-editor .rename-box.preview{padding:4px 4px 0}.monaco-editor .rename-box .rename-input-with-button{border-radius:2px;padding:3px;width:calc(100% - 8px)}.monaco-editor .rename-box .rename-input{padding:0;width:calc(100% - 8px)}.monaco-editor .rename-box .rename-input:focus{outline:none}.monaco-editor .rename-box .rename-suggestions-button{align-items:center;background-color:transparent;border:none;border-radius:5px;cursor:pointer;display:flex;padding:3px}.monaco-editor .rename-box .rename-suggestions-button:hover{background-color:var(--vscode-toolbar-hoverBackground)}.monaco-editor .rename-box .rename-candidate-list-container .monaco-list-row{border-radius:2px}.monaco-editor .rename-box .rename-label{display:none;opacity:.8}.monaco-editor .rename-box.preview .rename-label{display:inherit}.monaco-editor .snippet-placeholder{background-color:var(--vscode-editor-snippetTabstopHighlightBackground,transparent);min-width:2px;outline-color:var(--vscode-editor-snippetTabstopHighlightBorder,transparent);outline-style:solid;outline-width:1px}.monaco-editor .finish-snippet-placeholder{background-color:var(--vscode-editor-snippetFinalTabstopHighlightBackground,transparent);outline-color:var(--vscode-editor-snippetFinalTabstopHighlightBorder,transparent);outline-style:solid;outline-width:1px}.monaco-editor .sticky-widget{overflow:hidden}.monaco-editor .sticky-widget-line-numbers{background-color:inherit;float:left}.monaco-editor .sticky-widget-lines-scrollable{background-color:inherit;display:inline-block;overflow:hidden;position:absolute;width:var(--vscode-editorStickyScroll-scrollableWidth)}.monaco-editor .sticky-widget-lines{background-color:inherit;position:absolute}.monaco-editor .sticky-line-content,.monaco-editor .sticky-line-number{background-color:inherit;color:var(--vscode-editorLineNumber-foreground);display:inline-block;position:absolute;white-space:nowrap}.monaco-editor .sticky-line-number .codicon-folding-collapsed,.monaco-editor .sticky-line-number .codicon-folding-expanded{float:right;transition:var(--vscode-editorStickyScroll-foldingOpacityTransition)}.monaco-editor .sticky-line-content{background-color:inherit;white-space:nowrap;width:var(--vscode-editorStickyScroll-scrollableWidth)}.monaco-editor .sticky-line-number-inner{display:inline-block;text-align:right}.monaco-editor .sticky-widget{border-bottom:1px solid var(--vscode-editorStickyScroll-border)}.monaco-editor .sticky-line-content:hover{background-color:var(--vscode-editorStickyScrollHover-background);cursor:pointer}.monaco-editor .sticky-widget{background-color:var(--vscode-editorStickyScroll-background);box-shadow:var(--vscode-editorStickyScroll-shadow) 0 4px 2px -2px;right:auto!important;width:100%;z-index:4}.monaco-editor .sticky-widget.peek{background-color:var(--vscode-peekViewEditorStickyScroll-background)}.monaco-editor .suggest-widget{border-radius:3px;display:flex;flex-direction:column;width:430px;z-index:40}.monaco-editor .suggest-widget.message{align-items:center;flex-direction:row}.monaco-editor .suggest-details,.monaco-editor .suggest-widget{background-color:var(--vscode-editorSuggestWidget-background);border-color:var(--vscode-editorSuggestWidget-border);border-style:solid;border-width:1px;flex:0 1 auto;width:100%}.monaco-editor.hc-black .suggest-details,.monaco-editor.hc-black .suggest-widget,.monaco-editor.hc-light .suggest-details,.monaco-editor.hc-light .suggest-widget{border-width:2px}.monaco-editor .suggest-widget .suggest-status-bar{border-top:1px solid var(--vscode-editorSuggestWidget-border);box-sizing:border-box;display:none;flex-flow:row nowrap;font-size:80%;justify-content:space-between;overflow:hidden;padding:0 4px;width:100%}.monaco-editor .suggest-widget.with-status-bar .suggest-status-bar{display:flex}.monaco-editor .suggest-widget .suggest-status-bar .left{padding-right:8px}.monaco-editor .suggest-widget.with-status-bar .suggest-status-bar .action-label{color:var(--vscode-editorSuggestWidgetStatus-foreground)}.monaco-editor .suggest-widget.with-status-bar .suggest-status-bar .action-item:not(:last-of-type) .action-label{margin-right:0}.monaco-editor .suggest-widget.with-status-bar .suggest-status-bar .action-item:not(:last-of-type) .action-label:after{content:", ";margin-right:.3em}.monaco-editor .suggest-widget.with-status-bar .monaco-list .monaco-list-row.focused.string-label>.contents>.main>.right>.readMore,.monaco-editor .suggest-widget.with-status-bar .monaco-list .monaco-list-row>.contents>.main>.right>.readMore{display:none}.monaco-editor .suggest-widget.with-status-bar:not(.docs-side) .monaco-list .monaco-list-row:hover>.contents>.main>.right.can-expand-details>.details-label{width:100%}.monaco-editor .suggest-widget>.message{padding-left:22px}.monaco-editor .suggest-widget>.tree{height:100%;width:100%}.monaco-editor .suggest-widget .monaco-list{user-select:none;-webkit-user-select:none}.monaco-editor .suggest-widget .monaco-list .monaco-list-row{background-position:2px 2px;background-repeat:no-repeat;-mox-box-sizing:border-box;box-sizing:border-box;cursor:pointer;display:flex;padding-right:10px;touch-action:none;white-space:nowrap}.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused{color:var(--vscode-editorSuggestWidget-selectedForeground)}.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused .codicon{color:var(--vscode-editorSuggestWidget-selectedIconForeground)}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents{flex:1;height:100%;overflow:hidden;padding-left:2px}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main{display:flex;justify-content:space-between;overflow:hidden;text-overflow:ellipsis;white-space:pre}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.left,.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.right{display:flex}.monaco-editor .suggest-widget .monaco-list .monaco-list-row:not(.focused)>.contents>.main .monaco-icon-label{color:var(--vscode-editorSuggestWidget-foreground)}.monaco-editor .suggest-widget:not(.frozen) .monaco-highlighted-label .highlight{font-weight:700}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main .monaco-highlighted-label .highlight{color:var(--vscode-editorSuggestWidget-highlightForeground)}.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused>.contents>.main .monaco-highlighted-label .highlight{color:var(--vscode-editorSuggestWidget-focusHighlightForeground)}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.header>.codicon-close,.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.right>.readMore:before{color:inherit;cursor:pointer;font-size:14px;opacity:1}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.header>.codicon-close{position:absolute;right:2px;top:6px}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.header>.codicon-close:hover,.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.right>.readMore:hover{opacity:1}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.right>.details-label{opacity:.7}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.left>.signature-label{opacity:.6;overflow:hidden;text-overflow:ellipsis}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.left>.qualifier-label{align-self:center;font-size:85%;line-height:normal;margin-left:12px;opacity:.4;overflow:hidden;text-overflow:ellipsis}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.right>.details-label{font-size:85%;margin-left:1.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.right>.details-label>.monaco-tokenized-source{display:inline}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.right>.details-label{display:none}.monaco-editor .suggest-widget .monaco-list .monaco-list-row:not(.string-label)>.contents>.main>.right>.details-label,.monaco-editor .suggest-widget.docs-side .monaco-list .monaco-list-row.focused:not(.string-label)>.contents>.main>.right>.details-label,.monaco-editor .suggest-widget:not(.shows-details) .monaco-list .monaco-list-row.focused>.contents>.main>.right>.details-label{display:inline}.monaco-editor .suggest-widget:not(.docs-side) .monaco-list .monaco-list-row.focused:hover>.contents>.main>.right.can-expand-details>.details-label{width:calc(100% - 26px)}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.left{flex-grow:1;flex-shrink:1;overflow:hidden}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.left>.monaco-icon-label{flex-shrink:0}.monaco-editor .suggest-widget .monaco-list .monaco-list-row:not(.string-label)>.contents>.main>.left>.monaco-icon-label{max-width:100%}.monaco-editor .suggest-widget .monaco-list .monaco-list-row.string-label>.contents>.main>.left>.monaco-icon-label{flex-shrink:1}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.right{flex-shrink:4;max-width:70%;overflow:hidden}.monaco-editor .suggest-widget .monaco-list .monaco-list-row>.contents>.main>.right>.readMore{display:inline-block;height:18px;position:absolute;right:10px;visibility:hidden;width:18px}.monaco-editor .suggest-widget.docs-side .monaco-list .monaco-list-row>.contents>.main>.right>.readMore{display:none!important}.monaco-editor .suggest-widget .monaco-list .monaco-list-row.string-label>.contents>.main>.right>.readMore{display:none}.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused.string-label>.contents>.main>.right>.readMore{display:inline-block}.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused:hover>.contents>.main>.right>.readMore{visibility:visible}.monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-icon-label.deprecated{opacity:.66;text-decoration:unset}.monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-icon-label.deprecated>.monaco-icon-label-container>.monaco-icon-name-container{text-decoration:line-through}.monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-icon-label:before{height:100%}.monaco-editor .suggest-widget .monaco-list .monaco-list-row .icon{background-position:50%;background-repeat:no-repeat;background-size:80%;display:block;height:16px;margin-left:2px;width:16px}.monaco-editor .suggest-widget .monaco-list .monaco-list-row .icon.hide{display:none}.monaco-editor .suggest-widget .monaco-list .monaco-list-row .suggest-icon{align-items:center;display:flex;margin-right:4px}.monaco-editor .suggest-widget.no-icons .monaco-list .monaco-list-row .icon,.monaco-editor .suggest-widget.no-icons .monaco-list .monaco-list-row .suggest-icon:before{display:none}.monaco-editor .suggest-widget .monaco-list .monaco-list-row .icon.customcolor .colorspan{border:.1em solid #000;display:inline-block;height:.7em;margin:0 0 0 .3em;width:.7em}.monaco-editor .suggest-details-container{z-index:41}.monaco-editor .suggest-details{color:var(--vscode-editorSuggestWidget-foreground);cursor:default;display:flex;flex-direction:column}.monaco-editor .suggest-details.focused{border-color:var(--vscode-focusBorder)}.monaco-editor .suggest-details a{color:var(--vscode-textLink-foreground)}.monaco-editor .suggest-details a:hover{color:var(--vscode-textLink-activeForeground)}.monaco-editor .suggest-details code{background-color:var(--vscode-textCodeBlock-background)}.monaco-editor .suggest-details.no-docs{display:none}.monaco-editor .suggest-details>.monaco-scrollable-element{flex:1}.monaco-editor .suggest-details>.monaco-scrollable-element>.body{box-sizing:border-box;height:100%;width:100%}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.header>.type{flex:2;margin:0 24px 0 0;opacity:.7;overflow:hidden;padding:4px 0 12px 5px;text-overflow:ellipsis;white-space:pre}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.header>.type.auto-wrap{white-space:normal;word-break:break-all}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.docs{margin:0;padding:4px 5px;white-space:pre-wrap}.monaco-editor .suggest-details.no-type>.monaco-scrollable-element>.body>.docs{margin-right:24px;overflow:hidden}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.docs.markdown-docs{min-height:calc(1rem + 8px);padding:0;white-space:normal}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.docs.markdown-docs>div,.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.docs.markdown-docs>span:not(:empty){padding:4px 5px}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.docs.markdown-docs>div>p:first-child{margin-top:0}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.docs.markdown-docs>div>p:last-child{margin-bottom:0}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.docs.markdown-docs .monaco-tokenized-source{white-space:pre}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.docs .code{white-space:pre-wrap;word-wrap:break-word}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>.docs.markdown-docs .codicon{vertical-align:sub}.monaco-editor .suggest-details>.monaco-scrollable-element>.body>p:empty{display:none}.monaco-editor .suggest-details code{border-radius:3px;padding:0 .4em}.monaco-editor .suggest-details ol,.monaco-editor .suggest-details ul{padding-left:20px}.monaco-editor .suggest-details p code{font-family:var(--monaco-monospace-font)}.monaco-editor .codicon.codicon-symbol-array,.monaco-workbench .codicon.codicon-symbol-array{color:var(--vscode-symbolIcon-arrayForeground)}.monaco-editor .codicon.codicon-symbol-boolean,.monaco-workbench .codicon.codicon-symbol-boolean{color:var(--vscode-symbolIcon-booleanForeground)}.monaco-editor .codicon.codicon-symbol-class,.monaco-workbench .codicon.codicon-symbol-class{color:var(--vscode-symbolIcon-classForeground)}.monaco-editor .codicon.codicon-symbol-method,.monaco-workbench .codicon.codicon-symbol-method{color:var(--vscode-symbolIcon-methodForeground)}.monaco-editor .codicon.codicon-symbol-color,.monaco-workbench .codicon.codicon-symbol-color{color:var(--vscode-symbolIcon-colorForeground)}.monaco-editor .codicon.codicon-symbol-constant,.monaco-workbench .codicon.codicon-symbol-constant{color:var(--vscode-symbolIcon-constantForeground)}.monaco-editor .codicon.codicon-symbol-constructor,.monaco-workbench .codicon.codicon-symbol-constructor{color:var(--vscode-symbolIcon-constructorForeground)}.monaco-editor .codicon.codicon-symbol-enum,.monaco-editor .codicon.codicon-symbol-value,.monaco-workbench .codicon.codicon-symbol-enum,.monaco-workbench .codicon.codicon-symbol-value{color:var(--vscode-symbolIcon-enumeratorForeground)}.monaco-editor .codicon.codicon-symbol-enum-member,.monaco-workbench .codicon.codicon-symbol-enum-member{color:var(--vscode-symbolIcon-enumeratorMemberForeground)}.monaco-editor .codicon.codicon-symbol-event,.monaco-workbench .codicon.codicon-symbol-event{color:var(--vscode-symbolIcon-eventForeground)}.monaco-editor .codicon.codicon-symbol-field,.monaco-workbench .codicon.codicon-symbol-field{color:var(--vscode-symbolIcon-fieldForeground)}.monaco-editor .codicon.codicon-symbol-file,.monaco-workbench .codicon.codicon-symbol-file{color:var(--vscode-symbolIcon-fileForeground)}.monaco-editor .codicon.codicon-symbol-folder,.monaco-workbench .codicon.codicon-symbol-folder{color:var(--vscode-symbolIcon-folderForeground)}.monaco-editor .codicon.codicon-symbol-function,.monaco-workbench .codicon.codicon-symbol-function{color:var(--vscode-symbolIcon-functionForeground)}.monaco-editor .codicon.codicon-symbol-interface,.monaco-workbench .codicon.codicon-symbol-interface{color:var(--vscode-symbolIcon-interfaceForeground)}.monaco-editor .codicon.codicon-symbol-key,.monaco-workbench .codicon.codicon-symbol-key{color:var(--vscode-symbolIcon-keyForeground)}.monaco-editor .codicon.codicon-symbol-keyword,.monaco-workbench .codicon.codicon-symbol-keyword{color:var(--vscode-symbolIcon-keywordForeground)}.monaco-editor .codicon.codicon-symbol-module,.monaco-workbench .codicon.codicon-symbol-module{color:var(--vscode-symbolIcon-moduleForeground)}.monaco-editor .codicon.codicon-symbol-namespace,.monaco-workbench .codicon.codicon-symbol-namespace{color:var(--vscode-symbolIcon-namespaceForeground)}.monaco-editor .codicon.codicon-symbol-null,.monaco-workbench .codicon.codicon-symbol-null{color:var(--vscode-symbolIcon-nullForeground)}.monaco-editor .codicon.codicon-symbol-number,.monaco-workbench .codicon.codicon-symbol-number{color:var(--vscode-symbolIcon-numberForeground)}.monaco-editor .codicon.codicon-symbol-object,.monaco-workbench .codicon.codicon-symbol-object{color:var(--vscode-symbolIcon-objectForeground)}.monaco-editor .codicon.codicon-symbol-operator,.monaco-workbench .codicon.codicon-symbol-operator{color:var(--vscode-symbolIcon-operatorForeground)}.monaco-editor .codicon.codicon-symbol-package,.monaco-workbench .codicon.codicon-symbol-package{color:var(--vscode-symbolIcon-packageForeground)}.monaco-editor .codicon.codicon-symbol-property,.monaco-workbench .codicon.codicon-symbol-property{color:var(--vscode-symbolIcon-propertyForeground)}.monaco-editor .codicon.codicon-symbol-reference,.monaco-workbench .codicon.codicon-symbol-reference{color:var(--vscode-symbolIcon-referenceForeground)}.monaco-editor .codicon.codicon-symbol-snippet,.monaco-workbench .codicon.codicon-symbol-snippet{color:var(--vscode-symbolIcon-snippetForeground)}.monaco-editor .codicon.codicon-symbol-string,.monaco-workbench .codicon.codicon-symbol-string{color:var(--vscode-symbolIcon-stringForeground)}.monaco-editor .codicon.codicon-symbol-struct,.monaco-workbench .codicon.codicon-symbol-struct{color:var(--vscode-symbolIcon-structForeground)}.monaco-editor .codicon.codicon-symbol-text,.monaco-workbench .codicon.codicon-symbol-text{color:var(--vscode-symbolIcon-textForeground)}.monaco-editor .codicon.codicon-symbol-type-parameter,.monaco-workbench .codicon.codicon-symbol-type-parameter{color:var(--vscode-symbolIcon-typeParameterForeground)}.monaco-editor .codicon.codicon-symbol-unit,.monaco-workbench .codicon.codicon-symbol-unit{color:var(--vscode-symbolIcon-unitForeground)}.monaco-editor .codicon.codicon-symbol-variable,.monaco-workbench .codicon.codicon-symbol-variable{color:var(--vscode-symbolIcon-variableForeground)}.editor-banner{background:var(--vscode-banner-background);box-sizing:border-box;cursor:default;display:flex;font-size:12px;height:26px;overflow:visible;width:100%}.editor-banner .icon-container{align-items:center;display:flex;flex-shrink:0;padding:0 6px 0 10px}.editor-banner .icon-container.custom-icon{background-position:50%;background-repeat:no-repeat;background-size:16px;margin:0 6px 0 10px;padding:0;width:16px}.editor-banner .message-container{align-items:center;display:flex;line-height:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.editor-banner .message-container p{margin-block-end:0;margin-block-start:0}.editor-banner .message-actions-container{flex-grow:1;flex-shrink:0;line-height:26px;margin:0 4px}.editor-banner .message-actions-container a.monaco-button{margin:2px 8px;padding:0 12px;width:inherit}.editor-banner .message-actions-container a{margin-left:12px;padding:3px;text-decoration:underline}.editor-banner .action-container{padding:0 10px 0 6px}.editor-banner{background-color:var(--vscode-banner-background)}.editor-banner,.editor-banner .action-container .codicon,.editor-banner .message-actions-container .monaco-link{color:var(--vscode-banner-foreground)}.editor-banner .icon-container .codicon{color:var(--vscode-banner-iconForeground)}.monaco-editor .unicode-highlight{background-color:var(--vscode-editorUnicodeHighlight-background);border:1px solid var(--vscode-editorUnicodeHighlight-border);box-sizing:border-box}.monaco-editor .focused .selectionHighlight{background-color:var(--vscode-editor-selectionHighlightBackground);border:1px solid var(--vscode-editor-selectionHighlightBorder);box-sizing:border-box}.monaco-editor.hc-black .focused .selectionHighlight,.monaco-editor.hc-light .focused .selectionHighlight{border-style:dotted}.monaco-editor .wordHighlight{background-color:var(--vscode-editor-wordHighlightBackground);border:1px solid var(--vscode-editor-wordHighlightBorder);box-sizing:border-box}.monaco-editor.hc-black .wordHighlight,.monaco-editor.hc-light .wordHighlight{border-style:dotted}.monaco-editor .wordHighlightStrong{background-color:var(--vscode-editor-wordHighlightStrongBackground);border:1px solid var(--vscode-editor-wordHighlightStrongBorder);box-sizing:border-box}.monaco-editor.hc-black .wordHighlightStrong,.monaco-editor.hc-light .wordHighlightStrong{border-style:dotted}.monaco-editor .wordHighlightText{background-color:var(--vscode-editor-wordHighlightTextBackground);border:1px solid var(--vscode-editor-wordHighlightTextBorder);box-sizing:border-box}.monaco-editor.hc-black .wordHighlightText,.monaco-editor.hc-light .wordHighlightText{border-style:dotted}.monaco-editor .zone-widget{position:absolute;z-index:10}.monaco-editor .zone-widget .zone-widget-container{border-bottom-style:solid;border-bottom-width:0;border-top-style:solid;border-top-width:0;position:relative}.monaco-editor .iPadShowKeyboard{background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MyIgaGVpZ2h0PSIzNiIgZmlsbD0ibm9uZSI+PGcgY2xpcC1wYXRoPSJ1cmwoI2EpIj48cGF0aCBmaWxsPSIjNDI0MjQyIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik00OC4wMzYgNC4wMUg0LjAwOFYzMi4wM2g0NC4wMjh6TTQuMDA4LjAwOEE0LjAwMyA0LjAwMyAwIDAgMCAuMDA1IDQuMDFWMzIuMDNhNC4wMDMgNC4wMDMgMCAwIDAgNC4wMDMgNC4wMDJoNDQuMDI4YTQuMDAzIDQuMDAzIDAgMCAwIDQuMDAzLTQuMDAyVjQuMDFBNC4wMDMgNC4wMDMgMCAwIDAgNDguMDM2LjAwOHpNOC4wMSA4LjAxM2g0LjAwM3Y0LjAwM0g4LjAxem0xMi4wMDggMGgtNC4wMDJ2NC4wMDNoNC4wMDJ6bTQuMDAzIDBoNC4wMDJ2NC4wMDNoLTQuMDAyem0xMi4wMDggMGgtNC4wMDN2NC4wMDNoNC4wMDN6bTQuMDAyIDBoNC4wMDN2NC4wMDNINDAuMDN6bS0yNC4wMTUgOC4wMDVIOC4wMXY0LjAwM2g4LjAwNnptNC4wMDIgMGg0LjAwM3Y0LjAwM2gtNC4wMDN6bTEyLjAwOCAwaC00LjAwM3Y0LjAwM2g0LjAwM3ptMTIuMDA4IDB2NC4wMDNoLTguMDA1di00LjAwM3ptLTMyLjAyMSA4LjAwNUg4LjAxdjQuMDAzaDQuMDAzem00LjAwMyAwaDIwLjAxM3Y0LjAwM0gxNi4wMTZ6bTI4LjAxOCAwSDQwLjAzdjQuMDAzaDQuMDAzeiIgY2xpcC1ydWxlPSJldmVub2RkIi8+PC9nPjxkZWZzPjxjbGlwUGF0aCBpZD0iYSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg1M3YzNkgweiIvPjwvY2xpcFBhdGg+PC9kZWZzPjwvc3ZnPg==) 50% no-repeat;border:4px solid #f6f6f6;border-radius:4px;height:36px;margin:0;min-height:0;min-width:0;overflow:hidden;padding:0;position:absolute;resize:none;width:58px}.monaco-editor.vs-dark .iPadShowKeyboard{background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MyIgaGVpZ2h0PSIzNiIgZmlsbD0ibm9uZSI+PGcgY2xpcC1wYXRoPSJ1cmwoI2EpIj48cGF0aCBmaWxsPSIjQzVDNUM1IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik00OC4wMzYgNC4wMUg0LjAwOFYzMi4wM2g0NC4wMjh6TTQuMDA4LjAwOEE0LjAwMyA0LjAwMyAwIDAgMCAuMDA1IDQuMDFWMzIuMDNhNC4wMDMgNC4wMDMgMCAwIDAgNC4wMDMgNC4wMDJoNDQuMDI4YTQuMDAzIDQuMDAzIDAgMCAwIDQuMDAzLTQuMDAyVjQuMDFBNC4wMDMgNC4wMDMgMCAwIDAgNDguMDM2LjAwOHpNOC4wMSA4LjAxM2g0LjAwM3Y0LjAwM0g4LjAxem0xMi4wMDggMGgtNC4wMDJ2NC4wMDNoNC4wMDJ6bTQuMDAzIDBoNC4wMDJ2NC4wMDNoLTQuMDAyem0xMi4wMDggMGgtNC4wMDN2NC4wMDNoNC4wMDN6bTQuMDAyIDBoNC4wMDN2NC4wMDNINDAuMDN6bS0yNC4wMTUgOC4wMDVIOC4wMXY0LjAwM2g4LjAwNnptNC4wMDIgMGg0LjAwM3Y0LjAwM2gtNC4wMDN6bTEyLjAwOCAwaC00LjAwM3Y0LjAwM2g0LjAwM3ptMTIuMDA4IDB2NC4wMDNoLTguMDA1di00LjAwM3ptLTMyLjAyMSA4LjAwNUg4LjAxdjQuMDAzaDQuMDAzem00LjAwMyAwaDIwLjAxM3Y0LjAwM0gxNi4wMTZ6bTI4LjAxOCAwSDQwLjAzdjQuMDAzaDQuMDAzeiIgY2xpcC1ydWxlPSJldmVub2RkIi8+PC9nPjxkZWZzPjxjbGlwUGF0aCBpZD0iYSI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg1M3YzNkgweiIvPjwvY2xpcFBhdGg+PC9kZWZzPjwvc3ZnPg==) 50% no-repeat;border:4px solid #252526}.monaco-editor .tokens-inspect-widget{background-color:var(--vscode-editorHoverWidget-background);border:1px solid var(--vscode-editorHoverWidget-border);color:var(--vscode-editorHoverWidget-foreground);padding:10px;user-select:text;-webkit-user-select:text;z-index:50}.monaco-editor.hc-black .tokens-inspect-widget,.monaco-editor.hc-light .tokens-inspect-widget{border-width:2px}.monaco-editor .tokens-inspect-widget .tokens-inspect-separator{background-color:var(--vscode-editorHoverWidget-border);border:0;height:1px}.monaco-editor .tokens-inspect-widget .tm-token{font-family:var(--monaco-monospace-font)}.monaco-editor .tokens-inspect-widget .tm-token-length{float:right;font-size:60%;font-weight:400}.monaco-editor .tokens-inspect-widget .tm-metadata-table{width:100%}.monaco-editor .tokens-inspect-widget .tm-metadata-value{font-family:var(--monaco-monospace-font);text-align:right}.monaco-editor .tokens-inspect-widget .tm-token-type{font-family:var(--monaco-monospace-font)}.quick-input-widget{font-size:13px}.quick-input-widget .monaco-highlighted-label .highlight{color:#0066bf}.vs .quick-input-widget .monaco-list-row.focused .monaco-highlighted-label .highlight{color:#9dddff}.vs-dark .quick-input-widget .monaco-highlighted-label .highlight{color:#0097fb}.hc-black .quick-input-widget .monaco-highlighted-label .highlight{color:#f38518}.hc-light .quick-input-widget .monaco-highlighted-label .highlight{color:#0f4a85}.monaco-keybinding>.monaco-keybinding-key{background-color:hsla(0,0%,87%,.4);border:1px solid hsla(0,0%,80%,.4);border-bottom-color:hsla(0,0%,73%,.4);box-shadow:inset 0 -1px 0 hsla(0,0%,73%,.4);color:#555}.hc-black .monaco-keybinding>.monaco-keybinding-key{background-color:transparent;border:1px solid #6fc3df;box-shadow:none;color:#fff}.hc-light .monaco-keybinding>.monaco-keybinding-key{background-color:transparent;border:1px solid #0f4a85;box-shadow:none;color:#292929}.vs-dark .monaco-keybinding>.monaco-keybinding-key{background-color:hsla(0,0%,50%,.17);border:1px solid rgba(51,51,51,.6);border-bottom-color:rgba(68,68,68,.6);box-shadow:inset 0 -1px 0 rgba(68,68,68,.6);color:#ccc}.monaco-editor{font-family:-apple-system,BlinkMacSystemFont,Segoe WPC,Segoe UI,HelveticaNeue-Light,system-ui,Ubuntu,Droid Sans,sans-serif;--monaco-monospace-font:"SF Mono",Monaco,Menlo,Consolas,"Ubuntu Mono","Liberation Mono","DejaVu Sans Mono","Courier New",monospace}.monaco-editor.hc-black .monaco-menu .monaco-action-bar.vertical .action-menu-item:focus .action-label,.monaco-editor.hc-light .monaco-menu .monaco-action-bar.vertical .action-menu-item:focus .action-label,.monaco-editor.vs-dark .monaco-menu .monaco-action-bar.vertical .action-menu-item:focus .action-label,.monaco-menu .monaco-action-bar.vertical .action-item .action-menu-item:focus .action-label{stroke-width:1.2px}.monaco-hover p{margin:0}.monaco-aria-container{height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute!important;top:0;width:1px;clip:rect(1px,1px,1px,1px);clip-path:inset(50%)}.monaco-diff-editor .synthetic-focus,.monaco-diff-editor [tabindex="-1"]:focus,.monaco-diff-editor [tabindex="0"]:focus,.monaco-diff-editor button:focus,.monaco-diff-editor input[type=button]:focus,.monaco-diff-editor input[type=checkbox]:focus,.monaco-diff-editor input[type=search]:focus,.monaco-diff-editor input[type=text]:focus,.monaco-diff-editor select:focus,.monaco-diff-editor textarea:focus,.monaco-editor{opacity:1;outline-color:var(--vscode-focusBorder);outline-offset:-1px;outline-style:solid;outline-width:1px}.action-widget{background-color:var(--vscode-editorActionList-background);border:1px solid var(--vscode-editorWidget-border)!important;border-radius:0;border-radius:5px;box-shadow:0 2px 8px var(--vscode-widget-shadow);color:var(--vscode-editorActionList-foreground);display:block;font-size:13px;max-width:80vw;min-width:160px;padding:4px;width:100%;z-index:40}.context-view-block{z-index:-1}.context-view-block,.context-view-pointerBlock{cursor:auto;height:100%;left:0;position:fixed;top:0;width:100%}.context-view-pointerBlock{z-index:2}.action-widget .monaco-list{border:0!important;user-select:none;-webkit-user-select:none}.action-widget .monaco-list:focus:before{outline:0!important}.action-widget .monaco-list .monaco-scrollable-element{overflow:visible}.action-widget .monaco-list .monaco-list-row{border-radius:4px;cursor:pointer;padding:0 10px;touch-action:none;white-space:nowrap;width:100%}.action-widget .monaco-list .monaco-list-row.action.focused:not(.option-disabled){background-color:var(--vscode-editorActionList-focusBackground)!important;color:var(--vscode-editorActionList-focusForeground);outline:1px solid var(--vscode-menu-selectionBorder,transparent);outline-offset:-1px}.action-widget .monaco-list-row.group-header{color:var(--vscode-descriptionForeground)!important;font-size:12px;font-weight:600}.action-widget .monaco-list-row.group-header:not(:first-of-type){margin-top:2px}.action-widget .monaco-list .group-header,.action-widget .monaco-list .option-disabled,.action-widget .monaco-list .option-disabled .focused,.action-widget .monaco-list .option-disabled .focused:before,.action-widget .monaco-list .option-disabled:before{cursor:default!important;-webkit-touch-callout:none;background-color:transparent!important;outline:0 solid!important;-webkit-user-select:none;user-select:none}.action-widget .monaco-list-row.action{align-items:center;display:flex;gap:8px}.action-widget .monaco-list-row.action.option-disabled,.action-widget .monaco-list-row.action.option-disabled .codicon,.action-widget .monaco-list:focus .monaco-list-row.focused.action.option-disabled,.action-widget .monaco-list:not(.drop-target):not(.dragging) .monaco-list-row:hover:not(.selected):not(.focused).option-disabled{color:var(--vscode-disabledForeground)}.action-widget .monaco-list-row.action:not(.option-disabled) .codicon{color:inherit}.action-widget .monaco-list-row.action .title{flex:1;overflow:hidden;text-overflow:ellipsis}.action-widget .monaco-list-row.action .monaco-keybinding>.monaco-keybinding-key{background-color:var(--vscode-keybindingLabel-background);border-color:var(--vscode-keybindingLabel-border);border-bottom-color:var(--vscode-keybindingLabel-bottomBorder);border-radius:3px;border-style:solid;border-width:1px;box-shadow:inset 0 -1px 0 var(--vscode-widget-shadow);color:var(--vscode-keybindingLabel-foreground)}.action-widget .action-widget-action-bar{background-color:var(--vscode-editorActionList-background);border-top:1px solid var(--vscode-editorHoverWidget-border);margin-top:2px}.action-widget .action-widget-action-bar:before{content:"";display:block;width:100%}.action-widget .action-widget-action-bar .actions-container{padding:3px 8px 0}.action-widget-action-bar .action-label{color:var(--vscode-textLink-activeForeground);font-size:12px;line-height:22px;padding:0;pointer-events:all}.action-widget-action-bar .action-item{margin-right:16px;pointer-events:none}.action-widget-action-bar .action-label:hover{background-color:transparent!important}.monaco-action-bar .actions-container.highlight-toggled .action-label.checked{background:var(--vscode-actionBar-toggledBackground)!important}.monaco-action-bar .action-item.menu-entry .action-label.icon{background-position:50%;background-repeat:no-repeat;background-size:16px;height:16px;width:16px}.monaco-action-bar .action-item.menu-entry.text-only .action-label{border-radius:2px;color:var(--vscode-descriptionForeground);overflow:hidden}.monaco-action-bar .action-item.menu-entry.text-only.use-comma:not(:last-of-type) .action-label:after{content:", "}.monaco-action-bar .action-item.menu-entry.text-only+.action-item:not(.text-only)>.monaco-dropdown .action-label{color:var(--vscode-descriptionForeground)}.monaco-dropdown-with-default{border-radius:5px;display:flex!important;flex-direction:row}.monaco-dropdown-with-default>.action-container>.action-label{margin-right:0}.monaco-dropdown-with-default>.action-container.menu-entry>.action-label.icon{background-position:50%;background-repeat:no-repeat;background-size:16px;height:16px;width:16px}.monaco-dropdown-with-default:hover{background-color:var(--vscode-toolbar-hoverBackground)}.monaco-dropdown-with-default>.dropdown-action-container>.monaco-dropdown>.dropdown-label .codicon[class*=codicon-]{font-size:12px;line-height:16px;margin-left:-3px;padding-left:0;padding-right:0}.monaco-dropdown-with-default>.dropdown-action-container>.monaco-dropdown>.dropdown-label>.action-label{background-position:50%;background-repeat:no-repeat;background-size:16px;display:block}.monaco-link{color:var(--vscode-textLink-foreground)}.monaco-link:hover{color:var(--vscode-textLink-activeForeground)}.quick-input-widget{left:50%;margin-left:-300px;position:absolute;width:600px;z-index:2550;-webkit-app-region:no-drag;border-radius:6px}.quick-input-titlebar{align-items:center;border-top-left-radius:5px;border-top-right-radius:5px;display:flex}.quick-input-left-action-bar{display:flex;flex:1;margin-left:4px}.quick-input-inline-action-bar{margin:2px 0 0 5px}.quick-input-title{overflow:hidden;padding:3px 0;text-align:center;text-overflow:ellipsis}.quick-input-right-action-bar{display:flex;flex:1;margin-right:4px}.quick-input-right-action-bar>.actions-container{justify-content:flex-end}.quick-input-titlebar .monaco-action-bar .action-label.codicon{background-position:50%;background-repeat:no-repeat;padding:2px}.quick-input-description{margin:6px 6px 6px 11px}.quick-input-header .quick-input-description{flex:1;margin:4px 2px}.quick-input-header{display:flex;padding:8px 6px 2px}.quick-input-widget.hidden-input .quick-input-header{margin-bottom:0;padding:0}.quick-input-and-message{display:flex;flex-direction:column;flex-grow:1;min-width:0;position:relative}.quick-input-check-all{align-self:center;margin:0}.quick-input-filter{display:flex;flex-grow:1;position:relative}.quick-input-box{flex-grow:1}.quick-input-widget.show-checkboxes .quick-input-box,.quick-input-widget.show-checkboxes .quick-input-message{margin-left:5px}.quick-input-visible-count{left:-10000px;position:absolute}.quick-input-count{align-items:center;align-self:center;display:flex;position:absolute;right:4px}.quick-input-count .monaco-count-badge{border-radius:2px;line-height:normal;min-height:auto;padding:2px 4px;vertical-align:middle}.quick-input-action{margin-left:6px}.quick-input-action .monaco-text-button{align-items:center;display:flex;font-size:11px;height:25px;padding:0 6px}.quick-input-message{margin-top:-1px;overflow-wrap:break-word;padding:5px}.quick-input-message>.codicon{margin:0 .2em;vertical-align:text-bottom}.quick-input-message a{color:inherit}.quick-input-progress.monaco-progress-container{position:relative}.quick-input-list{line-height:22px}.quick-input-widget.hidden-input .quick-input-list{margin-top:4px;padding-bottom:4px}.quick-input-list .monaco-list{max-height:440px;overflow:hidden;padding-bottom:5px}.quick-input-list .monaco-scrollable-element{padding:0 5px}.quick-input-list .quick-input-list-entry{box-sizing:border-box;display:flex;overflow:hidden;padding:0 6px}.quick-input-list .quick-input-list-entry.quick-input-list-separator-border{border-top-style:solid;border-top-width:1px}.quick-input-list .monaco-list-row{border-radius:3px}.quick-input-list .monaco-list-row[data-index="0"] .quick-input-list-entry.quick-input-list-separator-border{border-top-style:none}.quick-input-list .quick-input-list-label{display:flex;flex:1;height:100%;overflow:hidden}.quick-input-list .quick-input-list-checkbox{align-self:center;margin:0}.quick-input-list .quick-input-list-icon{align-items:center;background-position:0;background-repeat:no-repeat;background-size:16px;display:flex;height:22px;justify-content:center;padding-right:6px;width:16px}.quick-input-list .quick-input-list-rows{display:flex;flex:1;flex-direction:column;height:100%;margin-left:5px;overflow:hidden;text-overflow:ellipsis}.quick-input-widget.show-checkboxes .quick-input-list .quick-input-list-rows{margin-left:10px}.quick-input-widget .quick-input-list .quick-input-list-checkbox{display:none}.quick-input-widget.show-checkboxes .quick-input-list .quick-input-list-checkbox{display:inline}.quick-input-list .quick-input-list-rows>.quick-input-list-row{align-items:center;display:flex}.quick-input-list .quick-input-list-rows>.quick-input-list-row .monaco-icon-label,.quick-input-list .quick-input-list-rows>.quick-input-list-row .monaco-icon-label .monaco-icon-label-container>.monaco-icon-name-container{flex:1}.quick-input-list .quick-input-list-rows>.quick-input-list-row .codicon[class*=codicon-]{vertical-align:text-bottom}.quick-input-list .quick-input-list-rows .monaco-highlighted-label>span{opacity:1}.quick-input-list .quick-input-list-entry .quick-input-list-entry-keybinding{margin-right:8px}.quick-input-list .quick-input-list-label-meta{line-height:normal;opacity:.7;overflow:hidden;text-overflow:ellipsis}.quick-input-list .monaco-list .monaco-list-row .monaco-highlighted-label .highlight{background-color:unset;color:var(--vscode-list-highlightForeground)!important;font-weight:700}.quick-input-list .monaco-list .monaco-list-row.focused .monaco-highlighted-label .highlight{color:var(--vscode-list-focusHighlightForeground)!important}.quick-input-list .quick-input-list-entry .quick-input-list-separator{margin-right:4px}.quick-input-list .quick-input-list-entry-action-bar{display:flex;flex:0;overflow:visible}.quick-input-list .quick-input-list-entry-action-bar .action-label{display:none}.quick-input-list .quick-input-list-entry-action-bar .action-label.codicon{margin-right:4px;padding:2px}.quick-input-list .quick-input-list-entry-action-bar{margin-right:4px;margin-top:1px}.quick-input-list .monaco-list-row.focused .quick-input-list-entry-action-bar .action-label,.quick-input-list .monaco-list-row.passive-focused .quick-input-list-entry-action-bar .action-label,.quick-input-list .quick-input-list-entry .quick-input-list-entry-action-bar .action-label.always-visible,.quick-input-list .quick-input-list-entry.focus-inside .quick-input-list-entry-action-bar .action-label,.quick-input-list .quick-input-list-entry:hover .quick-input-list-entry-action-bar .action-label{display:flex}.quick-input-list .monaco-list-row.focused .monaco-keybinding-key,.quick-input-list .monaco-list-row.focused .quick-input-list-entry .quick-input-list-separator{color:inherit}.quick-input-list .monaco-list-row.focused .monaco-keybinding-key{background:none}.quick-input-list .quick-input-list-separator-as-item{font-size:12px;padding:4px 6px}.quick-input-list .quick-input-list-separator-as-item .label-name{font-weight:600}.quick-input-list .quick-input-list-separator-as-item .label-description{opacity:1!important}.quick-input-list .monaco-tree-sticky-row .quick-input-list-entry.quick-input-list-separator-as-item.quick-input-list-separator-border{border-top-style:none}.quick-input-list .monaco-tree-sticky-row{padding:0 5px}.quick-input-list .monaco-tl-twistie{display:none!important}.extension-editor .codicon.codicon-error,.extensions-viewlet>.extensions .codicon.codicon-error,.markers-panel .marker-icon .codicon.codicon-error,.markers-panel .marker-icon.error,.monaco-editor .zone-widget .codicon.codicon-error,.preferences-editor .codicon.codicon-error,.text-search-provider-messages .providerMessage .codicon.codicon-error{color:var(--vscode-problemsErrorIcon-foreground)}.extension-editor .codicon.codicon-warning,.extensions-viewlet>.extensions .codicon.codicon-warning,.markers-panel .marker-icon .codicon.codicon-warning,.markers-panel .marker-icon.warning,.monaco-editor .zone-widget .codicon.codicon-warning,.preferences-editor .codicon.codicon-warning,.text-search-provider-messages .providerMessage .codicon.codicon-warning{color:var(--vscode-problemsWarningIcon-foreground)}.extension-editor .codicon.codicon-info,.extensions-viewlet>.extensions .codicon.codicon-info,.markers-panel .marker-icon .codicon.codicon-info,.markers-panel .marker-icon.info,.monaco-editor .zone-widget .codicon.codicon-info,.preferences-editor .codicon.codicon-info,.text-search-provider-messages .providerMessage .codicon.codicon-info{color:var(--vscode-problemsInfoIcon-foreground)}/*$vite$:1*/</style>
 </head>
 
-<body data-uncommentable>
+<body data-uncommentable data-waiting>
 	<div class="side">
 		<button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps long lines" aria-label="Settings"><span class="icon"></span></button>
 		<nav class="rail" aria-label="Cards">
@@ -7414,40 +7872,46 @@ summary .title {
 		<dialog id="settings" class="layer rounded" aria-labelledby="settings-title" closedby="any">
 			<form name="settings">
 				<h3 id="settings-title">Settings</h3>
+				<h4 class="section description font-smaller-2">Page</h4>
 				<section class="option">
 					<h4 class="title">Appearance</h4>
 					<span class="definition description font-smaller-2">The theme of the page. Flat puts everything on one surface with lines between questions, Cards gives each question its own card.</span>
 					<select name="look" class="value depth rounded with-padding" aria-label="Appearance"><option value="line">Flat</option><option value="panel">Cards</option></select>
 				</section>
 				<section class="option">
-					<h4 class="title">Space around code</h4>
-					<span class="definition description font-smaller-2">The gap above and below code and output. Outside keeps the dark block close to its lines, Inside makes the dark block taller.</span>
-					<select name="space" class="value depth rounded with-padding" aria-label="Space around code"><option value="outside">Outside</option><option value="inside">Inside</option></select>
+					<h4 class="title">Descriptions</h4>
+					<span class="definition description font-smaller-2">Every small sentence that explains a question, an answer, a recommendation, a row or a cell. On hover shows it when you point at that part, hold a finger on it or reach it with Tab.</span>
+					<select name="describe" class="value depth rounded with-padding" aria-label="Descriptions"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
 				</section>
-				<section class="option">
-					<h4 class="title">Answer descriptions</h4>
-					<span class="definition description font-smaller-2">The grey sentence under each answer's title. On hover shows it when you point at the answer.</span>
-					<select name="describe" class="value depth rounded with-padding" aria-label="Answer descriptions"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
-				</section>
-				<section class="option">
-					<h4 class="title">Recommendation reasons</h4>
-					<span class="definition description font-smaller-2">The blue sentence after the word Recommended. On hover shows it when you point at that word.</span>
-					<select name="why" class="value depth rounded with-padding" aria-label="Recommendation reasons"><option value="show">Shown</option><option value="hover">On hover</option><option value="hide">Hidden</option></select>
-				</section>
-				<section class="option">
-					<h4 class="title">Close answered questions</h4>
-					<span class="definition description font-smaller-2">A question closes as soon as you pick its answer. Click the question to open it again.</span>
-					<input id="toggle-fold" name="fold" type="checkbox" hidden>
-					<label for="toggle-fold" role="checkbox" class="value toggle depth" aria-label="Close answered questions"><span class="knob layer"></span></label>
-				</section>
+				<h4 class="section description font-smaller-2">Code</h4>
 				<section class="option">
 					<h4 class="title">Wrap long lines</h4>
 					<span class="definition description font-smaller-2">Long lines of code and output continue below instead of scrolling sideways, but equal lines no longer stand side by side. Press <kbd>Alt</kbd>+<kbd>Z</kbd> to switch it.</span>
 					<input id="toggle-wrap" name="wrap" type="checkbox" hidden>
 					<label for="toggle-wrap" role="checkbox" class="value toggle depth" aria-label="Wrap long lines"><span class="knob layer"></span></label>
 				</section>
+				<h4 class="section description font-smaller-2">Answers</h4>
+				<section class="option">
+					<h4 class="title">Close answered questions</h4>
+					<span class="definition description font-smaller-2">A question closes as soon as you pick its answer. Click the question to open it again.</span>
+					<input id="toggle-fold" name="fold" type="checkbox" hidden>
+					<label for="toggle-fold" role="checkbox" class="value toggle depth" aria-label="Close answered questions"><span class="knob layer"></span></label>
+				</section>
 			</form>
 		</dialog>
+		<dialog id="reopen" class="pop-up layer rounded" aria-labelledby="reopen-title" closedby="any">
+			<div class="container flex column with-gap with-padding large-padding">
+				<form method="dialog" class="contents">
+					<h3 id="reopen-title">Reopen question <span id="reopen-number"></span>?</h3>
+					<p class="description">It leaves its round and goes back to the open questions, where you can change its answer.</p>
+					<footer class="flex with-gap">
+						<button type="submit" value="cancel" class="depth rounded with-padding" autofocus>Cancel</button>
+						<button type="submit" value="reopen" class="depth rounded warn with-padding">Reopen</button>
+					</footer>
+				</form>
+			</div>
+		</dialog>
+		<p id="hint" class="rounded with-padding font-smaller-2" role="tooltip" popover="hint"></p>
 		<div id="shared"></div>
 	</main>
 	<script type="application/json" id="cards">
@@ -7701,7 +8165,7 @@ summary .title {
     {"number":9,"problem":"How should a card be laid out?","letter":"A","answer":"One column per answer with Now first, one row per difference"},
     {"number":10,"problem":"How should code be shown?","letter":"A","answer":"As one VS Code diff strip in a VS Code theme"},
     {"number":11,"problem":"How many answers may a card hold?","letter":"A","answer":"Every real one; the columns scroll sideways when they do not fit"},
-    {"number":12,"problem":"How should questions be grouped on the page?","letter":"A","answer":"By topic in the left rail, with the solved ones folded at the end"}
+    {"number":12,"problem":"How should questions be grouped on the page?","letter":"A","answer":"By topic in the left rail, with the solved ones after a line"}
   ]
 }
 	</script>

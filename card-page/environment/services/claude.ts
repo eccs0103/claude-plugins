@@ -23,8 +23,13 @@ export interface ClaudeQuery {
 	docs: ClaudeSnapshot[];
 }
 
+export interface ClaudeQueryListener {
+	(query: ClaudeQuery): void;
+}
+
 export interface ClaudeCollection {
 	get(): Promise<ClaudeQuery>;
+	onSnapshot(listener: ClaudeQueryListener): void;
 }
 
 export interface ClaudeDatabase {

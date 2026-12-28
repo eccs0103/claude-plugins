@@ -16,8 +16,15 @@ export class CellView {
 		this.#row = row;
 		this.#letter = letter;
 		const element = this.#build();
-		element.append(Markup.create("div", "say description font-smaller-2", row.say(letter)));
+		element.append(this.#buildSay());
 		this.#element = element;
+	}
+
+	#buildSay(): HTMLDivElement {
+		const divSay = Markup.create("div", "say description font-smaller-2", null);
+		const text = this.#row.say(this.#letter);
+		if (text !== String.empty) divSay.append(Markup.create("span", null, text), Markup.question(text));
+		return divSay;
 	}
 
 	#build(): HTMLElement {
@@ -38,7 +45,8 @@ export class CellView {
 	}
 
 	#buildResult(): HTMLElement {
-		const divCell = Markup.create("div", null, null);
+		const divCell = Markup.create("div", "result", null);
+		divCell.classList.toggle("live", this.#row.live);
 		divCell.setHTMLUnsafe(this.text);
 		return divCell;
 	}
@@ -89,10 +97,27 @@ export class CellView {
 export class RowView {
 	#row: Row;
 	#cells: readonly CellView[];
+	#divLabel: HTMLDivElement;
 
 	constructor(row: Row, letters: readonly string[]) {
 		this.#row = row;
 		this.#cells = letters.map(letter => new CellView(row, letter));
+		this.#divLabel = this.#buildLabel(row);
+	}
+
+	#buildLabel({ label, detail, live }: Row): HTMLDivElement {
+		const divLabel = Markup.create("div", "l font-smaller-2", null);
+		const divText = Markup.create("div", "text", label);
+		if (detail !== null) divText.append(Markup.question(detail), Markup.create("div", "detail description", detail));
+		if (live) divText.append(this.#mark());
+		divLabel.append(divText);
+		return divLabel;
+	}
+
+	#mark(): HTMLDivElement {
+		const divMark = Markup.create("div", "mark-live highlight", null);
+		divMark.append(Markup.create("span", "icon in-line", null), "Live, try it");
+		return divMark;
 	}
 
 	get language(): string {
@@ -103,13 +128,8 @@ export class RowView {
 		return this.#cells;
 	}
 
-	label(): HTMLElement {
-		const { label, detail } = this.#row;
-		const divLabel = Markup.create("div", "l font-smaller-2", null);
-		const divText = Markup.create("div", "text", label);
-		if (detail !== null) divText.append(Markup.create("div", "detail description", detail));
-		divLabel.append(divText);
-		return divLabel;
+	get label(): HTMLElement {
+		return this.#divLabel;
 	}
 }
 //#endregion
