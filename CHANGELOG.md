@@ -1,3 +1,6 @@
+## 4.3.1 (28.12.2026)
+- **tools** `showing-examples`: the example page no longer has a class without a style, which the VS Code extension HTML CSS Support reported as a warning.
+
 ## 4.3.0 (28.12.2026)
 - **tools** `showing-examples`: added rounds. Once Claude has read your answers, those questions move under one folding line, "Round 1", "Round 2", newest first, in the page and in the list. A [hook](./plugins/tools/hooks/read-mark.mjs) reminds Claude to mark them as read.
 - **tools** `showing-examples`: a solved question can be opened and compared, but not changed by accident. Its Reopen button asks first, then moves the question back to its topic.

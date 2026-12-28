@@ -35,7 +35,7 @@ export class CopyButton extends EventTarget {
 	}
 
 	#tell(word: string): void {
-		this.#button.getElement(HTMLSpanElement, "span.word").textContent = word;
+		this.#button.getElement(HTMLSpanElement, "span.icon + span").textContent = word;
 	}
 
 	static async #write(text: string): Promise<boolean> {
