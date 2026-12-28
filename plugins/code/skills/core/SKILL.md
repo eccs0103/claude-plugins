@@ -53,6 +53,8 @@ When executing logic fails or a value is missing, do not substitute the type's d
 
 After any change, the project **must pass its success check** before declaring the task done. The success check is: **build, then run every test** (unit, e2e, any layer; a project with no tests passes on a clean build alone). A non-zero exit from any step is a blocker — diagnose and fix before reporting done.
 
+**A found bug gets a test.** When the project has tests of any kind, every bug found there gets a test in that suite that fails without the fix and passes with it. A project with no tests gets none, and the report says so.
+
 **Build-entrypoint resolution (most-global first):**
 1. `docker-compose` / compose file — if one is present, use it.
 2. Project-local launch config (`launch.json`, etc.).

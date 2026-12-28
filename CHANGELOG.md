@@ -1,3 +1,9 @@
+## 4.2.0 (28.12.2026)
+- **code** `core`: added *A found bug gets a test*: in a project that has tests, every bug found there gets a test that fails without the fix and passes with it.
+- **tools** `showing-examples`: a page follows the Windows theme when the viewer gives no theme or an unknown one. It used to open light on a dark PC when it was published with the Artifact tool.
+- **tools** `showing-examples`: folding a card no longer leaves a strip of its old code under the header.
+- **tools** `showing-examples`: the focus outline is gone from the example page and the settings page.
+
 ## 4.1.0 (27.12.2026)
 - **workflow** `entire-refactor`: large changes come first. A run maps every class and file, asks you about each split, merge or move on its own card, then goes golden split, approach, your house library, and last speed, bugs and style. It used to start with style.
 - **workflow** `entire-refactor`: a pass starts at most four agents, and a step rests once it finds one fifth or less of what its first pass found. It used to run until a whole pass found nothing.

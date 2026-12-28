@@ -3817,11 +3817,6 @@ body {
 	display: none !important;
 }
 
-:focus-visible {
-	outline-style: solid;
-	outline-color: var(--color-highlight);
-}
-
 *:where(.with-inline-padding, .with-padding) {
 	padding-inline: var(--size-gap);
 
@@ -4238,7 +4233,9 @@ pre {
 	--color-success: light-dark(hsl(130deg, 100%, 17%), hsl(130deg, 50%, 50%));
 	--color-shadow: hsla(0deg, 0%, 0%, 0.75);
 
-	color-scheme: light dark;
+	&:root {
+		color-scheme: light dark;
+	}
 
 	&[data-theme="light"] {
 		color-scheme: light;

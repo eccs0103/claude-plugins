@@ -5947,11 +5947,6 @@ body {
 	display: none !important;
 }
 
-:focus-visible {
-	outline-style: solid;
-	outline-color: var(--color-highlight);
-}
-
 *:where(.with-inline-padding, .with-padding) {
 	padding-inline: var(--size-gap);
 
@@ -6368,7 +6363,9 @@ pre {
 	--color-success: light-dark(hsl(130deg, 100%, 17%), hsl(130deg, 50%, 50%));
 	--color-shadow: hsla(0deg, 0%, 0%, 0.75);
 
-	color-scheme: light dark;
+	&:root {
+		color-scheme: light dark;
+	}
 
 	&[data-theme="light"] {
 		color-scheme: light;
@@ -6701,7 +6698,7 @@ body {
 	background-color: var(--color-page);
 	line-height: 1.4;
 	overflow-wrap: break-word;
-	padding: var(--size-large-gap) max(var(--size-large-gap), env(safe-area-inset-right, 0px)) 0 max(var(--size-large-gap), env(safe-area-inset-left, 0px));
+	padding: var(--size-large-gap) max(var(--size-large-gap), env(safe-area-inset-right, 0)) 0 max(var(--size-large-gap), env(safe-area-inset-left, 0));
 	display: grid;
 	grid-template-columns: var(--size-rail) minmax(0, 1fr);
 	align-items: start;
@@ -6838,7 +6835,6 @@ main {
 
 :is(.card > .head, .solved > summary)::after,
 .grid > .base::after {
-	content: "";
 	position: absolute;
 	pointer-events: none;
 	--color-fade: color-mix(in srgb, var(--color-shadow) 50%, transparent);
@@ -7081,6 +7077,7 @@ summary .title {
 }
 
 .grid > .base::after {
+	content: "";
 	inset: 0 auto 0 100%;
 	width: 0;
 	background: linear-gradient(to right, var(--color-fade), transparent);
@@ -7106,8 +7103,10 @@ summary .title {
 	}
 }
 
+/* Edge keeps old pixels under this box when a card folds, so it exists only while its shadow shows */
 @container scroll-state(stuck: top) {
 	:is(.head, summary)::after {
+		content: "";
 		background: linear-gradient(to bottom, var(--color-fade), transparent);
 	}
 }

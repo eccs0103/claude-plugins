@@ -1,6 +1,6 @@
 {
 	"name": "tools",
-	"version": "4.0.0",
+	"version": "4.2.0",
 	"description": "How to drive your own tools safely: browser, browser sites, VS Code, Windows desktop programs, portable toolchains, Windows cleanup, Cloudflare (live answers and WAF blocklist), ~/.claude sync and refactor, where to save memories, and question pages of cards.",
 	"author": {
 		"name": "eccs0103",
