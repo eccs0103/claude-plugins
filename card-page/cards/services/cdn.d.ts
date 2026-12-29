@@ -10,22 +10,93 @@ declare module "https://cdn.jsdelivr.net/npm/@shikijs/monaco@3.13.0/+esm" {
 	export * from "@shikijs/monaco";
 }
 
-declare module "https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/csharp.mjs/+esm" {
-	export { default } from "@shikijs/langs/csharp";
+declare module "vs/editor/editor.main" {
+	import { type IDisposable, type editor, type languages } from "monaco-editor";
+
+	export interface MonacoEditors {
+		create(container: HTMLElement, options: editor.IStandaloneEditorConstructionOptions): editor.IStandaloneCodeEditor;
+		colorizeModelLine(model: editor.ITextModel, line: number): string;
+		registerLinkOpener(opener: editor.ILinkOpener): IDisposable;
+	}
+
+	export interface LanguageDefaults {
+		setModeConfiguration(configuration: languages.css.ModeConfiguration): void;
+	}
+
+	export interface TypescriptLanguages {
+		typescriptDefaults: LanguageDefaults;
+		javascriptDefaults: LanguageDefaults;
+	}
+
+	export interface CssLanguages {
+		cssDefaults: LanguageDefaults;
+		scssDefaults: LanguageDefaults;
+		lessDefaults: LanguageDefaults;
+	}
+
+	export interface HtmlLanguages {
+		htmlDefaults: LanguageDefaults;
+		handlebarDefaults: LanguageDefaults;
+		razorDefaults: LanguageDefaults;
+	}
+
+	export interface JsonLanguages {
+		jsonDefaults: LanguageDefaults;
+	}
+
+	export interface MonacoLanguages {
+		typescript: TypescriptLanguages;
+		css: CssLanguages;
+		html: HtmlLanguages;
+		json: JsonLanguages;
+		register(language: languages.ILanguageExtensionPoint): void;
+	}
+
+	export interface MonacoLibrary {
+		editor: MonacoEditors;
+		languages: MonacoLanguages;
+	}
 }
 
-declare module "https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/css.mjs/+esm" {
-	export { default } from "@shikijs/langs/css";
-}
+declare module "vs/editor/common/diff/linesDiffComputers" {
+	import { type IRange } from "monaco-editor";
 
-declare module "https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/html.mjs/+esm" {
-	export { default } from "@shikijs/langs/html";
-}
+	export interface LineRange {
+		startLineNumber: number;
+		endLineNumberExclusive: number;
+		length: number;
+	}
 
-declare module "https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/javascript.mjs/+esm" {
-	export { default } from "@shikijs/langs/javascript";
-}
+	export interface RangeMapping {
+		originalRange: IRange;
+		modifiedRange: IRange;
+	}
 
-declare module "https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/markdown.mjs/+esm" {
-	export { default } from "@shikijs/langs/markdown";
+	export interface LineRangeMapping {
+		original: LineRange;
+		modified: LineRange;
+		innerChanges: readonly RangeMapping[] | undefined;
+	}
+
+	export interface LinesDiffOptions {
+		ignoreTrimWhitespace: boolean;
+		maxComputationTimeMs: number;
+		computeMoves: boolean;
+	}
+
+	export interface LinesDiff {
+		changes: readonly LineRangeMapping[];
+	}
+
+	export interface LinesDiffComputer {
+		computeDiff(original: string[], modified: string[], options: LinesDiffOptions): LinesDiff;
+	}
+
+	export interface LinesDiffComputers {
+		getDefault(): LinesDiffComputer;
+	}
+
+	export interface MonacoDiffer {
+		linesDiffComputers: LinesDiffComputers;
+	}
 }

@@ -16,23 +16,28 @@ class ShownExample {
 		return line.trim().replace(/^\||\|$/g, "").split("|").map(cell => cell.trim());
 	}
 
+	static #row(line) {
+		return line.trim().startsWith("|");
+	}
+
 	static #tables(text) {
 		const lines = text.split("\n");
 		const tables = [];
-		for (let index = 0; index + 1 < lines.length; index++) {
-			if (!lines[index].trim().startsWith("|") || !/^\s*\|?[\s:|-]+\|?\s*$/.test(lines[index + 1]) || !lines[index + 1].includes("-")) continue;
-			const rows = [];
-			for (let next = index + 2; next < lines.length && lines[next].trim().startsWith("|"); next++) rows.push(ShownExample.#cells(lines[next]));
-			tables.push({ head: ShownExample.#cells(lines[index]), rows });
+		for (const [index, line] of lines.entries()) {
+			const [rule, ...rest] = lines.slice(index + 1);
+			if (rule === undefined || !ShownExample.#row(line) || !/^\s*\|?[\s:|-]+\|?\s*$/.test(rule) || !rule.includes("-")) continue;
+			const end = rest.findIndex(line => !ShownExample.#row(line));
+			const rows = end < 0 ? rest : rest.slice(0, end);
+			tables.push({ head: ShownExample.#cells(line), rows: rows.map(ShownExample.#cells) });
 		}
 		return tables;
 	}
 
-	static #options(table) {
-		const letters = table.head.filter(cell => ShownExample.#letter.test(cell)).length;
-		if (letters >= 2) return true;
-		if (table.head.some(cell => ShownExample.#word.test(cell))) return true;
-		return table.rows.filter(row => ShownExample.#letter.test(row[0] ?? "")).length >= 2;
+	static #options({ head, rows }) {
+		const letter = ShownExample.#letter;
+		if (head.filter(cell => letter.test(cell)).length >= 2) return true;
+		if (head.some(cell => ShownExample.#word.test(cell))) return true;
+		return rows.filter(([cell]) => letter.test(cell)).length >= 2;
 	}
 
 	static #code(text) {
@@ -55,7 +60,7 @@ class ShownExample {
 
 	static #prompt(entry) {
 		if (entry.type !== "user" || entry.isMeta === true) return false;
-		const { content } = entry.message ?? {};
+		const content = entry.message?.content;
 		if (typeof content === "string") return true;
 		return Array.isArray(content) && content.some(block => block.type === "text");
 	}
@@ -71,10 +76,15 @@ class ShownExample {
 	}
 
 	static async #judge(input) {
-		if (input.hook_event_name === "PostToolUse") return ShownExample.#plan.test(input.tool_input.file_path) ? ShownExample.plan(await FileSystem.readFile(input.tool_input.file_path, "utf8")) : null;
+		if (input.hook_event_name === "PostToolUse") {
+			const { file_path: path } = input.tool_input;
+			if (!ShownExample.#plan.test(path)) return null;
+			return ShownExample.plan(await FileSystem.readFile(path, "utf8"));
+		}
 		if (input.stop_hook_active === true) return null;
 		const reason = ShownExample.reply(input.last_assistant_message ?? "");
-		return reason === null || await ShownExample.#published(input.transcript_path) ? null : reason;
+		if (reason === null || await ShownExample.#published(input.transcript_path)) return null;
+		return reason;
 	}
 
 	static async run() {

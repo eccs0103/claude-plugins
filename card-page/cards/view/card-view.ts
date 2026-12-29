@@ -3,6 +3,10 @@
 import "adaptive-extender/web";
 import { type Card } from "../models/card.js";
 import { CardState } from "../models/card-state.js";
+import { Letter } from "../models/row.js";
+import { Power, type Settings } from "../models/settings.js";
+import { type MonacoService } from "../services/monaco-service.js";
+import { type SettingsService } from "../services/settings-service.js";
 import { RowView } from "./cell-view.js";
 import { type Choice } from "./choice.js";
 import { Entry } from "./entry.js";
@@ -23,7 +27,7 @@ export class CardView extends Entry {
 	#note: NoteView;
 	#divHeads: HTMLDivElement;
 	#divRows: HTMLDivElement;
-	#picks: string[] = ["now"];
+	#picks: Set<string> = new Set([Letter.now]);
 	#folded: boolean = false;
 	#noted: boolean = false;
 	#touched: boolean = false;
@@ -31,7 +35,7 @@ export class CardView extends Entry {
 	#settled: boolean = false;
 	#chosen: Choice | null = null;
 
-	constructor(card: Card) {
+	constructor(card: Card, { content }: SettingsService) {
 		const { number, problem, about, letters } = card;
 		super(Markup.create("section", "card", null), "card", number);
 		this.#heads = Array.from(card.solutions).map(([letter, solution]) => new HeadView(letter, solution));
@@ -42,13 +46,14 @@ export class CardView extends Entry {
 		this.#buttonFold = this.#buildFold(number, about);
 		this.#buttonAnnotate = this.#buildAnnotate();
 		this.#buttonReopen = this.#buildReopen();
-		this.#note = this.#buildNote(number);
-		this.#divHeads = this.#buildHeads();
+		this.#note = this.#buildNote(content);
+		this.#divHeads = this.#buildHeads(content);
 		this.#divRows = this.#buildRows();
 		this.#assemble();
-		const first = this.#heads.find(head => head.recommended && head.letter !== "now") ?? this.#heads.find(head => head.letter !== "now");
-		if (first !== undefined) this.#picks.push(first.letter);
-		this.#show();
+		const others = this.#heads.filter(head => head.letter !== Letter.now);
+		const first = others.find(head => head.recommended) ?? others.at(0);
+		if (first !== undefined) this.#picks.add(first.letter);
+		this.#render();
 	}
 
 	#buildSwitches(): ReadonlyMap<string, HTMLButtonElement> {
@@ -72,37 +77,33 @@ export class CardView extends Entry {
 	}
 
 	#buildAnnotate(): HTMLButtonElement {
-		const buttonAnnotate = Markup.button("annotate", null);
+		const buttonAnnotate = Markup.icon("annotate", `Note for question ${this.number}`);
 		buttonAnnotate.title = "Note";
-		buttonAnnotate.ariaLabel = `Note for question ${this.number}`;
-		buttonAnnotate.append(Markup.create("span", "icon in-line", null));
 		buttonAnnotate.addEventListener("click", event => this.#annotate());
 		return buttonAnnotate;
 	}
 
 	#buildReopen(): HTMLButtonElement {
-		const buttonReopen = Markup.button("reopen", null);
+		const buttonReopen = Markup.icon("reopen", `Reopen question ${this.number}`);
 		buttonReopen.hidden = true;
 		buttonReopen.title = "Reopen, to change the answer";
-		buttonReopen.ariaLabel = `Reopen question ${this.number}`;
-		buttonReopen.append(Markup.create("span", "icon in-line", null));
 		buttonReopen.addEventListener("click", event => this.dispatchEvent(new Event("ask")));
 		return buttonReopen;
 	}
 
-	#buildNote(number: number): NoteView {
-		const note = new NoteView(number);
-		note.addEventListener("press", event => this.#press(note));
+	#buildNote(settings: Settings): NoteView {
+		const note = new NoteView(this.number);
+		note.addEventListener("press", event => this.#press(settings, note));
 		note.addEventListener("input", event => this.#write(note));
-		note.addEventListener("finish", event => this.#finish(note));
+		note.addEventListener("finish", event => this.#finish(settings, note));
 		return note;
 	}
 
-	#buildHeads(): HTMLDivElement {
+	#buildHeads(settings: Settings): HTMLDivElement {
 		const divHeads = Markup.create("div", "grid", null);
 		divHeads.append(Markup.create("div", "h corner", null));
 		for (const head of this.#heads) {
-			head.addEventListener("press", event => this.#press(head));
+			head.addEventListener("press", event => this.#press(settings, head));
 			divHeads.append(head.element);
 		}
 		return divHeads;
@@ -121,7 +122,7 @@ export class CardView extends Entry {
 		divSwitch.append(...this.#switches.values());
 		const divActions = Markup.create("div", "actions", null);
 		divActions.append(this.#buttonAnnotate, this.#buttonReopen);
-		const divTools = Markup.create("div", "tools", null);
+		const divTools = Markup.create("div", "flex with-gap", null);
 		divTools.append(divSwitch, divActions);
 		const divTop = Markup.create("div", "top", null);
 		divTop.append(this.#buttonFold, divTools);
@@ -138,22 +139,20 @@ export class CardView extends Entry {
 		return this.#seen;
 	}
 
-	get rows(): readonly RowView[] {
-		return this.#rows;
-	}
-
 	get touched(): boolean {
 		return this.#touched;
 	}
 
-	// Answered, read by Claude, and standing after the line: it can be looked at, and only Reopen lets it change.
 	get solved(): boolean {
 		return this.#settled;
 	}
 
+	get #picked(): string[] {
+		return this.#heads.map(head => head.letter).filter(letter => this.#picks.has(letter));
+	}
+
 	get shown(): string[] {
-		if (this.#folded) return [];
-		return this.#heads.map(head => head.letter).filter(letter => this.#picks.includes(letter));
+		return this.#folded ? [] : this.#picked;
 	}
 
 	get line(): string | null {
@@ -163,32 +162,33 @@ export class CardView extends Entry {
 		return blank ? null : `${number}: ${title}`;
 	}
 
+	get #choices(): readonly Choice[] {
+		return [...this.#heads, this.#note];
+	}
+
 	get #columns(): string[] {
 		return this.#heads.map(head => head.text);
 	}
 
 	get state(): CardState {
-		const picks = this.#picks;
-		const shown = this.#heads.map(head => head.letter).filter(letter => picks.includes(letter));
-		return new CardState(this.#chosen?.text ?? null, shown, this.#folded, this.#note.value, this.#noted, this.#columns, this.#seen);
+		return new CardState(this.#chosen?.text ?? null, this.#picked, this.#folded, this.#note.value, this.#noted, this.#columns, this.#seen);
 	}
 
 	restore(state: CardState): void {
 		const { note, noted, answer, shown, folded, seen, spent } = state;
-		const view = this.#note;
 		if (!spent) {
-			view.value = note;
-			this.#noted = noted ?? note !== String.empty;
+			this.#note.value = note;
+			this.#noted = noted ?? !String.isEmpty(note);
 		}
 		if (state.fits(this.#columns)) {
-			const choices: readonly Choice[] = [...this.#heads, view];
-			const choice = choices.find(choice => choice.text === answer);
+			const choice = this.#choices.find(choice => choice.text === answer);
 			if (choice !== undefined) this.#choose(choice);
-			if (shown.length > 0) this.#picks = shown;
+			if (shown.length > 0) this.#picks = new Set(shown);
 			this.#folded = folded;
 		}
 		this.#seen = seen;
-		this.#show();
+		this.#render();
+		this.dispatchEvent(new Event("pick"));
 	}
 
 	confirm(state: CardState): void {
@@ -226,11 +226,11 @@ export class CardView extends Entry {
 		this.dispatchEvent(new Event(name));
 	}
 
-	#press(choice: Choice): void {
+	#press(settings: Settings, choice: Choice): void {
 		if (this.#settled) return;
 		const chosen = this.#chosen !== choice;
 		this.#choose(chosen ? choice : null);
-		if (chosen) this.#close();
+		if (chosen) this.#close(settings);
 	}
 
 	#write(note: NoteView): void {
@@ -240,19 +240,17 @@ export class CardView extends Entry {
 		note.expect();
 	}
 
-	#finish(note: NoteView): void {
-		if (!this.#settled && this.#chosen === note) this.#close();
+	#finish(settings: Settings, note: NoteView): void {
+		if (!this.#settled && this.#chosen === note) this.#close(settings);
 	}
 
-	#close(): void {
-		if (document.documentElement.dataset["fold"] === "on") this.#fold(true);
+	#close({ fold }: Settings): void {
+		if (fold === Power.on) this.#fold(true);
 	}
 
 	#choose(choice: Choice | null): void {
-		const note = this.#note;
 		this.#chosen = choice;
-		for (const other of this.#heads) other.chosen = other === choice;
-		note.chosen = note === choice;
+		for (const other of this.#choices) other.chosen = other === choice;
 		this.#spanPicked.replaceChildren(...choice === null ? [] : Markup.answer(choice.name, choice.title));
 		this.#change("answer");
 	}
@@ -276,20 +274,18 @@ export class CardView extends Entry {
 		this.#toggle(letter);
 		if (this.#folded) return;
 		const cell = this.#rows.at(0)?.cells.find(cell => cell.letter === letter);
-		cell?.element.scrollIntoView({ inline: "start", block: "nearest", container: "nearest" });
+		if (cell !== undefined) Markup.reveal(cell.element, "start");
 	}
 
 	// The last letter stays picked when it closes the card, so the arrow has a set to bring back.
 	#toggle(letter: string): void {
 		if (this.#folded) {
-			this.#picks = [letter];
+			this.#picks = new Set([letter]);
 			return this.#fold(false);
 		}
 		const picks = this.#picks;
-		const index = picks.indexOf(letter);
-		if (index >= 0 && picks.length === 1) return this.#fold(true);
-		if (index < 0) picks.push(letter);
-		else picks.splice(index, 1);
+		if (picks.size === 1 && picks.has(letter)) return this.#fold(true);
+		picks.toggle(letter);
 		this.#show();
 	}
 
@@ -300,21 +296,22 @@ export class CardView extends Entry {
 
 	#render(): void {
 		const { element, shown } = this;
-		const picks = this.#picks;
 		const folded = this.#folded;
 		const noted = this.#noted;
-		element.toggleAttribute("data-folded", folded);
 		element.toggleAttribute("data-noted", noted);
-		element.style.setProperty("--shown", String(picks.length));
+		element.style.setProperty("--shown", String(this.#picks.size));
 		this.#buttonFold.ariaExpanded = String(!folded);
 		this.#buttonAnnotate.ariaPressed = String(noted);
-		for (const [letter, buttonSwitch] of this.#switches) {
-			buttonSwitch.ariaPressed = String(shown.includes(letter));
-		}
+		for (const [letter, buttonSwitch] of this.#switches) buttonSwitch.ariaPressed = String(shown.includes(letter));
 		this.#divHeads.hidden = folded;
 		this.#divRows.hidden = folded;
 		const [base] = shown;
 		if (base !== undefined) this.#compare(shown, base);
+	}
+
+	paint(monaco: MonacoService, { content }: SettingsService): void {
+		const { shown } = this;
+		for (const row of this.#rows) row.paint(monaco, content, shown);
 	}
 
 	#compare(shown: readonly string[], base: string): void {

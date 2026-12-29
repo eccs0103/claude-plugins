@@ -59,7 +59,8 @@ export class Index {
 	get format() {
 		const match = this.#text.match(/^---\n(?:.*\n)*?format: (\d+)\n(?:.*\n)*?---\n/);
 		if (match === null) return 1;
-		return Number(match[1]);
+		const [, format] = match;
+		return Number(format);
 	}
 
 	get outdated() {

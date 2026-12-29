@@ -24,9 +24,10 @@ class Skill {
 		} catch {
 			return null;
 		}
-		const line = text.match(Skill.#pattern);
-		if (line === null) return null;
-		const parents = [...line[1].matchAll(/`([a-z0-9-]+:[a-z0-9-]+)`/g)].map(match => match[1]);
+		const match = text.match(Skill.#pattern);
+		if (match === null) return null;
+		const [, line] = match;
+		const parents = Array.from(line.matchAll(/`([a-z0-9-]+:[a-z0-9-]+)`/g), ([, parent]) => parent);
 		if (parents.length === 0) return null;
 		return new Skill(Path.basename(folder), parents);
 	}
@@ -93,8 +94,7 @@ class Injection {
 		const skills = (await Promise.all(folders.map(Injection.#skills))).flat();
 		if (skills.length === 0) return;
 		const context = [Injection.#preamble(), Injection.#table(skills)].join("\n\n");
-		const output = { hookSpecificOutput: { hookEventName: event, additionalContext: context } };
-		Process.stdout.write(JSON.stringify(output));
+		Process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: context } }));
 	}
 }
 //#endregion

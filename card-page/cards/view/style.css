@@ -1,8 +1,4 @@
-/* Framework: this page is read and copied, so its text stays selectable and its scrolling exact */
 * {
-	-moz-user-select: auto;
-	-webkit-user-select: auto;
-	user-select: auto;
 	text-overflow: clip;
 	scroll-behavior: auto;
 }
@@ -22,20 +18,12 @@ dialog {
 	max-width: calc(100vw - 2 * var(--size-large-gap));
 }
 
-dialog > form {
-	padding: var(--size-large-gap);
-}
-
 dialog#reopen footer {
 	justify-content: end;
 }
 
 form > .section {
 	padding-top: var(--size-large-gap);
-}
-
-section.option > select.value {
-	place-self: center stretch;
 }
 
 /* Page: a look changes only the tokens of :root; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
@@ -49,6 +37,7 @@ section.option > select.value {
 	--size-hairline: 1px;
 	--size-code: 12px;
 	--size-code-line: 16px;
+	--size-diagram: 9px;
 	--size-bar: 0px;
 	scroll-padding-top: var(--size-bar);
 	scrollbar-color: var(--color-light-negative) transparent;
@@ -58,7 +47,7 @@ section.option > select.value {
 	--padding-block: var(--size-large-gap);
 	--padding-inline: 0;
 	--padding-rail: 0px;
-	--gap-card: 0;
+	--gap-card: 0px;
 	--border-row: 0;
 	--gap-row: var(--size-gap);
 	--time-waiting: 2s;
@@ -89,12 +78,17 @@ body {
 
 main,
 .group {
-	min-width: 0;
 	display: grid;
 	gap: var(--gap-card);
 }
 
+.group,
+.card {
+	min-width: 0;
+}
+
 main {
+	margin-top: calc(var(--gap-card) - var(--size-large-gap));
 	padding-bottom: calc(100vh - 3 * var(--size-large-gap));
 }
 
@@ -108,68 +102,49 @@ main {
 .side,
 .rail {
 	display: flex;
-	flex-direction: column;
 }
 
 .rail {
 	gap: var(--size-gap);
 	min-height: 0;
 	padding: var(--padding-rail);
+}
+
+.rail,
+.card {
 	border-radius: var(--size-radius);
 	background-color: var(--color-main);
 }
 
 .rail .links,
-.part[open]::details-content,
 div.part {
 	display: grid;
 	gap: var(--size-gap);
 }
 
-.part[open]::details-content {
-	padding-top: var(--size-gap);
-}
-
 .rail .links {
-	min-height: 0;
 	overflow-y: auto;
 	scrollbar-width: thin;
-	scrollbar-color: var(--color-light-negative) transparent;
 }
 
-.rail .topic {
-	width: 100%;
-}
-
-.rail .topic,
 .rail .items {
 	display: flex;
-	flex-wrap: wrap;
 	gap: var(--size-small-gap) var(--size-gap);
 }
 
 .rail a {
 	display: flex;
 	gap: var(--size-small-gap);
-	font-variant-numeric: tabular-nums;
 }
 
-.rail a:any-link:not([aria-current="true"]) {
+.rail a:not([aria-current="true"]) {
 	color: inherit;
-}
-
-.rail a[aria-current="true"] {
-	font-weight: 600;
-}
-
-.gear {
-	align-self: start;
-	line-height: 0;
 }
 
 .gear > .icon {
 	--url: url(../../assets/icons/gear.svg);
 	display: block;
+	margin-inline: auto;
 	width: var(--size-gear);
 	height: var(--size-gear);
 }
@@ -179,13 +154,10 @@ div.part {
 	display: flex;
 	gap: var(--size-gap);
 	justify-content: center;
-	align-items: center;
-	white-space: nowrap;
 }
 
 .answer > .icon {
 	--url: url(../../assets/icons/copy.svg);
-	inset-block-start: 0;
 }
 
 #unsaved {
@@ -193,14 +165,9 @@ div.part {
 }
 
 .card {
+	isolation: isolate;
 	padding: 0 var(--padding-inline) var(--padding-block);
 	border-bottom: var(--border-card);
-	border-radius: var(--size-radius);
-	background-color: var(--color-main);
-}
-
-:root:not([data-look="panel"]) main {
-	margin-top: calc(-1 * var(--padding-block));
 }
 
 .group:not(:has(~ .group:not([hidden], .solved))) > :last-child {
@@ -228,9 +195,11 @@ summary {
 	cursor: pointer;
 }
 
-summary::before {
+summary::before,
+button.fold::before {
 	content: "\eab4";
-	font: 1em/1 codicon;
+	font: var(--size-arrow)/1 codicon;
+	align-self: center;
 	transition: rotate var(--time-duration);
 }
 
@@ -240,7 +209,8 @@ summary::after {
 	border-top: var(--size-small-separator) solid var(--color-light-negative);
 }
 
-details:not([open]) > summary::before {
+details:not([open]) > summary::before,
+.fold[aria-expanded="false"]::before {
 	rotate: -90deg;
 }
 
@@ -251,11 +221,6 @@ details:not([open]) > summary::before {
 .solved::details-content {
 	display: grid;
 	gap: var(--gap-card);
-}
-
-.card {
-	min-width: 0;
-	isolation: isolate;
 }
 
 .card > .head {
@@ -283,36 +248,30 @@ details:not([open]) > summary::before {
 
 .top {
 	display: flex;
-	gap: var(--size-large-gap);
+	gap: var(--size-small-gap) var(--size-large-gap);
 	align-items: baseline;
 }
 
-.fold {
+.fold,
+.grid > .h {
 	display: grid;
-	flex: 1;
-	grid-template-columns: var(--size-arrow) auto minmax(0, 1fr);
 	gap: 0 var(--size-gap);
-	align-items: baseline;
 	text-align: left;
 	font-weight: normal;
 }
 
-button.fold::before {
-	content: "\eab4";
-	font: 1em/1 codicon;
-	align-self: center;
-	transition: rotate var(--time-duration);
-}
-
-.fold[aria-expanded="false"]::before {
-	rotate: -90deg;
+.fold {
+	flex: 1;
+	grid-template-columns: var(--size-arrow) auto minmax(0, 1fr);
+	align-items: baseline;
 }
 
 .fold > .num {
 	grid-column: 2;
+	min-width: var(--size-number);
 }
 
-.fold > :is(.about, .picked) {
+:is(.fold, .h) > :is(.about, .picked, .idea, .tag) {
 	grid-column: 3;
 }
 
@@ -324,24 +283,23 @@ button.fold::before {
 
 .num,
 .problem,
-.h > .title {
+.letter,
+.h > .title,
+.mark-live,
+.rail a[aria-current="true"] {
 	font-weight: 600;
 }
 
-.num {
-	min-width: var(--size-number);
+.num,
+.rail a,
+.v {
 	font-variant-numeric: tabular-nums;
 }
 
 .picked {
 	display: flex;
 	gap: var(--size-gap);
-	align-items: baseline;
 	padding-top: var(--size-small-gap);
-}
-
-.letter {
-	font-weight: 600;
 }
 
 .bullet {
@@ -363,23 +321,11 @@ button.fold::before {
 	padding-left: calc(var(--size-arrow) + var(--size-number) + 2 * var(--size-gap));
 }
 
-.choice {
-	display: flex;
-	gap: var(--size-gap);
-	align-items: baseline;
-}
-
 .note {
 	field-sizing: content;
-	padding: var(--size-gap);
-	border-radius: var(--size-gap);
 	font: inherit;
-	color: inherit;
-	background-color: var(--color-heavy-main);
-	resize: none;
 }
 
-/* A dark field says "write here" */
 .note:read-only {
 	background-color: transparent;
 }
@@ -406,35 +352,24 @@ button.fold::before {
 	gap: var(--size-small-gap);
 }
 
-.tools {
-	display: flex;
-	gap: var(--size-gap);
-}
-
-/* Answers stand before this line, actions after it */
 .actions {
 	padding-left: var(--size-gap);
 	border-left: var(--size-small-separator) solid var(--color-light-negative);
 }
 
-:is(.switch button, .annotate, .reopen) {
+:is(.switch, .actions) button {
 	padding-inline: var(--size-small-gap);
 }
 
-/* Grey is a switch that is off */
-:is(.switch button, .annotate) {
+.top [aria-pressed="false"] {
 	color: var(--color-light-negative);
 }
 
-:is(.switch button, .annotate)[aria-pressed="true"] {
-	color: inherit;
-}
-
-.switch button[data-recommended] {
+.switch [data-recommended] {
 	color: var(--color-highlight);
 }
 
-.switch button[data-recommended]:not([aria-pressed="true"]) {
+.switch [data-recommended][aria-pressed="false"] {
 	opacity: 0.5;
 }
 
@@ -446,46 +381,31 @@ button.fold::before {
 	row-gap: var(--gap-row);
 	overflow-x: auto;
 	scrollbar-width: thin;
-	scrollbar-color: var(--color-light-negative) transparent;
 	scroll-padding-inline-start: calc(var(--pinned) + var(--column));
 }
 
 .head > .grid {
 	overflow-x: hidden;
-	scrollbar-width: none;
 }
 
 .grid > * {
 	position: relative;
 	z-index: 0;
 	padding: var(--size-gap);
-	min-width: 0;
 	border-top: var(--border-row);
 }
 
-.grid > :is(.l, .corner) {
+.grid > .l {
 	padding-left: 0;
 }
 
 .grid > .h {
 	border-top: 0;
-	text-align: left;
-	display: grid;
 	grid-template-columns: auto auto minmax(0, 1fr);
-	gap: 0 var(--size-gap);
 	align-content: start;
-	align-items: baseline;
 }
 
-.h > :is(.idea, .tag) {
-	grid-column: 3;
-}
-
-.h[data-case] {
-	font-weight: normal;
-}
-
-.h[data-case]:is(:hover, :active) {
+.h:is(:hover, :active) {
 	opacity: 1;
 }
 
@@ -497,16 +417,12 @@ button.fold::before {
 	padding: 0;
 }
 
-.grid > .strip .editor {
-	border-left: var(--size-hairline) solid transparent;
-}
-
 .grid > .strip:not(.base) .editor {
 	border-left-color: #444;
 }
 
 .grid > .off {
-	display: none !important;
+	display: none;
 }
 
 .grid > :is(.l, .corner, .base) {
@@ -530,19 +446,24 @@ button.fold::before {
 	animation-range: 0 var(--size-large-gap);
 }
 
-.card > .grid {
-	isolation: isolate;
-}
-
 @media (orientation: landscape) {
 	/* The copy button sets the width of the rail, and longer texts wrap */
 	.rail > :not(.answer) {
 		contain: inline-size;
 	}
 
+	.side,
+	.rail,
 	.rail .items {
 		flex-direction: column;
-		flex-wrap: nowrap;
+	}
+
+	.gear {
+		align-self: start;
+	}
+
+	.part[open]::details-content {
+		padding-top: var(--size-gap);
 	}
 }
 
@@ -564,12 +485,13 @@ button.fold::before {
 	content: " · ";
 }
 
-:is([data-describe="hide"], [data-describe="hover"]) :is(.about, .idea, .reason, .detail, .say, .say > span) {
+:is([data-describe="hide"], [data-describe="hover"]) :is(.about, .idea, .reason, .detail, .say > span) {
 	display: none;
 }
 
-[data-describe="hover"] .say:has(.question) {
-	display: block;
+[data-describe="hide"] .say,
+.say:empty {
+	display: none;
 }
 
 /* A solved answer is read-only, and its description still opens */
@@ -596,11 +518,8 @@ button.fold::before {
 	position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --hint-inside;
 	inset: auto;
 	margin: var(--size-small-gap) 0;
-	width: fit-content;
 	max-width: var(--size-column);
 	border: var(--size-small-separator) solid var(--color-light-negative);
-	background-color: var(--color-heavy-main);
-	color: inherit;
 	white-space: pre-line;
 }
 
@@ -613,7 +532,6 @@ button.fold::before {
 /* A dashed frame is only ever a live example; the controls of any other result are a picture */
 .grid > .live {
 	outline: var(--size-small-separator) dashed var(--color-highlight);
-	outline-offset: calc(-2 * var(--size-small-separator));
 }
 
 .result:not(.live) :is(a, button, input, label, select, summary, textarea, [role="button"]) {
@@ -623,55 +541,38 @@ button.fold::before {
 .mark-live {
 	display: flex;
 	gap: var(--size-small-gap);
-	align-items: center;
-	font-weight: 600;
 }
 
 .mark-live > .icon {
 	--url: url(../../assets/icons/hand-pointer.svg);
-	inset-block-start: 0;
 }
 
-.v {
-	font-variant-numeric: tabular-nums;
+.w {
+	--color-verdict: var(--color-success);
+	--word: "win";
 }
 
-.grid > .w {
-	background-color: color-mix(in srgb, var(--color-success) 20%, var(--color-main));
+.c {
+	--color-verdict: var(--color-error);
+	--word: "cost";
 }
 
-.grid > .c {
-	background-color: color-mix(in srgb, var(--color-error) 20%, var(--color-main));
+.grid > :is(.w, .c) {
+	background-color: color-mix(in srgb, var(--color-verdict) 20%, var(--color-main));
 }
 
-.w > .delta,
-.w > .say::before {
-	color: var(--color-success);
-}
-
-.c > .delta,
-.c > .say::before {
-	color: var(--color-error);
-}
-
-.say:empty {
-	display: none;
+:is(.w, .c) > .delta,
+:is(.w, .c) > .say::before {
+	color: var(--color-verdict);
 }
 
 .grid > :is(.w, .c):not(.v) > .say {
 	display: block;
-}
 
-.w:not(.v) > .say::before {
-	content: "win";
-}
-
-.c:not(.v) > .say::before {
-	content: "cost";
-}
-
-:is(.w, .c):not(.v) > .say:not(:empty)::before {
-	margin-right: var(--size-gap);
+	&::before {
+		content: var(--word);
+		margin-right: var(--size-gap);
+	}
 }
 
 .strip > .say {
@@ -680,6 +581,7 @@ button.fold::before {
 
 .editor {
 	box-sizing: content-box;
+	border-left: var(--size-hairline) solid transparent;
 	padding-block: var(--size-gap);
 	height: var(--size-content, auto);
 	min-height: var(--size-code-line);
@@ -698,6 +600,23 @@ button.fold::before {
 	white-space: pre-wrap;
 }
 
+/* Code is only read, so nothing in it may look like a place to type */
+.editor .cursors-layer {
+	display: none;
+}
+
+.editor .monaco-editor {
+	outline: none;
+}
+
+.editor .monaco-editor .line-numbers.active-line-number {
+	color: var(--vscode-editorLineNumber-foreground);
+}
+
+.editor .monaco-mouse-cursor-text {
+	cursor: default;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.card > .grid {
 		scroll-behavior: smooth;
@@ -705,31 +624,16 @@ button.fold::before {
 }
 
 @media (pointer: coarse) {
+	.rail a {
+		line-height: var(--size-standart);
+	}
+
 	.rail a,
-	.switch button,
-	.annotate,
-	.reopen,
+	:is(.switch, .actions) button,
 	.gear {
 		min-width: var(--size-standart);
 		min-height: var(--size-standart);
-		align-items: center;
 	}
-
-	.switch button,
-	.gear {
-		justify-content: center;
-	}
-}
-
-.comparer {
-	position: absolute;
-	left: -100vw;
-	top: 0;
-	width: 100vw;
-}
-
-.diff {
-	height: 100vh;
 }
 
 /* An embed loads only when it has a size, so this one keeps one pixel */
@@ -748,7 +652,7 @@ button.fold::before {
 }
 
 .check ul {
-	padding-left: 1.5em;
+	padding-left: var(--size-number);
 }
 
 /* Example cards */
@@ -776,25 +680,18 @@ button.fold::before {
 
 .flow {
 	display: block;
-	width: 100%;
 	max-width: calc(13 * var(--size-standart));
-	height: auto;
 }
 
-.flow rect {
+.flow :is(rect, path) {
 	fill: none;
 	stroke: var(--color-light-negative);
 }
 
 .flow text {
 	fill: var(--color-negative);
-	font-size: 9px;
+	font-size: var(--size-diagram);
 	text-anchor: middle;
-}
-
-.flow path {
-	fill: none;
-	stroke: var(--color-light-negative);
 }
 
 .flow .later {
@@ -813,7 +710,6 @@ button.fold::before {
 
 	.top {
 		flex-wrap: wrap;
-		gap: var(--size-small-gap) var(--size-large-gap);
 	}
 
 	.fold {
@@ -824,7 +720,6 @@ button.fold::before {
 		position: fixed;
 		left: var(--size-large-gap);
 		bottom: var(--size-large-gap);
-		z-index: 5;
 		padding: var(--size-gap);
 		border-radius: var(--size-gap);
 		background-color: var(--color-heavy-main);
@@ -841,12 +736,7 @@ button.fold::before {
 
 	.side,
 	.rail {
-		flex-direction: row;
 		align-items: center;
-	}
-
-	.gear {
-		align-self: center;
 	}
 
 	.rail {
@@ -857,37 +747,21 @@ button.fold::before {
 
 	.answer {
 		order: 1;
-		flex-shrink: 0;
 	}
 
 	.rail .links {
 		flex: 1;
-		display: flex;
-		align-items: center;
-		gap: var(--size-large-gap);
 		overflow: auto hidden;
 		scrollbar-width: none;
+		white-space: nowrap;
 	}
 
-	.rail .topic {
-		width: auto;
-	}
-
+	.rail .links,
 	div.part,
 	.part[open] {
 		display: flex;
 		align-items: center;
 		gap: var(--size-large-gap);
-	}
-
-	.part[open]::details-content {
-		padding-top: 0;
-	}
-
-	.rail .topic,
-	.rail .items {
-		flex-wrap: nowrap;
-		white-space: nowrap;
 	}
 
 	.grid {
@@ -907,7 +781,7 @@ button.fold::before {
 		width: fit-content;
 	}
 
-	.grid > *:not(.l) {
+	.grid > :not(.l) {
 		border-top: 0;
 	}
 

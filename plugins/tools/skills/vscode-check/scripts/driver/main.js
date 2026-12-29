@@ -3,8 +3,10 @@
 const vscode = require("vscode");
 const FileSystem = require("node:fs");
 const Path = require("node:path");
+const Timers = require("node:timers/promises");
 const { check } = require("./check.js");
 
+//#region Tools
 class Tools {
 	async open(content, language) {
 		const document = await vscode.workspace.openTextDocument({ content, language });
@@ -16,28 +18,45 @@ class Tools {
 	}
 
 	async wait(time) {
-		await new Promise(resolve => setTimeout(resolve, time));
+		await Timers.setTimeout(time);
+	}
+}
+//#endregion
+
+//#region Runner
+class Success {
+	constructor(result) {
+		this.result = result;
+	}
+}
+
+class Failure {
+	constructor(reason) {
+		this.error = String(reason?.stack ?? reason);
 	}
 }
 
 class Runner {
 	static async #collect() {
 		try {
-			return { result: await check(vscode, new Tools()) };
+			return new Success(await check(vscode, new Tools()));
 		} catch (reason) {
-			return { error: String(reason?.stack ?? reason) };
+			return new Failure(reason);
 		}
 	}
 
-	static async run() {
+	static async #run() {
 		const file = Path.join(__dirname, "result.json");
-		const text = JSON.stringify(await Runner.#collect(), null, "\t");
-		FileSystem.writeFileSync(`${file}.part`, text);
-		FileSystem.renameSync(`${file}.part`, file);
+		const part = `${file}.part`;
+		FileSystem.writeFileSync(part, JSON.stringify(await Runner.#collect(), null, "\t"));
+		FileSystem.renameSync(part, file);
 		await vscode.commands.executeCommand("workbench.action.closeWindow");
 	}
-}
 
-exports.activate = (context) => {
-	if (context.extensionMode === vscode.ExtensionMode.Development) void Runner.run();
-};
+	static activate(context) {
+		if (context.extensionMode === vscode.ExtensionMode.Development) void Runner.#run();
+	}
+}
+//#endregion
+
+exports.activate = Runner.activate;

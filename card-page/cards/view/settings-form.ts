@@ -1,46 +1,49 @@
 "use strict";
 
 import "adaptive-extender/web";
-import { Power, Visibility, type SettingsScheme } from "../models/settings.js";
+import { Enum } from "adaptive-extender/web";
+import { Look, Power, type Settings, Visibility } from "../models/settings.js";
 import { type SettingsService } from "../services/settings-service.js";
 import { HintView } from "./hint-view.js";
 
 //#region Settings form
 export class SettingsForm {
-	#form: HTMLFormElement;
+	#selectLook: HTMLSelectElement;
+	#selectDescribe: HTMLSelectElement;
+	#inputWrap: HTMLInputElement;
+	#inputFold: HTMLInputElement;
 
 	constructor(form: HTMLFormElement, service: SettingsService) {
-		this.#form = form;
-		if (!HintView.supported) form.getElement(HTMLOptionElement, `option[value="${Visibility.hover}"]`).remove();
-		this.#fill(service.values);
-		form.addEventListener("change", event => service.save(this.#read(event.target)));
-		service.addEventListener("change", event => this.#fill(service.values));
-		document.addEventListener("keydown", event => this.#press(event, service));
+		const { content } = service;
+		const selectLook = this.#selectLook = form.getElement(HTMLSelectElement, "select[name=\"look\"]");
+		const selectDescribe = this.#selectDescribe = form.getElement(HTMLSelectElement, "select[name=\"describe\"]");
+		const inputWrap = this.#inputWrap = form.getElement(HTMLInputElement, "input[name=\"wrap\"]");
+		const inputFold = this.#inputFold = form.getElement(HTMLInputElement, "input[name=\"fold\"]");
+		if (!HintView.supported) selectDescribe.getElement(HTMLOptionElement, `option[value="${Visibility.hover}"]`).remove();
+		this.#fill(content);
+		// Each control changes only its own setting: this browser may not offer every value of the others.
+		selectLook.addEventListener("change", event => content.look = Enum.Of(Look).import(selectLook.value, "look"));
+		selectDescribe.addEventListener("change", event => content.describe = Enum.Of(Visibility).import(selectDescribe.value, "describe"));
+		inputWrap.addEventListener("change", event => content.wrap = inputWrap.checked ? Power.on : Power.off);
+		inputFold.addEventListener("change", event => content.fold = inputFold.checked ? Power.on : Power.off);
+		form.addEventListener("change", event => service.save());
+		service.addEventListener("change", event => this.#fill(content));
+		document.addEventListener("keydown", event => this.#press(event), { capture: true });
 	}
 
-	#press(event: KeyboardEvent, service: SettingsService): void {
-		if (!event.altKey || event.code !== "KeyZ") return;
+	#press(event: KeyboardEvent): void {
+		if (!event.altKey || event.ctrlKey || event.code !== "KeyZ") return;
 		event.preventDefault();
-		const wrap = service.settings.wrap === Power.on ? Power.off : Power.on;
-		service.save({ wrap });
+		this.#inputWrap.click();
 	}
 
-	// Only the changed setting is saved: every browser shares the settings, and this one may not offer all their values.
-	#read(control: EventTarget | null): object {
-		if (control instanceof HTMLSelectElement) return { [control.name]: control.value };
-		if (control instanceof HTMLInputElement) return { [control.name]: control.checked ? Power.on : Power.off };
-		return {};
-	}
-
-	#fill(values: SettingsScheme): void {
-		if (!HintView.supported && values.describe === Visibility.hover) values.describe = Visibility.show;
-		const { elements } = this.#form;
-		for (const [name, value] of Object.entries(values)) {
-			const control = elements.namedItem(name);
-			if (control instanceof HTMLSelectElement) control.value = value;
-			if (control instanceof HTMLInputElement) control.checked = value === Power.on;
-		}
-		Object.assign(document.documentElement.dataset, values);
+	#fill({ look, describe, wrap, fold }: Settings): void {
+		if (!HintView.supported && describe === Visibility.hover) describe = Visibility.show;
+		this.#selectLook.value = look;
+		this.#selectDescribe.value = describe;
+		this.#inputWrap.checked = wrap === Power.on;
+		this.#inputFold.checked = fold === Power.on;
+		Object.assign(document.documentElement.dataset, { look, describe, fold, wrap });
 	}
 }
 //#endregion

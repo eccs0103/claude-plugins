@@ -2,13 +2,17 @@
 
 import "adaptive-extender/web";
 
-declare global {
-	interface ScrollIntoViewOptions {
-		container?: "all" | "nearest";
+//#region Markup
+class ContainedScroll {
+	inline: ScrollLogicalPosition;
+	block: ScrollLogicalPosition = "nearest";
+	container: string = "nearest";
+
+	constructor(inline: ScrollLogicalPosition) {
+		this.inline = inline;
 	}
 }
 
-//#region Markup
 export class Markup {
 	static create<K extends keyof HTMLElementTagNameMap>(tag: K, classes: string | null, text: string | null): HTMLElementTagNameMap[K] {
 		const element = document.createElement(tag);
@@ -23,6 +27,13 @@ export class Markup {
 		return button;
 	}
 
+	static icon(classes: string, label: string): HTMLButtonElement {
+		const button = Markup.button(classes, null);
+		button.ariaLabel = label;
+		button.append(Markup.create("span", "icon in-line", null));
+		return button;
+	}
+
 	static name(name: string): HTMLSpanElement[] {
 		return [Markup.create("span", "bullet icon in-line", null), Markup.create("span", "letter", `${name}.`)];
 	}
@@ -33,16 +44,17 @@ export class Markup {
 
 	static explain(button: HTMLButtonElement, texts: readonly (string | null)[]): void {
 		const hint = texts.filter(text => text !== null).join("\n");
-		if (hint !== String.empty) button.dataset["hint"] = hint;
+		if (!String.isEmpty(hint)) button.dataset["hint"] = hint;
 	}
 
-	// Stands for the description of a part that is no button itself.
 	static question(text: string): HTMLButtonElement {
-		const buttonQuestion = Markup.button("question", null);
-		buttonQuestion.ariaLabel = "Description";
-		buttonQuestion.append(Markup.create("span", "icon in-line", null));
+		const buttonQuestion = Markup.icon("question", "Description");
 		Markup.explain(buttonQuestion, [text]);
 		return buttonQuestion;
+	}
+
+	static reveal(element: Element, inline: ScrollLogicalPosition): void {
+		element.scrollIntoView(new ContainedScroll(inline));
 	}
 
 	// The reader looks at this element, so the page moves around it.

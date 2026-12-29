@@ -662,6 +662,42 @@ var Optional = class Optional {
 		return callback(value);
 	}
 };
+/**
+* Portable adapter class for enum types.
+* Use `Enum.Of(reference)` to create an adapter that validates against enum values.
+*/
+var Enum = class {
+	constructor() {
+		throw new TypeError("Unable to create an instance of a static class");
+	}
+	/**
+	* Creates a portable wrapper for enum types, strictly operating only on enum values.
+	* @param reference The enum object reference.
+	*/
+	static Of(reference) {
+		const values = /* @__PURE__ */ new Set();
+		for (const [key, value] of Object.entries(reference)) {
+			const index = Number(key);
+			if (String(index) === key && typeof value === "string" && Reflect.get(reference, value) === index) continue;
+			values.add(value);
+		}
+		return {
+			[Symbol.hasInstance](instance) {
+				return values.has(instance);
+			},
+			get name() {
+				return "Enum";
+			},
+			import(source, name) {
+				if (!values.has(source)) throw new TypeError(`Unable to import enum from ${name} due to invalid value`);
+				return source;
+			},
+			export(source) {
+				return source;
+			}
+		};
+	}
+};
 // node_modules/adaptive-extender/dist/core/date.js
 Date.import = function(source, name) {
 	if (typeof source !== "string") throw new TypeError(`Unable to import date from ${name} due its ${typename(source)} type`);
@@ -3692,65 +3728,341 @@ File.prototype.download = function() {
 		URL.revokeObjectURL(url);
 	}
 };
-// settings/services/settings-store.ts
-var SettingsStore = class SettingsStore {
-	static #word = /^[a-z]{1,20}$/;
-	static #limit = 20;
-	#reference;
-	#queue = Promise.resolve();
-	constructor(reference) {
-		this.#reference = reference;
+// \0@oxc-project+runtime@0.164.0/helpers/esm/runInitializers.js
+/**
+* Run initializers stored in slot `flags >> 1` of the decorator context array.
+* If `flags & 1`, these are extra initializers which are called for their side effects.
+* Otherwise each initializer transforms `value`, which is returned.
+*/
+function _runInitializers(array, flags, self, value) {
+	for (var i = 0, fns = array[flags >> 1], n = fns && fns.length; i < n; i++) flags & 1 ? fns[i].call(self) : value = fns[i].call(self, value);
+	return value;
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/typeof.js
+function _typeof(o) {
+	"@babel/helpers - typeof";
+	return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o) {
+		return typeof o;
+	} : function(o) {
+		return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
+	}, _typeof(o);
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/toPrimitive.js
+function toPrimitive(t, e) {
+	if ("object" != _typeof(t) || !t) return t;
+	var r;
+	if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) {
+		var i = r.call(t, e || "default");
+		if ("object" != _typeof(i)) return i;
+		throw new TypeError("@@toPrimitive must return a primitive value.");
 	}
-	static #check(input) {
-		if (typeof input !== "object" || input === null || Array.isArray(input)) return null;
-		const word = SettingsStore.#word;
-		const values = /* @__PURE__ */ new Map();
-		for (const [name, value] of Object.entries(input)) {
-			if (typeof value !== "string" || !word.test(name) || !word.test(value)) return null;
-			values.set(name, value);
+	return ("string" === e ? String : Number)(t);
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/toPropertyKey.js
+function toPropertyKey(t) {
+	var i = toPrimitive(t, "string");
+	return "symbol" == _typeof(i) ? i : i + "";
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/defineProperty.js
+function _defineProperty(e, r, t) {
+	return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
+		value: t,
+		enumerable: !0,
+		configurable: !0,
+		writable: !0
+	}) : e[r] = t, e;
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/decoratorMetadata.js
+function _decoratorMetadata(array, target) {
+	var symbolMetadata = Symbol.metadata || Symbol["for"]("Symbol.metadata");
+	var value = array[3];
+	Object.defineProperty(target, symbolMetadata, {
+		enumerable: true,
+		configurable: true,
+		writable: true,
+		value
+	});
+	return target;
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/setClassName.js
+function _setClassName(target, name) {
+	var desc = Object.getOwnPropertyDescriptor(target, "name");
+	if (!desc || "value" in desc && !desc.writable) {
+		name = typeof name === "symbol" ? name.description === void 0 ? "" : "[" + name.description + "]" : String(name);
+		Object.defineProperty(target, "name", {
+			value: name,
+			configurable: true
+		});
+	}
+	return target;
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/decorateElement.js
+var decoratorStrings = [
+	"class",
+	"method",
+	"getter",
+	"setter",
+	"accessor",
+	"field",
+	"value",
+	"get",
+	"set"
+];
+function expectFn(fn, message) {
+	if (fn !== void 0 && typeof fn !== "function") throw new TypeError(message);
+	return fn;
+}
+function decoratorContext(kind, name, done, metadata, fns) {
+	return {
+		kind: decoratorStrings[kind],
+		name,
+		metadata,
+		addInitializer: function(fn) {
+			if (done._) throw new TypeError("attempted to call addInitializer after decoration was finished");
+			fns.push(expectFn(fn || null, "An initializer must be a function"));
 		}
-		if (values.size === 0 || values.size > SettingsStore.#limit) return null;
-		return values;
+	};
+}
+function expectObject(x) {
+	if (Object(x) !== x) throw new TypeError("Decorator access receiver must be an object");
+}
+function privateHas(brand, x) {
+	expectObject(x);
+	return typeof brand === "function" ? x === brand : brand.has(x);
+}
+function privateAccess(kind, brand, desc) {
+	function check(x) {
+		if (!privateHas(brand, x)) throw new TypeError("Private element is not present on this object");
 	}
-	static #entries(data) {
-		if (typeof data !== "object" || data === null) return [];
-		return Object.entries(data);
+	var access = { has: function(x) {
+		return privateHas(brand, x);
+	} };
+	if (kind !== 3) access.get = function(x) {
+		check(x);
+		return kind === 5 ? brand.get(x) : kind === 1 ? desc.value : desc.get.call(x);
+	};
+	if (kind > 2) access.set = function(x, value) {
+		check(x);
+		if (kind === 5) brand.set(x, value);
+		else desc.set.call(x, value);
+	};
+	return access;
+}
+/**
+* Apply decorators to a class element or class.
+*
+* `flags`: kind in bits 0-2 (0 class, 1 method, 2 getter, 3 setter, 4 accessor, 5 field),
+* 8 static, 16 private. Decorators are `[receiver, function]` pairs.
+*
+* Private `elementInfo` contains a brand and a method/accessor descriptor. Field
+* brands are WeakMaps; method brands are WeakSets or the original static constructor.
+* Public `elementInfo` is an optional per-element descriptor captured by decoratorStart.
+*/
+function _decorateElement(array, flags, name, decorators, target, elementInfo) {
+	var k = flags & 7, s = !!(flags & 8), p = !!(flags & 16);
+	if (k && !s && !p) target = target.prototype;
+	if (!p && elementInfo && decorators.length === 0) {
+		Object.defineProperty(target, name, elementInfo);
+		return target;
 	}
-	async #write(input) {
-		const values = SettingsStore.#check(input);
-		if (values === null) return;
-		const reference = this.#reference;
-		const snapshot = await reference.get();
-		const current = new Map(snapshot.exists ? SettingsStore.#entries(snapshot.data()) : []);
-		if (values.entries().every(([name, value]) => current.get(name) === value)) return;
-		await reference.set(Object.fromEntries([...current, ...values]));
+	var j = k > 3 ? array.length + 1 : k ? s ? 1 : 2 : 0, key = decoratorStrings[k + 5];
+	var initializers = k > 3 && (array[j - 1] = []), extraInitializers = array[j] || (array[j] = []);
+	var desc = p ? elementInfo[1] : elementInfo || k && k < 5 && Object.getOwnPropertyDescriptor(target, name);
+	if (p && k < 5) {
+		if (desc.value) Object.defineProperty(desc.value, "name", {
+			value: name,
+			configurable: true
+		});
+		if (desc.get) Object.defineProperty(desc.get, "name", {
+			value: "get " + name,
+			configurable: true
+		});
+		if (desc.set) Object.defineProperty(desc.set, "name", {
+			value: "set " + name,
+			configurable: true
+		});
 	}
-	async save(input) {
-		const previous = this.#queue;
-		const { promise, resolve } = Promise.withResolvers();
-		this.#queue = promise;
-		await previous;
-		try {
-			await this.#write(input);
-		} finally {
-			resolve();
+	if (!k) {
+		name = typeof name === "symbol" ? name.description === void 0 ? "" : "[" + name.description + "]" : String(name);
+		_setClassName(target, name);
+	}
+	for (var i = decorators.length - 1; i >= 0; i--) {
+		var done = {}, ctx = decoratorContext(k, name, done, array[3], extraInitializers), it, fn;
+		if (k) {
+			ctx["static"] = s;
+			ctx["private"] = p;
+			if (p) ctx.access = privateAccess(k, elementInfo[0], desc);
+			else {
+				var access = ctx.access = { has: function(x) {
+					return name in x;
+				} };
+				if (k !== 3) access.get = function(x) {
+					expectObject(x);
+					return x[name];
+				};
+				if (k > 2) access.set = function(x, y) {
+					expectObject(x);
+					x[name] = y;
+				};
+			}
 		}
+		if (typeof decorators[i][1] !== "function") throw new TypeError("A decorator must be a function");
+		it = Function.prototype.call.call(decorators[i][1], decorators[i][0], k ? k < 4 ? desc[key] : k > 4 ? void 0 : {
+			get: desc.get,
+			set: desc.set
+		} : target, ctx);
+		done._ = 1;
+		if (k !== 4 || it === void 0) {
+			if (expectFn(it, (k === 0 ? "class" : k === 5 ? "field" : "method") + " decorators must return a function or undefined")) k > 4 ? initializers.unshift(it) : k ? desc[key] = it : target = it;
+		} else if (typeof it !== "object" || it === null) throw new TypeError("accessor decorators must return an object with get, set, or init properties or undefined");
+		else {
+			if (expectFn(fn = it.get, "accessor.get must be a function")) desc.get = fn;
+			if (expectFn(fn = it.set, "accessor.set must be a function")) desc.set = fn;
+			if (expectFn(fn = it.init, "accessor.init must be a function")) initializers.unshift(fn);
+		}
+	}
+	if (!k) _decoratorMetadata(array, target);
+	if (p) return k === 4 ? desc : k < 4 ? desc[key] : void 0;
+	if (desc) Object.defineProperty(target, name, desc);
+	return target;
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/decoratorStart.js
+/**
+* Create the decorator context array for a class.
+*
+* Slots: 0 class extra initializers, 1 static method extra initializers,
+* 2 instance method extra initializers, 3 metadata object, then
+* `[initializers, extraInitializers]` pairs for each decorated field and accessor.
+*/
+function _decoratorStart(base, target, elements) {
+	var symbolMetadata = Symbol.metadata || Symbol["for"]("Symbol.metadata");
+	var parentMetadata = base == null ? null : base[symbolMetadata];
+	var array = [
+		,
+		,
+		,
+		Object.create(parentMetadata == null ? null : parentMetadata)
+	];
+	if (elements) {
+		array.p = elements.map(function(element) {
+			var flags = element[0], name = element[1], key = element[2];
+			var object = flags & 8 ? target : target.prototype;
+			var desc = Object.getOwnPropertyDescriptor(object, key);
+			delete object[key];
+			if (desc.value) _setClassName(desc.value, name);
+			if (desc.get) {
+				_setClassName(desc.get, name);
+				_setClassName(desc.get, "get " + desc.get.name);
+			}
+			if (desc.set) {
+				_setClassName(desc.set, name);
+				_setClassName(desc.set, "set " + desc.set.name);
+			}
+			if ((flags & 7) === 2) delete desc.set;
+			if ((flags & 7) === 3) delete desc.get;
+			return desc;
+		});
+		for (var i = 0; i < elements.length; i++) {
+			var element = elements[i], first = true;
+			for (var j = 0; j < i && first; j++) first = (elements[j][0] & 8) !== (element[0] & 8) || elements[j][1] !== element[1];
+			if (first || (element[0] & 7) === 4) Object.defineProperty(element[0] & 8 ? target : target.prototype, element[1], array.p[i]);
+		}
+	}
+	return array;
+}
+// cards/models/settings.ts
+var _superclass, _look_dec, _describe_dec, _fold_dec, _wrap_dec, _superclass2, _settings_dec, _superclass3, _text_dec;
+var _init, _init2, _init3;
+var Look = /* @__PURE__ */ function(Look) {
+	Look["line"] = "line";
+	Look["panel"] = "panel";
+	return Look;
+}({});
+var Visibility = /* @__PURE__ */ function(Visibility) {
+	Visibility["show"] = "show";
+	Visibility["hover"] = "hover";
+	Visibility["hide"] = "hide";
+	return Visibility;
+}({});
+var Power = /* @__PURE__ */ function(Power) {
+	Power["on"] = "on";
+	Power["off"] = "off";
+	return Power;
+}({});
+var _Settings = class Settings extends (_superclass = Model, _look_dec = [[void 0, Field(Enum.Of(Look), { name: "look" })]], _describe_dec = [[void 0, Field(Enum.Of(Visibility), { name: "describe" })]], _fold_dec = [[void 0, Field(Enum.Of(Power), { name: "fold" })]], _wrap_dec = [[void 0, Field(Enum.Of(Power), { name: "wrap" })]], _superclass) {
+	constructor() {
+		super();
+		_defineProperty(this, "look", _runInitializers(_init, 8, this));
+		_runInitializers(_init, 11, this);
+		_defineProperty(this, "describe", _runInitializers(_init, 12, this));
+		_runInitializers(_init, 15, this);
+		_defineProperty(this, "fold", _runInitializers(_init, 16, this));
+		_runInitializers(_init, 19, this);
+		_defineProperty(this, "wrap", _runInitializers(_init, 20, this));
+		_runInitializers(_init, 23, this);
+		this.look = "line";
+		this.describe = "show";
+		this.fold = "on";
+		this.wrap = "off";
+	}
+	equals({ look, describe, fold, wrap }) {
+		return this.look === look && this.describe === describe && this.fold === fold && this.wrap === wrap;
 	}
 };
+_init = _decoratorStart(_superclass);
+_decorateElement(_init, 5, "look", _look_dec, _Settings);
+_decorateElement(_init, 5, "describe", _describe_dec, _Settings);
+_decorateElement(_init, 5, "fold", _fold_dec, _Settings);
+_decorateElement(_init, 5, "wrap", _wrap_dec, _Settings);
+_decoratorMetadata(_init, _Settings);
+var Settings = _Settings;
+var SettingsMessage = class extends (_superclass2 = Model, _settings_dec = [[void 0, Field(Settings, { name: "settings" })]], _superclass2) {
+	constructor(settings) {
+		super();
+		_defineProperty(this, "settings", _runInitializers(_init2, 8, this));
+		_runInitializers(_init2, 11, this);
+		if (settings === void 0) return;
+		this.settings = settings;
+	}
+};
+_init2 = _decoratorStart(_superclass2);
+_decorateElement(_init2, 5, "settings", _settings_dec, SettingsMessage);
+_decoratorMetadata(_init2, SettingsMessage);
+var FailureMessage = class extends (_superclass3 = Model, _text_dec = [[void 0, Field(String, { name: "error" })]], _superclass3) {
+	constructor(text) {
+		super();
+		_defineProperty(this, "text", _runInitializers(_init3, 8, this));
+		_runInitializers(_init3, 11, this);
+		if (text === void 0) return;
+		this.text = text;
+	}
+};
+_init3 = _decoratorStart(_superclass3);
+_decorateElement(_init3, 5, "text", _text_dec, FailureMessage);
+_decoratorMetadata(_init3, FailureMessage);
 // settings/controllers/settings-controller.ts
 var { body } = document;
 var SettingsController = class extends Controller {
-	async #save(store, embed, input) {
+	#show(settings, embed) {
+		body.getElement(HTMLPreElement, "pre#values").textContent = JSON.stringify(Settings.export(settings), null, 2);
+		embed?.emit(SettingsMessage.export(new SettingsMessage(settings)));
+	}
+	#read(snapshot) {
+		if (!snapshot.exists) return new Settings();
 		try {
-			await store.save(input);
-		} catch (reason) {
-			embed?.emit({ error: String(Error.from(reason)) });
+			return Settings.import(snapshot.data(), "settings");
+		} catch {
+			return new Settings();
 		}
 	}
-	#show(snapshot, embed) {
-		const settings = snapshot.exists ? snapshot.data() : {};
-		body.getElement(HTMLPreElement, "pre#values").textContent = JSON.stringify(settings, null, 2);
-		embed?.emit({ settings });
+	async #save(reference, embed, input) {
+		try {
+			const settings = Settings.import(input, "settings");
+			await reference.set(Settings.export(settings));
+			this.#show(settings, embed);
+		} catch (reason) {
+			embed.emit(FailureMessage.export(new FailureMessage(String(Error.from(reason)))));
+		}
 	}
 	async run() {
 		const { claude } = window;
@@ -3758,11 +4070,9 @@ var SettingsController = class extends Controller {
 		const [database, embed] = await Promise.all([claude.use("db"), claude.use("embed")]);
 		if (database === null) return;
 		const reference = database.doc("settings/shared");
-		const store = new SettingsStore(reference);
-		reference.onSnapshot((snapshot) => this.#show(snapshot, embed));
+		reference.onSnapshot((snapshot) => this.#show(this.#read(snapshot), embed));
 		if (embed === null) return;
-		embed.onInput((input) => void this.#save(store, embed, input));
-		await this.#save(store, embed, embed.input());
+		embed.onInput((input) => void this.#save(reference, embed, input));
 	}
 	async catch(error) {
 		console.error(error);

@@ -7,10 +7,27 @@
 	},
 	"include": [
 		"environment/services/**/*.ts",
-		"cards/controllers/**/*.ts",
-		"cards/services/**/*.ts",
-		"cards/view/**/*.ts",
-		"settings/controllers/**/*.ts",
-		"settings/services/**/*.ts"
+		"cards/controllers/cards-controller.ts",
+		"cards/services/cdn.d.ts",
+		"cards/services/legacy-cell.ts",
+		"cards/services/memory.ts",
+		"cards/services/monaco-service.ts",
+		"cards/services/settings-service.ts",
+		"cards/services/shared-settings.ts",
+		"cards/view/card-view.ts",
+		"cards/view/cell-view.ts",
+		"cards/view/choice.ts",
+		"cards/view/copy-button.ts",
+		"cards/view/deck-view.ts",
+		"cards/view/entry.ts",
+		"cards/view/head-view.ts",
+		"cards/view/hint-view.ts",
+		"cards/view/markup.ts",
+		"cards/view/note-view.ts",
+		"cards/view/rail.ts",
+		"cards/view/reopen-dialog.ts",
+		"cards/view/settings-form.ts",
+		"cards/view/strip.ts",
+		"settings/controllers/settings-controller.ts"
 	]
 }

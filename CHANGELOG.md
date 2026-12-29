@@ -1,3 +1,13 @@
+## 4.4.0 (30.12.2026)
+- **tools** `showing-examples`: the example page colours code in every language [Shiki](https://shiki.style/languages) knows. Before, only five were built in.
+- **tools** `showing-examples`: `language` is required on every `code` and `output` row, and must be the language of the file in `detail`. The page check refuses a row without it; text with no language, such as a console or a file tree, takes `plaintext`.
+- **tools** `showing-examples`: a page opens faster. Code is built only when its question is first opened: a page with 48 solved questions builds 6 code panes instead of 85.
+- **tools** `showing-examples`: code no longer looks like a place to type: no caret, no Tab stop, no search box. It can still be selected and copied.
+- **tools** `showing-examples`: only code and the note field can be selected, not titles and descriptions.
+- **tools** `showing-examples`: a link inside code opens. Before, its tab showed "claude.ai is blocked".
+- **tools** `showing-examples`: code is no longer struck through where the editor took a name for outdated, and a damaged grammar file costs only its own row.
+- **tools** `windows-cleanup`: the review page is now two files: publish [disk-review.js](./plugins/tools/skills/windows-cleanup/disk-review.js) beside `disk-review.html`.
+
 ## 4.3.1 (28.12.2026)
 - **tools** `showing-examples`: the example page no longer has a class without a style, which the VS Code extension HTML CSS Support reported as a warning.
 

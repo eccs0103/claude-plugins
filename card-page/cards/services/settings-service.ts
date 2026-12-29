@@ -1,70 +1,50 @@
 "use strict";
 
 import "adaptive-extender/web";
-import { type PortableCell } from "adaptive-extender/web";
-import { Settings, type SettingsScheme } from "../models/settings.js";
+import { type BufferedCell } from "adaptive-extender/web";
+import { Settings } from "../models/settings.js";
+import { LegacyCell } from "./legacy-cell.js";
 
 //#region Settings service
 export class SettingsService extends EventTarget {
-	static #key: string = "settings";
-	#cell: PortableCell<typeof Settings> | null;
-	#settings: Settings;
-
-	constructor() {
-		super();
-		this.#cell = SettingsService.#open();
-		this.#settings = this.#read();
-	}
+	static #legacy: string = "settings";
+	static #key: string = "Card page\\Settings";
+	#cell: BufferedCell<typeof Settings> | null = SettingsService.#open();
+	#content: Settings = this.#cell?.content ?? new Settings();
 
 	// Storage can be blocked (private window, preview); the settings then last for this visit only.
-	static #open(): PortableCell<typeof Settings> | null {
+	static #open(): BufferedCell<typeof Settings> | null {
 		try {
-			return localStorage.openPortableCell(SettingsService.#key, Settings, new Settings());
+			const key = SettingsService.#key;
+			LegacyCell.migrate(SettingsService.#legacy, key);
+			return localStorage.openBufferedCell(key, Settings, new Settings(), { recover: true });
 		} catch {
 			return null;
 		}
 	}
 
-	#read(): Settings {
-		const cell = this.#cell;
-		if (cell === null) return new Settings();
-		try {
-			return cell.content;
-		} catch {
-			return new Settings();
-		}
+	get content(): Settings {
+		return this.#content;
 	}
 
-	#write(settings: Settings): void {
-		const cell = this.#cell;
-		if (cell === null) return;
+	async #store(): Promise<void> {
 		try {
-			cell.content = settings;
+			await this.#cell?.save();
 		} catch {
 			this.#cell = null;
 		}
 	}
 
-	get values(): SettingsScheme {
-		return Settings.export<Settings, SettingsScheme>(this.#settings);
-	}
-
-	get settings(): Settings {
-		return this.#settings;
-	}
-
-	adopt(values: object): void {
-		const previous = this.values;
-		const settings = Settings.import({ ...previous, ...values }, "settings");
-		this.#settings = settings;
-		if (JSON.stringify(previous) === JSON.stringify(this.values)) return;
-		this.#write(settings);
+	adopt(settings: Settings): void {
+		Object.assign(this.#content, settings);
 		this.dispatchEvent(new Event("change"));
+		void this.#store();
 	}
 
-	save(values: object): void {
-		this.adopt(values);
+	save(): void {
+		this.dispatchEvent(new Event("change"));
 		this.dispatchEvent(new Event("save"));
+		void this.#store();
 	}
 }
 //#endregion

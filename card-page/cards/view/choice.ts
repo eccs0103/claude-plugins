@@ -7,6 +7,6 @@ export interface Choice {
 	name: string;
 	title: string;
 	text: string;
-	chosen: boolean;
+	set chosen(value: boolean);
 }
 //#endregion

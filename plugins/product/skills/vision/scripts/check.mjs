@@ -39,7 +39,8 @@ class Page {
 	section(heading) {
 		const [, body = null] = this.#text.split(`\n## ${heading}\n`);
 		if (body === null) return null;
-		return body.split(/^## /m)[0];
+		const [section] = body.split(/^## /m);
+		return section;
 	}
 
 	*problems(root) {
@@ -49,7 +50,9 @@ class Page {
 			else if (!FileSystem.existsSync(path)) yield `dead link: ${target}`;
 		}
 		const match = this.#text.replace(/^```[\s\S]*?^```/gm, "").match(Page.#outside);
-		if (match !== null) yield `points outside the repository: "${match[0]}"`;
+		if (match === null) return;
+		const [place] = match;
+		yield `points outside the repository: "${place}"`;
 	}
 }
 //#endregion
@@ -66,14 +69,18 @@ class Record extends Page {
 	get title() {
 		const match = this.text.match(/^# (.+)$/m);
 		if (match === null) return null;
-		return match[1].trim();
+		const [, title] = match;
+		return title.trim();
 	}
 
 	#field(name) {
-		const [, matter = ""] = this.text.match(/^---\n([\s\S]*?)\n---\n/) ?? [];
+		const front = this.text.match(/^---\n([\s\S]*?)\n---\n/);
+		if (front === null) return null;
+		const [, matter] = front;
 		const match = matter.match(new RegExp(`^${name}:\\s*(.*)$`, "m"));
 		if (match === null) return null;
-		return match[1].trim();
+		const [, value] = match;
+		return value.trim();
 	}
 
 	#list(name) {
@@ -101,7 +108,8 @@ class Record extends Page {
 	get successor() {
 		const match = this.status?.match(/^superseded by (\d{4})$/) ?? null;
 		if (match === null) return null;
-		return match[1];
+		const [, number] = match;
+		return number;
 	}
 
 	get supersedes() {
@@ -117,20 +125,27 @@ class Record extends Page {
 		if (!Record.#statuses.test(this.status)) yield `unknown status: ${this.status}`;
 		if (!/^(?:\d{4}-\d{2}-\d{2}|unknown)$/.test(this.date)) yield `date is not YYYY-MM-DD: ${this.date}`;
 		if (this.section("Decision") === null) yield "no Decision section";
-		for (const [, heading] of this.text.matchAll(/^##+ (.+)$/gm)) if (!Record.#headings.includes(heading)) yield `extra section: ${heading}`;
+		const headings = Record.#headings;
+		for (const [, heading] of this.text.matchAll(/^##+ (.+)$/gm)) {
+			if (!headings.includes(heading)) yield `extra section: ${heading}`;
+		}
 	}
 
 	*links(records) {
-		const { number, supersedes, related } = this;
-		if (this.successor !== null && !records.get(this.successor)?.supersedes.has(number)) yield `superseded by ${this.successor}, which does not list it under supersedes`;
-		for (const old of supersedes) if (records.get(old)?.successor !== number) yield `supersedes ${old}, whose status does not say so`;
+		const { number, successor, supersedes, related } = this;
+		if (successor !== null && !records.get(successor)?.supersedes.has(number)) yield `superseded by ${successor}, which does not list it under supersedes`;
+		for (const old of supersedes) {
+			if (records.get(old)?.successor !== number) yield `supersedes ${old}, whose status does not say so`;
+		}
 		if (this.ended) return;
 		for (const other of related) {
 			const record = records.get(other);
 			if (record === undefined) yield `related ${other} does not exist`;
 			else if (!record.ended && !record.related.has(number)) yield `related ${other} does not list ${number} back`;
 		}
-		for (const other of this.references) if (!related.has(other) && !supersedes.has(other)) yield `mentions ${other}, missing from related`;
+		for (const other of this.references) {
+			if (!related.has(other) && !supersedes.has(other)) yield `mentions ${other}, missing from related`;
+		}
 	}
 
 	*leans(records) {
@@ -146,6 +161,20 @@ class Record extends Page {
 //#endregion
 
 //#region Vision
+class Finding {
+	#page;
+	#problem;
+
+	constructor(page, problem) {
+		this.#page = page;
+		this.#problem = problem;
+	}
+
+	line(folder) {
+		return `${Path.relative(folder, this.#page.path).replaceAll("\\", "/")}: ${this.#problem}`;
+	}
+}
+
 class Vision {
 	static #limit = 9000;
 	#folder;
@@ -157,9 +186,11 @@ class Vision {
 		this.#folder = folder;
 		this.#root = Vision.#top(folder);
 		const decisions = Path.join(folder, "decisions");
-		const records = FileSystem.readdirSync(decisions).filter(name => /^\d{4}-.*\.md$/.test(name)).sort().map(name => new Record(Path.join(decisions, name)));
-		this.#records = new Map(records.map(record => [record.number, record]));
-		if (this.#records.size !== records.length) throw new Error("Two records share one number");
+		const files = FileSystem.readdirSync(decisions).filter(name => /^\d{4}-.*\.md$/.test(name)).sort().map(name => new Record(Path.join(decisions, name)));
+		const records = new Map();
+		for (const record of files) records.set(record.number, record);
+		if (records.size !== files.length) throw new Error("Two records share one number");
+		this.#records = records;
 		this.#index = new Page(Path.join(decisions, "README.md"));
 	}
 
@@ -171,8 +202,10 @@ class Vision {
 	}
 
 	*#listing(index) {
-		const rows = new Map(index.decisions.map(decision => [decision.number, decision]));
-		for (const [number, record] of this.#records) {
+		const records = this.#records;
+		const rows = new Map();
+		for (const decision of index.decisions) rows.set(decision.number, decision);
+		for (const [number, record] of records) {
 			const row = rows.get(number);
 			if (row === undefined) {
 				yield `no row for ${number}`;
@@ -182,14 +215,20 @@ class Vision {
 			if (row.status !== record.status) yield `${number}: status is "${row.status}", the record says "${record.status}"`;
 			if (row.date !== record.date) yield `${number}: date is ${row.date}, the record says ${record.date}`;
 		}
-		for (const number of rows.keys()) if (!this.#records.has(number)) yield `row ${number} has no record`;
+		for (const number of rows.keys()) {
+			if (!records.has(number)) yield `row ${number} has no record`;
+		}
 	}
 
 	*#rules(page) {
-		const body = page.section("Rules in force") ?? "";
-		const listed = new Set([...body.matchAll(/\]\(decisions\/(\d{4})-/g)].map(([, number]) => number));
-		for (const [number, record] of this.#records) if (record.accepted && !listed.has(number)) yield `Rules in force misses ${number}`;
-		for (const number of listed) if (!this.#records.get(number)?.accepted) yield `Rules in force lists ${number}, which is not accepted`;
+		const records = this.#records;
+		const listed = new Set(Array.from(page.section("Rules in force")?.matchAll(/\]\(decisions\/(\d{4})-/g) ?? [], ([, number]) => number));
+		for (const [number, record] of records) {
+			if (record.accepted && !listed.has(number)) yield `Rules in force misses ${number}`;
+		}
+		for (const number of listed) {
+			if (!records.get(number)?.accepted) yield `Rules in force lists ${number}, which is not accepted`;
+		}
 	}
 
 	#size(page, index) {
@@ -198,38 +237,45 @@ class Vision {
 	}
 
 	*problems() {
-		const index = new Index(this.#index.text);
+		const records = this.#records;
+		const root = this.#root;
+		const folder = this.#folder;
+		const list = this.#index;
+		const limit = Vision.#limit;
+		const index = new Index(list.text);
 		const current = !index.outdated;
-		if (!current) yield [this.#index, `format ${index.format}: remaster the folder (migrations.md)`];
-		for (const record of this.#records.values()) {
-			for (const problem of record.leans(this.#records)) yield [record, problem];
-			for (const problem of record.problems(this.#root)) yield [record, problem];
+		if (!current) yield new Finding(list, `format ${index.format}: remaster the folder (migrations.md)`);
+		for (const record of records.values()) {
+			for (const problem of record.leans(records)) yield new Finding(record, problem);
+			for (const problem of record.problems(root)) yield new Finding(record, problem);
 			if (!current) continue;
-			for (const problem of record.shape()) yield [record, problem];
-			for (const problem of record.links(this.#records)) yield [record, problem];
+			for (const problem of record.shape()) yield new Finding(record, problem);
+			for (const problem of record.links(records)) yield new Finding(record, problem);
 		}
-		for (const problem of this.#listing(index)) yield [this.#index, problem];
-		for (const problem of this.#index.problems(this.#root)) yield [this.#index, problem];
-		const names = FileSystem.readdirSync(this.#folder).filter(name => name.endsWith(".md"));
-		for (const page of names.map(name => new Page(Path.join(this.#folder, name)))) {
+		for (const problem of this.#listing(index)) yield new Finding(list, problem);
+		for (const problem of list.problems(root)) yield new Finding(list, problem);
+		const names = FileSystem.readdirSync(folder).filter(name => name.endsWith(".md"));
+		for (const page of names.map(name => new Page(Path.join(folder, name)))) {
 			const name = Path.basename(page.path);
 			if (name === "CHANGELOG.md") {
-				if (current) yield [page, "not part of this format"];
+				if (current) yield new Finding(page, "not part of this format");
 				continue;
 			}
-			for (const problem of page.problems(this.#root)) yield [page, problem];
-			for (const number of page.references) if (this.#records.get(number)?.ended) yield [page, `links ${number}, which has ended`];
+			for (const problem of page.problems(root)) yield new Finding(page, problem);
+			for (const number of page.references) {
+				if (records.get(number)?.ended) yield new Finding(page, `links ${number}, which has ended`);
+			}
 			if (name !== "README.md") continue;
-			for (const problem of this.#rules(page)) yield [page, problem];
+			for (const problem of this.#rules(page)) yield new Finding(page, problem);
 			const size = this.#size(page, index);
-			if (size > Vision.#limit) yield [page, `agents load ${size} characters, over ${Vision.#limit}`];
+			if (size > limit) yield new Finding(page, `agents load ${size} characters, over ${limit}`);
 		}
 	}
 
 	static run(project) {
 		const folder = Path.resolve(project, "docs", "product");
 		const problems = [...new Vision(folder).problems()];
-		for (const [page, problem] of problems) console.log(`${Path.relative(folder, page.path).replaceAll("\\", "/")}: ${problem}`);
+		for (const problem of problems) console.log(problem.line(folder));
 		console.log(problems.length === 0 ? "docs/product: no problems" : `docs/product: ${problems.length} problems`);
 		if (problems.length > 0) Process.exitCode = 1;
 	}

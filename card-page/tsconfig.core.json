@@ -5,7 +5,15 @@
 		"types": [ ]
 	},
 	"include": [
-		"cards/models/**/*.ts",
-		"check/**/index.ts"
+		"cards/models/card-state.ts",
+		"cards/models/card.ts",
+		"cards/models/cell.ts",
+		"cards/models/deck.ts",
+		"cards/models/grammar.ts",
+		"cards/models/row.ts",
+		"cards/models/settings.ts",
+		"cards/models/theme.ts",
+		"cards/models/wording.ts",
+		"check/index.ts"
 	]
 }

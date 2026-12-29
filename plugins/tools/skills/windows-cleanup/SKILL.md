@@ -46,7 +46,7 @@ Defender, Windows Update (UsoSvc, wuauserv, BITS), Windows Firewall + BFE (simpl
 
 ## Disk space
 
-Leftovers of removed programs, dead pointers and what Windows keeps. Every item is **tested as unlinked**, then **quarantined** (renamed to `<name>.cleanup-quarantine`, instant, undone by one rename) and deleted after a day of normal use. Scripts: `disk-*.ps1` and `disk-review.html`.
+Leftovers of removed programs, dead pointers and what Windows keeps. Every item is **tested as unlinked**, then **quarantined** (renamed to `<name>.cleanup-quarantine`, instant, undone by one rename) and deleted after a day of normal use. Scripts: `disk-*.ps1`, `disk-review.html` and `disk-review.js`.
 
 | Step | What                                                                                                   | Who            |
 | ---- | ------------------------------------------------------------------------------------------------------ | -------------- |
@@ -54,7 +54,7 @@ Leftovers of removed programs, dead pointers and what Windows keeps. Every item 
 | 2    | `disk-scan.ps1 -folder <work>\before -autorunsc <work>\tools\autoruns\autorunsc64.exe`, elevated: inventory, restore points, `drivers-old.txt` (older versions of multi-version `.inf`s), installer cache vs registered packages, dead pointers (`pointers.csv`), registry exports, junctions. | user starts it (UAC) |
 | 3    | `disk-linktest.ps1 -before <work>\before -output candidates.csv`: folders in AppData, LocalLow, ProgramData, Program Files whose name no installed program mentions; size, newest file, registry, service, task, autorun, junction, PATH and running-process references. | Claude |
 | 4    | `disk-classify.ps1 -candidates candidates.csv -output folders.json`: kinds `leftover`, `cache`, `installed`, `live`, `saves`, `windows`; `pick` = leftover or cache untouched for 3 months. Extend its name lists for the machine; research unknown names. | Claude |
-| 5    | Review page: `disk-review.html` + `folders.json` + `review.json` (free space per drive, system items, games with last played, large excluded items). Publish it as a page; the user ticks and pastes the Copy-picks text back. | user picks |
+| 5    | Review page: `disk-review.html` + `disk-review.js` + `folders.json` + `review.json` (free space per drive, system items, games with last played, large excluded items). Publish it as a page; the user ticks and pastes the Copy-picks text back. | user picks |
 | 6    | `disk-quarantine.ps1 -list <txt> -log quarantine-<time>.csv` for the picked folders, plus VS Code `workspaceStorage` folders whose `workspace.json` points to a missing folder. `-restore <csv>` undoes it. | Claude |
 | 7    | Picked games: Steam `steam://uninstall/<appid>`, others their own `unins000.exe`; a game with no uninstaller is link-tested and quarantined. | user runs them |
 | 8    | `disk-admin.ps1 -folder <work>`, elevated: restore point (aborts on failure), re-quarantines the "access denied" rows plus `admin-extra.txt`, `pnputil /delete-driver` without `/force`, Disk Cleanup all categories but Downloads (`StateFlags0001` + `cleanmgr /sagerun:1`), DISM `/StartComponentCleanup`. Logs free space after each step. | user starts it (UAC) |

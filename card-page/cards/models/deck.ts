@@ -84,6 +84,10 @@ export class Deck extends Model {
 		return this.topics.flatMap(topic => topic.cards);
 	}
 
+	get languages(): ReadonlySet<string> {
+		return new Set(this.cards.flatMap(card => card.rows).filter(row => row.written).map(row => row.language).filter(language => language !== null));
+	}
+
 	*#numberMistakes(): Iterable<string> {
 		const numbers = [...this.cards, ...this.solved].map(item => item.number);
 		const twice = new Set(numbers.filter((number, index) => numbers.indexOf(number) !== index));

@@ -1,8 +1,11 @@
 "use strict";
 
 import "adaptive-extender/web";
-import { type Row } from "../models/row.js";
+import { Kind, type Row } from "../models/row.js";
+import { type Settings } from "../models/settings.js";
+import { type MonacoService } from "../services/monaco-service.js";
 import { Markup } from "./markup.js";
+import { Strip } from "./strip.js";
 
 //#region Cell view
 export class CellView {
@@ -23,14 +26,14 @@ export class CellView {
 	#buildSay(): HTMLDivElement {
 		const divSay = Markup.create("div", "say description font-smaller-2", null);
 		const text = this.#row.say(this.#letter);
-		if (text !== String.empty) divSay.append(Markup.create("span", null, text), Markup.question(text));
+		if (!String.isEmpty(text)) divSay.append(Markup.create("span", null, text), Markup.question(text));
 		return divSay;
 	}
 
 	#build(): HTMLElement {
 		switch (this.#row.kind) {
-		case "number": return this.#buildNumber();
-		case "result": return this.#buildResult();
+		case Kind.number: return this.#buildNumber();
+		case Kind.result: return this.#buildResult();
 		default: return this.#buildStrip();
 		}
 	}
@@ -95,13 +98,14 @@ export class CellView {
 
 //#region Row view
 export class RowView {
-	#row: Row;
 	#cells: readonly CellView[];
+	#strip: Strip;
 	#divLabel: HTMLDivElement;
 
 	constructor(row: Row, letters: readonly string[]) {
-		this.#row = row;
-		this.#cells = letters.map(letter => new CellView(row, letter));
+		const cells = letters.map(letter => new CellView(row, letter));
+		this.#cells = cells;
+		this.#strip = new Strip(row.language, cells);
 		this.#divLabel = this.#buildLabel(row);
 	}
 
@@ -120,8 +124,8 @@ export class RowView {
 		return divMark;
 	}
 
-	get language(): string {
-		return this.#row.language;
+	paint(monaco: MonacoService, settings: Settings, shown: readonly string[]): void {
+		this.#strip.paint(monaco, settings, shown);
 	}
 
 	get cells(): readonly CellView[] {

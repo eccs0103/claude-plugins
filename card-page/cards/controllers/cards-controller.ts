@@ -3,23 +3,24 @@
 import "adaptive-extender/web";
 import { Controller } from "adaptive-extender/web";
 import { Deck } from "../models/deck.js";
+import { Theme } from "../models/theme.js";
 import { Memory } from "../services/memory.js";
-import { MonacoLoader } from "../services/monaco-loader.js";
+import { MonacoService } from "../services/monaco-service.js";
 import { SettingsService } from "../services/settings-service.js";
 import { SharedSettings } from "../services/shared-settings.js";
-import { Comparer } from "../view/comparer.js";
 import { CopyButton } from "../view/copy-button.js";
 import { DeckView } from "../view/deck-view.js";
 import { HintView } from "../view/hint-view.js";
 import { Rail } from "../view/rail.js";
 import { ReopenDialog } from "../view/reopen-dialog.js";
 import { SettingsForm } from "../view/settings-form.js";
-import { Strip } from "../view/strip.js";
 
 const { head, body } = document;
 
 //#region Cards controller
 class CardsController extends Controller {
+	static #patience: number = 2000;
+
 	#read(main: HTMLElement): Deck | null {
 		try {
 			return Deck.parse(body.getElement(HTMLScriptElement, "script#cards").text);
@@ -27,12 +28,6 @@ class CardsController extends Controller {
 			DeckView.report(main, [`cards JSON: ${Error.from(reason).message}`]);
 			return null;
 		}
-	}
-
-	#watch(rail: Rail, settings: SettingsService): void {
-		rail.watch();
-		matchMedia("(orientation: portrait)").addEventListener("change", event => rail.watch());
-		settings.addEventListener("change", event => rail.watch());
 	}
 
 	async #share(settings: SettingsService): Promise<void> {
@@ -50,27 +45,24 @@ class CardsController extends Controller {
 		memory.addEventListener("change", event => divUnsaved.hidden = memory.saved);
 		await memory.connect(deck.cards);
 		deck.settle();
-		delete body.dataset["waiting"];
+		body.removeAttribute("data-waiting");
 	}
 
-	async #paint(deck: DeckView, settings: SettingsService): Promise<void> {
-		const { cards } = deck;
-		const rows = cards.flatMap(card => card.rows.filter(row => row.cells.some(cell => cell.editor !== null)));
-		if (rows.length === 0) return;
-		const theme = JSON.parse(body.getElement(HTMLScriptElement, "script#theme").text);
-		const monaco = await MonacoLoader.load(theme, new Set(rows.map(row => row.language)));
-		const comparer = new Comparer(monaco);
+	// The saved answers close most cards, and a closed card needs no editors, so the code waits for them, but never longer than the page itself does.
+	async #prepare({ languages }: Deck, remembered: Promise<void>): Promise<MonacoService | null> {
+		if (languages.size === 0) return null;
+		const theme = Theme.parse(body.getElement(HTMLScriptElement, "script#theme").text);
+		const [monaco] = await Promise.all([MonacoService.load(theme, languages), Promise.race([remembered, Promise.asTimeout(CardsController.#patience)])]);
+		return monaco;
+	}
+
+	async #paint({ cards }: DeckView, settings: SettingsService, monaco: MonacoService): Promise<void> {
 		for (const card of cards) {
-			for (const row of card.rows) {
-				if (!rows.includes(row)) continue;
-				const strip = new Strip(monaco, row);
-				card.addEventListener("pick", event => void strip.paint(monaco, comparer, card.shown));
-				settings.addEventListener("change", (event) => {
-					strip.wrap();
-					void strip.paint(monaco, comparer, card.shown);
-				});
-				await strip.paint(monaco, comparer, card.shown);
-			}
+			card.addEventListener("pick", event => card.paint(monaco, settings));
+			settings.addEventListener("change", event => card.paint(monaco, settings));
+			if (card.shown.length === 0) continue;
+			card.paint(monaco, settings);
+			await Promise.asTimeout(0);
 		}
 	}
 
@@ -80,22 +72,20 @@ class CardsController extends Controller {
 		new SettingsForm(body.getElement(HTMLFormElement, "form[name=\"settings\"]"), settings);
 		const deck = this.#read(main);
 		if (deck === null) return;
-		const view = new DeckView(deck);
-		main.append(...view.sections.map(section => section.element));
+		const view = new DeckView(main, deck, settings);
 		DeckView.report(main, Array.from(deck.mistakes()));
 		if (HintView.supported) new HintView(body.getElement(HTMLElement, "p#hint"), settings);
 		new ReopenDialog(body.getElement(HTMLDialogElement, "dialog#reopen"), view.cards);
-		const copy = new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
-		const rail = new Rail(body.getElement(HTMLElement, "nav.rail div.links"));
-		rail.fill(view.sections);
-		this.#watch(rail, settings);
-		view.addEventListener("arrange", (event) => {
-			main.append(...view.sections.map(section => section.element).filter(element => !element.isConnected));
-			rail.fill(view.sections);
-			rail.watch();
-			copy.refresh();
-		});
-		await Promise.all([this.#share(settings), this.#remember(view), this.#paint(view, settings)]);
+		new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
+		new Rail(body.getElement(HTMLElement, "nav.rail div.links"), view, settings);
+		const remembered = this.#remember(view);
+		const shared = this.#share(settings);
+		const monaco = await this.#prepare(deck, remembered);
+		if (monaco !== null) {
+			DeckView.report(main, monaco.mistakes);
+			await this.#paint(view, settings, monaco);
+		}
+		await Promise.all([shared, remembered]);
 	}
 
 	async catch(error: Error): Promise<void> {

@@ -21,8 +21,8 @@ class PageCheck {
 		const [, cards] = match;
 		try {
 			return Array.from(Deck.parse(cards).mistakes());
-		} catch (error) {
-			return [`cards JSON: ${error.message}`];
+		} catch (reason) {
+			return [`cards JSON: ${reason.message}`];
 		}
 	}
 

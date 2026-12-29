@@ -5,8 +5,8 @@ function Get-Lines {
 
 	$user = 'HKCU:\Environment'
 	$machine = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
-	foreach ($entry in ((Get-ItemProperty $user -ErrorAction SilentlyContinue).Path -split ';')) { if ($entry) { $lines.Add("path.user|$entry") } }
-	foreach ($entry in ((Get-ItemProperty $machine).Path -split ';')) { if ($entry) { $lines.Add("path.machine|$entry") } }
+	foreach ($entry in ((Get-ItemProperty $user -ErrorAction SilentlyContinue).Path -split ';').Where({ $_ })) { $lines.Add("path.user|$entry") }
+	foreach ($entry in ((Get-ItemProperty $machine).Path -split ';').Where({ $_ })) { $lines.Add("path.machine|$entry") }
 	foreach ($name in (Get-Item $user).GetValueNames()) { $lines.Add("env.user|$name") }
 	foreach ($name in (Get-Item $machine).GetValueNames()) { $lines.Add("env.machine|$name") }
 
@@ -24,7 +24,8 @@ function Get-Lines {
 	}
 
 	foreach ($root in 'HKCU:\Software\Python', 'HKLM:\Software\Python', 'HKLM:\Software\WOW6432Node\Python') {
-		if (Test-Path $root) { foreach ($key in Get-ChildItem $root -Recurse) { $lines.Add("registry.python|$($key.Name)") } }
+		if (-not (Test-Path $root)) { continue }
+		foreach ($key in Get-ChildItem $root -Recurse) { $lines.Add("registry.python|$($key.Name)") }
 	}
 
 	$folders = @(

@@ -57,7 +57,8 @@ class Injection {
 	static #section(vision, heading) {
 		const match = vision.match(new RegExp(`^## ${heading}\\n[\\s\\S]*?(?=\\n## |$(?![\\s\\S]))`, "m"));
 		if (match === null) return null;
-		return match[0].trim();
+		const [section] = match;
+		return section.trim();
 	}
 
 	static #compose(folder, readme, index) {
@@ -85,8 +86,7 @@ class Injection {
 		const index = await Injection.#index(folder);
 		const parts = [Injection.#compose(folder, readme, index)];
 		if (event === "SessionStart" && index?.outdated) parts.push(Injection.#notice);
-		const output = { hookSpecificOutput: { hookEventName: event, additionalContext: parts.join("\n\n") } };
-		Process.stdout.write(JSON.stringify(output));
+		Process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: parts.join("\n\n") } }));
 	}
 }
 //#endregion

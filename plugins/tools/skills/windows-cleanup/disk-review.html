@@ -2,46 +2,47 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* One column of sections; each section is a ticked list with its total. A sticky bar at the bottom sums what is ticked. */
 :root {
-	--bg: #f6f7f5; --panel: #ffffff; --fg: #1d2321; --muted: #5f6b66; --line: #d9dfdb;
-	--accent: #2f6f5e; --win: #2f7d4f; --cost: #a4492f; --chip: #e7ece9;
-	--sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
+	--color-page: #f6f7f5; --color-panel: #ffffff; --color-text: #1d2321; --color-muted: #5f6b66; --color-line: #d9dfdb;
+	--color-accent: #2f6f5e; --color-win: #2f7d4f; --color-cost: #a4492f; --color-chip: #e7ece9;
+	--font-text: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --font-code: "IBM Plex Mono", Consolas, monospace;
+	--size-font-body: 15px; --size-font-title: 26px; --size-font-heading: 19px; --size-font-control: 14px; --size-font-small: 12px; --size-font-path: 12.5px; --size-prose: 70ch; --size-tracking: 0.04em;
+	--size-edge: 16px; --size-page-top: 24px; --size-page-bottom: 96px; --size-page: 980px; --size-section-gap: 28px; --size-gap: 8px; --size-hairline: 1px; --size-panel-padding: 18px; --size-large-gap: 12px; --size-scroll: 520px; --size-small-gap: 6px; --size-cell-gap: 10px; --size-chip-padding: 7px; --size-outline: 2px; --size-tick: 17px; --size-picks: 90px;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #141917; --panel: #1b2220; --fg: #e3e9e6; --muted: #9aa8a2; --line: #2c3633; --accent: #6cc0a5; --win: #74c995; --cost: #e3896d; --chip: #26302d; color-scheme: dark } }
-:root[data-theme="dark"] { --bg: #141917; --panel: #1b2220; --fg: #e3e9e6; --muted: #9aa8a2; --line: #2c3633; --accent: #6cc0a5; --win: #74c995; --cost: #e3896d; --chip: #26302d; color-scheme: dark }
-body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 96px }
-main { max-width: 980px; margin: 0 auto; display: grid; gap: 28px }
-h1 { font-size: 26px; margin: 0; text-wrap: balance }
-h2 { font-size: 19px; margin: 0; text-wrap: balance }
-p { margin: 0; max-width: 70ch }
-.lead { display: grid; gap: 8px }
-.muted { color: var(--muted) }
-section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 12px; min-width: 0 }
-.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline }
-.total { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 500 }
-.wrap { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px }
-table { border-collapse: collapse; width: 100%; font-size: 14px }
-th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
-th { position: sticky; top: 0; background: var(--panel); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
-td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap }
-td.path { font-family: var(--mono); font-size: 12.5px; word-break: break-all; color: var(--muted) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --color-page: #141917; --color-panel: #1b2220; --color-text: #e3e9e6; --color-muted: #9aa8a2; --color-line: #2c3633; --color-accent: #6cc0a5; --color-win: #74c995; --color-cost: #e3896d; --color-chip: #26302d; color-scheme: dark } }
+:root[data-theme="dark"] { --color-page: #141917; --color-panel: #1b2220; --color-text: #e3e9e6; --color-muted: #9aa8a2; --color-line: #2c3633; --color-accent: #6cc0a5; --color-win: #74c995; --color-cost: #e3896d; --color-chip: #26302d; color-scheme: dark }
+body { background: var(--color-page); color: var(--color-text); font-family: var(--font-text); font-size: var(--size-font-body); line-height: 1.5; padding-left: max(var(--size-edge), env(safe-area-inset-left, 0px)); padding-right: max(var(--size-edge), env(safe-area-inset-right, 0px)); padding-block: var(--size-page-top) var(--size-page-bottom) }
+main { max-width: var(--size-page); margin: 0 auto; display: grid; gap: var(--size-section-gap) }
+h1 { font-size: var(--size-font-title); margin: 0; text-wrap: balance }
+h2 { font-size: var(--size-font-heading); margin: 0; text-wrap: balance }
+p { margin: 0; max-width: var(--size-prose) }
+.lead { display: grid; gap: var(--size-gap) }
+.muted { color: var(--color-muted) }
+section { background: var(--color-panel); border: var(--size-hairline) solid var(--color-line); border-radius: var(--size-gap); padding: var(--size-panel-padding); display: grid; gap: var(--size-large-gap); min-width: 0 }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--size-gap); align-items: baseline }
+.total { font-family: var(--font-code); font-variant-numeric: tabular-nums; color: var(--color-accent); font-weight: 500 }
+.wrap { overflow-x: auto; max-height: var(--size-scroll); overflow-y: auto; border: var(--size-hairline) solid var(--color-line); border-radius: var(--size-small-gap) }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-font-control) }
+th, td { text-align: left; padding: var(--size-small-gap) var(--size-cell-gap); border-bottom: var(--size-hairline) solid var(--color-line); vertical-align: top }
+th { position: sticky; top: 0; background: var(--color-panel); font-weight: 600; font-size: var(--size-font-small); letter-spacing: var(--size-tracking); text-transform: uppercase; color: var(--color-muted) }
+td.num, th.num { text-align: right; font-family: var(--font-code); font-variant-numeric: tabular-nums; white-space: nowrap }
+td.path { font-family: var(--font-code); font-size: var(--size-font-path); word-break: break-all; color: var(--color-muted) }
 td.name { font-weight: 500 }
-.chip { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 10px; background: var(--chip); color: var(--muted); white-space: nowrap }
-.chip.recent { color: var(--cost) }
-.win { color: var(--win) } .cost { color: var(--cost) }
-.tools { display: flex; flex-wrap: wrap; gap: 8px }
-button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer }
-button:hover { border-color: var(--accent) }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600 }
-input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent) }
+.chip { display: inline-block; font-size: var(--size-font-small); padding: var(--size-hairline) var(--size-chip-padding); border-radius: var(--size-cell-gap); background: var(--color-chip); color: var(--color-muted); white-space: nowrap }
+.chip.recent { color: var(--color-cost) }
+.win { color: var(--color-win) } .cost { color: var(--color-cost) }
+.tools { display: flex; flex-wrap: wrap; gap: var(--size-gap) }
+button { font: inherit; font-size: var(--size-font-control); padding: var(--size-small-gap) var(--size-large-gap); border-radius: var(--size-small-gap); border: var(--size-hairline) solid var(--color-line); background: var(--color-panel); color: var(--color-text); cursor: pointer }
+button:hover { border-color: var(--color-accent) }
+button:focus-visible, input:focus-visible { outline: var(--size-outline) solid var(--color-accent); outline-offset: var(--size-outline) }
+button.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-page); font-weight: 600 }
+input[type="checkbox"] { width: var(--size-tick); height: var(--size-tick); accent-color: var(--color-accent) }
 details summary { cursor: pointer; font-weight: 500 }
-details { display: grid; gap: 10px }
-.wc { width: 100%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
-.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
-.bar .in { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between }
-textarea { width: 100%; min-height: 90px; font-family: var(--mono); font-size: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; box-sizing: border-box }
+details { display: grid; gap: var(--size-cell-gap) }
+.table { width: 100%; border: var(--size-hairline) solid var(--color-line); border-radius: var(--size-small-gap); overflow: hidden }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--color-panel); border-top: var(--size-hairline) solid var(--color-line); padding-block: var(--size-cell-gap) calc(var(--size-cell-gap) + env(safe-area-inset-bottom, 0px)); padding-left: max(var(--size-edge), env(safe-area-inset-left, 0px)); padding-right: max(var(--size-edge), env(safe-area-inset-right, 0px)) }
+.bar .inner { max-width: var(--size-page); margin: 0 auto; display: flex; flex-wrap: wrap; gap: var(--size-large-gap); align-items: center; justify-content: space-between }
+textarea { width: 100%; min-height: var(--size-picks); font-family: var(--font-code); font-size: var(--size-font-small); background: var(--color-page); color: var(--color-text); border: var(--size-hairline) solid var(--color-line); border-radius: var(--size-small-gap); padding: var(--size-gap); box-sizing: border-box }
 </style>
 
 <main>
@@ -53,14 +54,14 @@ textarea { width: 100%; min-height: 90px; font-family: var(--mono); font-size: 1
 
 	<section>
 		<div class="head"><h2>Result, now and after</h2></div>
-		<div class="wc"><table id="tableResult"><thead><tr><th>Drive</th><th class="num">Free now</th><th class="num">Free after picks</th><th class="num">Change</th></tr></thead><tbody></tbody></table></div>
+		<div class="table"><table id="tableResult"><thead><tr><th>Drive</th><th class="num">Free now</th><th class="num">Free after picks</th><th class="num">Change</th></tr></thead><tbody></tbody></table></div>
 		<p class="muted">Space comes back in two steps: system items and tool caches at once, quarantined folders one day later.</p>
 	</section>
 
 	<section id="sectionLeftovers">
 		<div class="head"><h2>1. Leftovers of removed programs</h2><span class="total" data-total="leftover"></span></div>
 		<p class="muted">The folder's name matches no installed program, even with spaces and punctuation ignored. <span class="chip recent">recent</span> marks a folder written in the last 3 months: maybe a portable tool you still use, so it starts unticked.</p>
-		<div class="tools"><button data-all="leftover" data-value="1">Tick all</button><button data-all="leftover" data-value="0">Untick all</button></div>
+		<div class="tools"><button data-all="leftover" value="tick">Tick all</button><button data-all="leftover" value="untick">Untick all</button></div>
 		<div class="wrap"><table><thead><tr><th></th><th>Folder</th><th class="num">MB</th><th>Last written</th><th class="num">Reg. refs</th><th>Where</th></tr></thead><tbody data-kind="leftover"></tbody></table></div>
 	</section>
 
@@ -103,128 +104,6 @@ textarea { width: 100%; min-height: 90px; font-family: var(--mono); font-size: 1
 	</section>
 </main>
 
-<div class="bar"><div class="in"><span>Ticked: <b class="total" id="spanSum"></b></span><button class="primary" id="buttonCopy">Copy my picks</button></div></div>
+<div class="bar"><div class="inner"><span>Ticked: <b class="total" id="spanSum"></b></span><button class="primary" id="buttonCopy">Copy my picks</button></div></div>
 
-<script>
-class Review {
-	#free;
-	#system;
-	#games;
-	#big;
-	#recent = new Date(Date.now() - 92 * 864e5).toISOString().slice(0, 10);
-	#folders;
-	#ticks = new Map();
-
-	constructor(folders, data) {
-		this.#free = data.free;
-		this.#system = data.system;
-		this.#games = data.games.map(row => ({ ...row, id: row.name }));
-		this.#big = data.big;
-		this.#folders = folders.map((row, index) => ({ ...row, id: `f${index}`, name: row.folder.split("\\").pop(), gb: row.mb / 1024, drive: row.folder.slice(0, 2) }));
-		this.#folders.forEach(row => this.#ticks.set(row.id, row.pick));
-		this.#system.forEach(row => this.#ticks.set(row.id, true));
-		this.#games.forEach(row => this.#ticks.set(row.id, false));
-		this.#big.forEach(row => this.#ticks.set(row.id, false));
-	}
-
-	render() {
-		this.#renderFolders("leftover");
-		this.#renderFolders("cache");
-		this.#renderPlain("system", this.#system, row => [this.#cell(row.name, "name"), this.#cell(`${row.estimate ? "~" : ""}${row.gb.toFixed(1)}`, "num"), this.#cell(row.how), this.#cell(row.cost, "cost")]);
-		this.#renderPlain("game", this.#games, row => [this.#cell(row.name, "name"), this.#cell(row.gb.toFixed(1), "num"), this.#cell(row.played), this.#cell(row.library)]);
-		this.#renderPlain("big", this.#big, row => [this.#cell(row.name, "name"), this.#cell(row.gb.toFixed(1), "num"), this.#cell(row.how), this.#cell(row.cost, "cost")]);
-		this.#renderKept();
-		this.update();
-	}
-
-	#cell(text, kind) {
-		const td = document.createElement("td");
-		td.textContent = text;
-		if (kind) td.className = kind;
-		return td;
-	}
-
-	#row(id, cells) {
-		const tr = document.createElement("tr");
-		const td = document.createElement("td");
-		const input = document.createElement("input");
-		input.type = "checkbox";
-		input.id = `input-${id}`;
-		input.checked = this.#ticks.get(id);
-		input.addEventListener("change", () => { this.#ticks.set(id, input.checked); this.update(); });
-		td.append(input);
-		tr.append(td, ...cells);
-		return tr;
-	}
-
-	#renderFolders(kind) {
-		const tbody = document.querySelector(`tbody[data-kind="${kind}"]`);
-		this.#folders.filter(row => row.kind === kind).sort((a, b) => b.mb - a.mb).forEach(row => {
-			const date = this.#cell(row.newest);
-			if (row.newest >= this.#recent) { date.textContent = ""; const chip = document.createElement("span"); chip.className = "chip recent"; chip.textContent = `${row.newest} recent`; date.append(chip); }
-			tbody.append(this.#row(row.id, [this.#cell(row.name, "name"), this.#cell(row.mb.toFixed(1), "num"), date, this.#cell(String(row.references), "num"), this.#cell(row.folder, "path")]));
-		});
-	}
-
-	#renderPlain(kind, rows, cells) {
-		const tbody = document.querySelector(`tbody[data-kind="${kind}"]`);
-		rows.forEach(row => tbody.append(this.#row(row.id, cells(row))));
-	}
-
-	#renderKept() {
-		const kept = this.#folders.filter(row => !["leftover", "cache"].includes(row.kind)).sort((a, b) => a.kind.localeCompare(b.kind) || b.mb - a.mb);
-		const labels = { saves: "game save", windows: "Windows", live: "in use", installed: "installed" };
-		const tbody = document.getElementById("tbodyKept");
-		kept.forEach(row => { const tr = document.createElement("tr"); tr.append(this.#cell(labels[row.kind]), this.#cell(row.folder, "path"), this.#cell(row.mb.toFixed(1), "num"), this.#cell(row.newest)); tbody.append(tr); });
-		document.getElementById("spanKept").textContent = `${kept.length} folders, ${(kept.reduce((sum, row) => sum + row.mb, 0) / 1024).toFixed(2)} GB`;
-	}
-
-	#groups() {
-		return { leftover: this.#folders.filter(row => row.kind === "leftover"), cache: this.#folders.filter(row => row.kind === "cache"), system: this.#system, game: this.#games, big: this.#big };
-	}
-
-	update() {
-		const groups = this.#groups();
-		let sum = 0;
-		const drives = Object.fromEntries(Object.keys(this.#free).map(drive => [drive, 0]));
-		for (const [kind, rows] of Object.entries(groups)) {
-			const picked = rows.filter(row => this.#ticks.get(row.id));
-			const gb = picked.reduce((total, row) => total + row.gb, 0);
-			picked.forEach(row => drives[row.drive] = (drives[row.drive] ?? 0) + row.gb);
-			sum += gb;
-			document.querySelector(`[data-total="${kind}"]`).textContent = `${picked.length} of ${rows.length} ticked · ${gb.toFixed(1)} GB`;
-		}
-		document.getElementById("spanSum").textContent = `${sum.toFixed(1)} GB`;
-		const tbody = document.querySelector("#tableResult tbody");
-		tbody.replaceChildren(...Object.entries(this.#free).map(([drive, free]) => { const tr = document.createElement("tr"); const change = this.#cell(`+${drives[drive].toFixed(1)} GB`, "num"); change.classList.add("win"); tr.append(this.#cell(drive, "name"), this.#cell(`${free.toFixed(1)} GB`, "num"), this.#cell(`${(free + drives[drive]).toFixed(1)} GB`, "num"), change); return tr; }));
-		document.getElementById("textareaPicks").value = this.#picks(groups);
-	}
-
-	#picks(groups) {
-		const lines = [];
-		for (const kind of ["leftover", "cache"]) {
-			const rows = groups[kind];
-			const added = rows.filter(row => this.#ticks.get(row.id) && !row.pick).map(row => row.folder);
-			const removed = rows.filter(row => !this.#ticks.get(row.id) && row.pick).map(row => row.folder);
-			lines.push(`${kind}: defaults${added.length ? ` +[${added.join("; ")}]` : ""}${removed.length ? ` -[${removed.join("; ")}]` : ""}`);
-		}
-		for (const kind of ["system", "game", "big"]) lines.push(`${kind}: ${groups[kind].filter(row => this.#ticks.get(row.id)).map(row => row.id).join(", ") || "none"}`);
-		return lines.join("\n");
-	}
-
-	setAll(kind, value) {
-		this.#folders.filter(row => row.kind === kind).forEach(row => { this.#ticks.set(row.id, value); document.getElementById(`input-${row.id}`).checked = value; });
-		this.update();
-	}
-}
-
-Promise.all(["folders.json", "review.json"].map(file => fetch(file).then(response => response.json()))).then(([folders, data]) => {
-	const review = new Review(folders, data);
-	review.render();
-	document.querySelectorAll("[data-all]").forEach(button => button.addEventListener("click", () => review.setAll(button.dataset.all, button.dataset.value === "1")));
-	document.getElementById("buttonCopy").addEventListener("click", () => {
-		const textarea = document.getElementById("textareaPicks");
-		navigator.clipboard.writeText(textarea.value).catch(() => textarea.select());
-	});
-});
-</script>
+<script type="module" src="disk-review.js"></script>

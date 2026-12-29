@@ -21,8 +21,7 @@ class Policy {
 	static async run(event, skill) {
 		if (!Policy.#events.includes(event)) throw new TypeError(`Invalid '${event}' hook event`);
 		const context = await Policy.#text(skill);
-		const output = { hookSpecificOutput: { hookEventName: event, additionalContext: context } };
-		Process.stdout.write(JSON.stringify(output));
+		Process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: context } }));
 	}
 }
 //#endregion

@@ -15,6 +15,7 @@ var __name = (target, value, onlyDefault, desc) => onlyDefault && (desc = __getO
 	configurable: true
 });
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+__name(_numberMistakes$1, "_numberMistakes");
 // \0vite/modulepreload-polyfill.js
 (function polyfill() {
 	const relList = document.createElement("link").relList;
@@ -4021,15 +4022,15 @@ function _decoratorStart(base, target, elements) {
 	return array;
 }
 // cards/models/cell.ts
-var _superclass$5, _old_dec, _fresh_dec;
-var _init$5;
-var Edit = class extends (_superclass$5 = Model, _old_dec = [[void 0, Field(String, { name: "old" })]], _fresh_dec = [[void 0, Field(String, { name: "new" })]], _superclass$5) {
+var _superclass$7, _old_dec, _fresh_dec;
+var _init$7;
+var Edit = class extends (_superclass$7 = Model, _old_dec = [[void 0, Field(String, { name: "old" })]], _fresh_dec = [[void 0, Field(String, { name: "new" })]], _superclass$7) {
 	constructor(..._args) {
 		super(..._args);
-		_defineProperty(this, "old", _runInitializers(_init$5, 8, this));
-		_runInitializers(_init$5, 11, this);
-		_defineProperty(this, "fresh", _runInitializers(_init$5, 12, this));
-		_runInitializers(_init$5, 15, this);
+		_defineProperty(this, "old", _runInitializers(_init$7, 8, this));
+		_runInitializers(_init$7, 11, this);
+		_defineProperty(this, "fresh", _runInitializers(_init$7, 12, this));
+		_runInitializers(_init$7, 15, this);
 	}
 	apply(text) {
 		return text.replace(this.old, () => this.fresh);
@@ -4038,10 +4039,10 @@ var Edit = class extends (_superclass$5 = Model, _old_dec = [[void 0, Field(Stri
 		return text.split(this.old).length - 1;
 	}
 };
-_init$5 = _decoratorStart(_superclass$5);
-_decorateElement(_init$5, 5, "old", _old_dec, Edit);
-_decorateElement(_init$5, 5, "fresh", _fresh_dec, Edit);
-_decoratorMetadata(_init$5, Edit);
+_init$7 = _decoratorStart(_superclass$7);
+_decorateElement(_init$7, 5, "old", _old_dec, Edit);
+_decorateElement(_init$7, 5, "fresh", _fresh_dec, Edit);
+_decoratorMetadata(_init$7, Edit);
 var Cell = class Cell {
 	constructor() {
 		if (new.target === Cell) throw new TypeError("Unable to create an instance of an abstract class");
@@ -4100,114 +4101,115 @@ var EditsCell = class extends Cell {
 		}
 	}
 };
+// \0@oxc-project+runtime@0.164.0/helpers/esm/checkPrivateRedeclaration.js
+function _checkPrivateRedeclaration(e, t) {
+	if (t.has(e)) throw new TypeError("Cannot initialize the same private elements twice on an object");
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateMethodInitSpec.js
+function _classPrivateMethodInitSpec(e, a) {
+	_checkPrivateRedeclaration(e, a), a.add(e);
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldInitSpec.js
+function _classPrivateFieldInitSpec(e, t, a) {
+	_checkPrivateRedeclaration(e, t), t.set(e, a);
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/assertClassBrand.js
+function _assertClassBrand(e, t, n) {
+	if ("function" == typeof e ? e === t : e.has(t)) return arguments.length < 3 ? t : n;
+	throw new TypeError("Private element is not present on this object");
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldGet2.js
+function _classPrivateFieldGet2(s, a) {
+	return s.get(_assertClassBrand(s, a));
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldSet2.js
+function _classPrivateFieldSet2(s, a, r) {
+	return s.set(_assertClassBrand(s, a), r), r;
+}
 // cards/models/row.ts
-var _superclass$4, _kind_dec, _label_dec, _detail_dec, _language_dec, _unit_dec, _better_dec, _rank_dec, _say_dec, _live_dec;
-var _init$4;
-var Facts = class extends (_superclass$4 = Model, _kind_dec = [[void 0, Field(Nullable.Of(String), { name: "kind" })]], _label_dec = [[void 0, Field(String, { name: "label" })]], _detail_dec = [[void 0, Field(Nullable.Of(String), { name: "detail" })]], _language_dec = [[void 0, Field(String, { name: "language" })]], _unit_dec = [[void 0, Field(Nullable.Of(String), { name: "unit" })]], _better_dec = [[void 0, Field(Nullable.Of(String), { name: "better" })]], _rank_dec = [[void 0, Field(Nullable.Of(Array.Of(Array.Of(String))), { name: "rank" })]], _say_dec = [[void 0, Field(Map.AsRecord(String), { name: "say" })]], _live_dec = [[void 0, Field(Boolean, { name: "live" })]], _superclass$4) {
+var _superclass$6, _kind_dec, _label_dec, _detail_dec, _language_dec, _measure_dec, _better_dec, _rank_dec, _comments_dec, _live_dec;
+var _init$6, _staticBrand, _Row2;
+var Kind = /* @__PURE__ */ function(Kind) {
+	Kind["code"] = "code";
+	Kind["output"] = "output";
+	Kind["number"] = "number";
+	Kind["result"] = "result";
+	return Kind;
+}({});
+var Letter = /* @__PURE__ */ function(Letter) {
+	Letter["now"] = "now";
+	return Letter;
+}({});
+var _kinds = /* @__PURE__ */ new WeakMap();
+var _code = /* @__PURE__ */ new WeakMap();
+var _reaction = /* @__PURE__ */ new WeakMap();
+var _extension = /* @__PURE__ */ new WeakMap();
+var _letter$1 = /* @__PURE__ */ new WeakMap();
+var _cells = /* @__PURE__ */ new WeakMap();
+var _Row_brand = /* @__PURE__ */ new WeakSet();
+var _Row = class Row extends (_superclass$6 = Model, _kind_dec = [[void 0, Field(Nullable.Of(String), { name: "kind" })]], _label_dec = [[void 0, Field(String, { name: "label" })]], _detail_dec = [[void 0, Field(Nullable.Of(String), { name: "detail" })]], _language_dec = [[void 0, Field(Nullable.Of(String), { name: "language" })]], _measure_dec = [[void 0, Field(Nullable.Of(String), { name: "unit" })]], _better_dec = [[void 0, Field(Nullable.Of(String), { name: "better" })]], _rank_dec = [[void 0, Field(Nullable.Of(Array.Of(Array.Of(String))), { name: "rank" })]], _comments_dec = [[void 0, Field(Map.AsRecord(String), { name: "say" })]], _live_dec = [[void 0, Field(Boolean, { name: "live" })]], _superclass$6) {
 	constructor() {
 		super();
-		_defineProperty(this, "kind", _runInitializers(_init$4, 8, this));
-		_runInitializers(_init$4, 11, this);
-		_defineProperty(this, "label", _runInitializers(_init$4, 12, this));
-		_runInitializers(_init$4, 15, this);
-		_defineProperty(this, "detail", _runInitializers(_init$4, 16, this));
-		_runInitializers(_init$4, 19, this);
-		_defineProperty(this, "language", _runInitializers(_init$4, 20, this));
-		_runInitializers(_init$4, 23, this);
-		_defineProperty(this, "unit", _runInitializers(_init$4, 24, this));
-		_runInitializers(_init$4, 27, this);
-		_defineProperty(this, "better", _runInitializers(_init$4, 28, this));
-		_runInitializers(_init$4, 31, this);
-		_defineProperty(this, "rank", _runInitializers(_init$4, 32, this));
-		_runInitializers(_init$4, 35, this);
-		_defineProperty(this, "say", _runInitializers(_init$4, 36, this));
-		_runInitializers(_init$4, 39, this);
-		_defineProperty(this, "live", _runInitializers(_init$4, 40, this));
-		_runInitializers(_init$4, 43, this);
+		_classPrivateMethodInitSpec(this, _Row_brand);
+		_classPrivateFieldInitSpec(this, _cells, /* @__PURE__ */ new Map());
+		_defineProperty(this, "kind", _runInitializers(_init$6, 8, this));
+		_runInitializers(_init$6, 11, this);
+		_defineProperty(this, "label", _runInitializers(_init$6, 12, this));
+		_runInitializers(_init$6, 15, this);
+		_defineProperty(this, "detail", _runInitializers(_init$6, 16, this));
+		_runInitializers(_init$6, 19, this);
+		_defineProperty(this, "language", _runInitializers(_init$6, 20, this));
+		_runInitializers(_init$6, 23, this);
+		_defineProperty(this, "measure", _runInitializers(_init$6, 24, this));
+		_runInitializers(_init$6, 27, this);
+		_defineProperty(this, "better", _runInitializers(_init$6, 28, this));
+		_runInitializers(_init$6, 31, this);
+		_defineProperty(this, "rank", _runInitializers(_init$6, 32, this));
+		_runInitializers(_init$6, 35, this);
+		_defineProperty(this, "comments", _runInitializers(_init$6, 36, this));
+		_runInitializers(_init$6, 39, this);
+		_defineProperty(this, "live", _runInitializers(_init$6, 40, this));
+		_runInitializers(_init$6, 43, this);
 		this.kind = null;
 		this.detail = null;
-		this.language = "plaintext";
-		this.unit = null;
+		this.language = null;
+		this.measure = null;
 		this.better = null;
 		this.rank = null;
-		this.say = /* @__PURE__ */ new Map();
+		this.comments = /* @__PURE__ */ new Map();
 		this.live = false;
 	}
-};
-_init$4 = _decoratorStart(_superclass$4);
-_decorateElement(_init$4, 5, "kind", _kind_dec, Facts);
-_decorateElement(_init$4, 5, "label", _label_dec, Facts);
-_decorateElement(_init$4, 5, "detail", _detail_dec, Facts);
-_decorateElement(_init$4, 5, "language", _language_dec, Facts);
-_decorateElement(_init$4, 5, "unit", _unit_dec, Facts);
-_decorateElement(_init$4, 5, "better", _better_dec, Facts);
-_decorateElement(_init$4, 5, "rank", _rank_dec, Facts);
-_decorateElement(_init$4, 5, "say", _say_dec, Facts);
-_decorateElement(_init$4, 5, "live", _live_dec, Facts);
-_decoratorMetadata(_init$4, Facts);
-var Row = class Row {
-	static #kinds = Object.freeze([
-		"code",
-		"output",
-		"number",
-		"result"
-	]);
-	static #code = /[\u00B7`(){}\[\]<>=;:_\\/|]|\.\w|[a-z][A-Z]/;
-	static #reaction = /\s(on[a-z]+|interestfor|commandfor|popovertarget|title)\s*=/i;
-	static #letter = /^(now|[a-z])$/i;
-	#facts;
-	#cells;
-	constructor(facts, cells) {
-		if (facts === void 0 || cells === void 0) return;
-		this.#facts = facts;
-		this.#cells = cells;
-	}
 	static import(source, name) {
-		const facts = Facts.import(source, name);
+		const row = super.import(source, name);
+		if (!(row instanceof _Row)) return row;
 		const cells = /* @__PURE__ */ new Map();
-		for (const [letter, cell] of Object.entries(source)) if (Row.#letter.test(letter)) cells.set(letter, Cell.import(cell, `${name}.${letter}`));
-		return new Row(facts, cells);
-	}
-	static export(source) {
-		throw new TypeError("A row is only read from a page");
-	}
-	get kind() {
-		return this.#facts.kind;
-	}
-	get label() {
-		return this.#facts.label;
-	}
-	get detail() {
-		return this.#facts.detail;
-	}
-	get language() {
-		return this.#facts.language;
-	}
-	get live() {
-		return this.#facts.live;
+		for (const [letter, cell] of Object.entries(source)) if (_classPrivateFieldGet2(_letter$1, _Row).test(letter)) cells.set(letter, Cell.import(cell, `${name}.${letter}`));
+		_classPrivateFieldSet2(_cells, row, cells);
+		return row;
 	}
 	get unit() {
-		const { unit } = this.#facts;
-		return unit === null ? String.empty : ` ${unit}`;
+		const { measure } = this;
+		return measure === null ? String.empty : ` ${measure}`;
 	}
 	get tangible() {
 		const { kind } = this;
 		return kind === "output" || kind === "result";
 	}
+	get written() {
+		const { kind } = this;
+		return kind !== "number" && kind !== "result";
+	}
 	say(letter) {
-		return this.#facts.say.get(letter) ?? String.empty;
+		return this.comments.get(letter) ?? String.empty;
 	}
 	value(letter) {
-		return this.#cells.get(letter)?.value ?? null;
-	}
-	get #now() {
-		return this.#cells.get("now")?.text(String.empty) ?? String.empty;
+		return _classPrivateFieldGet2(_cells, this).get(letter)?.value ?? null;
 	}
 	text(letter) {
-		return this.#cells.get(letter)?.text(this.#now) ?? String.empty;
+		return _classPrivateFieldGet2(_cells, this).get(letter)?.text(_get_now.call(_assertClassBrand(_Row_brand, this))) ?? String.empty;
 	}
 	level(letter) {
-		const { kind, better, rank } = this.#facts;
+		const { kind, better, rank } = this;
 		if (kind === "number") {
 			const value = this.value(letter);
 			if (value === null) return null;
@@ -4221,114 +4223,180 @@ var Row = class Row {
 		const level2 = this.level(letter2);
 		return level !== null && level2 !== null && level < level2;
 	}
-	*#titleMistakes() {
-		const { label } = this;
-		if (Row.#code.test(label)) yield "the title holds code: write what the row compares in plain words, and put the file or input in detail";
-		if (label.split(" ").length > 4) yield "the title is longer than 4 words";
-	}
-	*#cellMistakes(letters) {
-		for (const letter of letters) {
-			const mistakes = this.#cells.get(letter)?.mistakes(this.#now) ?? [];
-			for (const mistake of mistakes) yield `${letter} ${mistake}`;
-		}
-	}
-	*#numberMistakes(letters) {
-		const { better } = this.#facts;
-		if (better !== "lower" && better !== "higher") yield `better is "${better}", expected lower or higher`;
-		for (const letter of letters) if (this.value(letter) === null) yield `${letter} is not a number`;
-	}
-	*#liveMistakes(letters) {
-		const { kind, live } = this;
-		if (live && kind !== "result") yield "only a result row can be live";
-		if (!live && kind === "result" && letters.some((letter) => Row.#reaction.test(this.text(letter)))) yield "a cell reacts to the reader, so the row needs live: true";
-	}
-	*#rankMistakes(letters) {
-		const { rank } = this.#facts;
-		if (rank === null) return yield "no rank";
-		const ranked = rank.flat();
-		if (ranked.toSorted().join() !== letters.toSorted().join()) yield `rank holds ${ranked.join(", ")}, columns are ${letters.join(", ")}`;
-		for (const [index, letter] of letters.entries()) for (const letter2 of letters.slice(index + 1)) if (this.text(letter) === this.text(letter2) && this.level(letter) !== this.level(letter2)) yield `${letter} and ${letter2} are equal but ranked differently`;
-	}
 	*mistakes(letters) {
 		const { kind } = this;
-		yield* this.#titleMistakes();
-		if (kind === null || !Row.#kinds.includes(kind)) return yield `kind is "${kind}", expected ${Row.#kinds.join(", ")}`;
-		const missing = letters.filter((letter) => !this.#cells.has(letter));
+		const kinds = _classPrivateFieldGet2(_kinds, _Row);
+		yield* _assertClassBrand(_Row_brand, this, _titleMistakes).call(this);
+		if (kind === null || !kinds.includes(kind)) return yield `kind is "${kind}", expected ${kinds.join(", ")}`;
+		const missing = letters.filter((letter) => !_classPrivateFieldGet2(_cells, this).has(letter));
 		if (missing.length > 0) return yield `no cell for ${missing.join(", ")}`;
-		yield* this.#cellMistakes(letters);
-		yield* this.#liveMistakes(letters);
-		if (kind === "number") yield* this.#numberMistakes(letters);
-		else yield* this.#rankMistakes(letters);
+		yield* _assertClassBrand(_Row_brand, this, _cellMistakes).call(this, letters);
+		yield* _assertClassBrand(_Row_brand, this, _languageMistakes).call(this);
+		yield* _assertClassBrand(_Row_brand, this, _liveMistakes).call(this, letters);
+		if (kind === "number") yield* _assertClassBrand(_Row_brand, this, _numberMistakes$1).call(this, letters);
+		else yield* _assertClassBrand(_Row_brand, this, _rankMistakes).call(this, letters);
 		if (new Set(letters.map((letter) => this.text(letter))).size === 1) yield "every cell is equal, so it shows no diff";
 		else if (kind !== "code" && new Set(letters.map((letter) => this.level(letter))).size === 1) yield "a result row ranks everything equal";
 	}
 };
+_Row2 = _Row;
+function _get_now() {
+	return _classPrivateFieldGet2(_cells, this).get("now")?.text(String.empty) ?? String.empty;
+}
+function* _titleMistakes() {
+	const { label } = this;
+	if (_classPrivateFieldGet2(_code, _Row2).test(label)) yield "the title holds code: write what the row compares in plain words, and put the file or input in detail";
+	if (label.split(" ").length > 4) yield "the title is longer than 4 words";
+}
+function* _cellMistakes(letters) {
+	for (const letter of letters) {
+		const mistakes = _classPrivateFieldGet2(_cells, this).get(letter)?.mistakes(_get_now.call(_assertClassBrand(_Row_brand, this))) ?? [];
+		for (const mistake of mistakes) yield `${letter} ${mistake}`;
+	}
+}
+function* _numberMistakes$1(letters) {
+	const { better } = this;
+	if (better !== "lower" && better !== "higher") yield `better is "${better}", expected lower or higher`;
+	for (const letter of letters) if (this.value(letter) === null) yield `${letter} is not a number`;
+}
+function _named(extension) {
+	switch (extension) {
+		case "cs": return "csharp";
+		case "css": return "css";
+		case "go": return "go";
+		case "html": return "html";
+		case "js": return "javascript";
+		case "json": return "json";
+		case "md": return "markdown";
+		case "mjs": return "javascript";
+		case "ps1": return "powershell";
+		case "py": return "python";
+		case "qrz": return "qrz";
+		case "sh": return "shellscript";
+		case "sql": return "sql";
+		case "ts": return "typescript";
+		case "tsx": return "tsx";
+		case "xml": return "xml";
+		case "yml": return "yaml";
+		case "yaml": return "yaml";
+		default: return null;
+	}
+}
+function _get_expected() {
+	const [, extension] = this.detail?.match(_classPrivateFieldGet2(_extension, _Row2)) ?? [];
+	if (extension === void 0) return null;
+	return _assertClassBrand(_staticBrand, _Row2, _named).call(_Row2, extension.toLowerCase());
+}
+function* _languageMistakes() {
+	const { written, language, kind, detail } = this;
+	const expected = _get_expected.call(_assertClassBrand(_Row_brand, this));
+	if (kind === "code" && language !== null && expected !== null && language !== expected) yield `language is "${language}", but ${detail} is ${expected}`;
+	if (written && language === null) yield "no language: name the exact one, or plaintext for text without a language";
+	if (!written && language !== null) yield "only a code or output row has a language";
+}
+function* _liveMistakes(letters) {
+	const { kind, live } = this;
+	if (live && kind !== "result") yield "only a result row can be live";
+	if (!live && kind === "result" && letters.some((letter) => _classPrivateFieldGet2(_reaction, _Row2).test(this.text(letter)))) yield "a cell reacts to the reader, so the row needs live: true";
+}
+function* _rankMistakes(letters) {
+	const { rank } = this;
+	if (rank === null) return yield "no rank";
+	const ranked = rank.flat();
+	if (ranked.toSorted().join() !== letters.toSorted().join()) yield `rank holds ${ranked.join(", ")}, columns are ${letters.join(", ")}`;
+	for (const [index, letter] of letters.entries()) for (const letter2 of letters.slice(index + 1)) if (this.text(letter) === this.text(letter2) && this.level(letter) !== this.level(letter2)) yield `${letter} and ${letter2} are equal but ranked differently`;
+}
+_init$6 = _decoratorStart(_superclass$6);
+_staticBrand = /* @__PURE__ */ new WeakSet();
+_staticBrand.add(_Row);
+_decorateElement(_init$6, 5, "kind", _kind_dec, _Row);
+_decorateElement(_init$6, 5, "label", _label_dec, _Row);
+_decorateElement(_init$6, 5, "detail", _detail_dec, _Row);
+_decorateElement(_init$6, 5, "language", _language_dec, _Row);
+_decorateElement(_init$6, 5, "measure", _measure_dec, _Row);
+_decorateElement(_init$6, 5, "better", _better_dec, _Row);
+_decorateElement(_init$6, 5, "rank", _rank_dec, _Row);
+_decorateElement(_init$6, 5, "comments", _comments_dec, _Row);
+_decorateElement(_init$6, 5, "live", _live_dec, _Row);
+_decoratorMetadata(_init$6, _Row);
+_classPrivateFieldInitSpec(_Row, _kinds, Object.freeze(Object.values(Kind)));
+_classPrivateFieldInitSpec(_Row, _code, /[\u00B7`(){}\[\]<>=;:_\\/|]|\.\w|[a-z][A-Z]/);
+_classPrivateFieldInitSpec(_Row, _reaction, /\s(on[a-z]+|interestfor|commandfor|popovertarget|title)\s*=/i);
+_classPrivateFieldInitSpec(_Row, _extension, /\.([a-z]+)$/i);
+_classPrivateFieldInitSpec(_Row, _letter$1, /^(now|[a-z])$/i);
+var Row = _Row;
 // cards/models/wording.ts
 var Wording = class Wording {
-	static count(text) {
-		if (text === null) return 0;
-		return text.trim().split(/\s+/).filter((word) => word !== String.empty).length;
+	static #title = new Wording(2, 8);
+	static #question = new Wording(5, 12);
+	static #description = new Wording(6, 16);
+	#least;
+	#most;
+	constructor(least, most) {
+		this.#least = least;
+		this.#most = most;
 	}
-	static *mistakes(name, text, least, most) {
+	static get title() {
+		return Wording.#title;
+	}
+	static get question() {
+		return Wording.#question;
+	}
+	static get description() {
+		return Wording.#description;
+	}
+	static count(text) {
+		return text?.match(/\S+/g)?.length ?? 0;
+	}
+	*mistakes(name, text) {
+		const least = this.#least;
+		const most = this.#most;
 		const count = Wording.count(text);
 		if (count < least) return yield `${name} has ${count} words: under ${least} it is only a label`;
 		if (count > most) yield `${name} has ${count} words, at most ${most}: write each fact once`;
 	}
 };
-// \0@oxc-project+runtime@0.164.0/helpers/esm/checkPrivateRedeclaration.js
-function _checkPrivateRedeclaration(e, t) {
-	if (t.has(e)) throw new TypeError("Cannot initialize the same private elements twice on an object");
-}
-// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateMethodInitSpec.js
-function _classPrivateMethodInitSpec(e, a) {
-	_checkPrivateRedeclaration(e, a), a.add(e);
-}
-// \0@oxc-project+runtime@0.164.0/helpers/esm/assertClassBrand.js
-function _assertClassBrand(e, t, n) {
-	if ("function" == typeof e ? e === t : e.has(t)) return arguments.length < 3 ? t : n;
-	throw new TypeError("Private element is not present on this object");
-}
 // cards/models/card.ts
-var _superclass$3, _title_dec, _idea_dec, _recommended_dec, _superclass2$1, _number_dec$1, _problem_dec$1, _about_dec, _solutions_dec, _rows_dec;
-var _init$3, _init2$1;
-var Solution = class extends (_superclass$3 = Model, _title_dec = [[void 0, Field(Nullable.Of(String), { name: "title" })]], _idea_dec = [[void 0, Field(Nullable.Of(String), { name: "idea" })]], _recommended_dec = [[void 0, Field(Nullable.Of(String), { name: "recommended" })]], _superclass$3) {
+var _superclass$5, _title_dec, _idea_dec, _recommended_dec, _superclass2$4, _number_dec$1, _problem_dec$1, _about_dec, _solutions_dec, _rows_dec;
+var _init$5, _init2$4;
+var Solution = class extends (_superclass$5 = Model, _title_dec = [[void 0, Field(Nullable.Of(String), { name: "title" })]], _idea_dec = [[void 0, Field(Nullable.Of(String), { name: "idea" })]], _recommended_dec = [[void 0, Field(Nullable.Of(String), { name: "recommended" })]], _superclass$5) {
 	constructor() {
 		super();
-		_defineProperty(this, "title", _runInitializers(_init$3, 8, this));
-		_runInitializers(_init$3, 11, this);
-		_defineProperty(this, "idea", _runInitializers(_init$3, 12, this));
-		_runInitializers(_init$3, 15, this);
-		_defineProperty(this, "recommended", _runInitializers(_init$3, 16, this));
-		_runInitializers(_init$3, 19, this);
+		_defineProperty(this, "title", _runInitializers(_init$5, 8, this));
+		_runInitializers(_init$5, 11, this);
+		_defineProperty(this, "idea", _runInitializers(_init$5, 12, this));
+		_runInitializers(_init$5, 15, this);
+		_defineProperty(this, "recommended", _runInitializers(_init$5, 16, this));
+		_runInitializers(_init$5, 19, this);
 		this.title = null;
 		this.idea = null;
 		this.recommended = null;
 	}
 	*mistakes(letter) {
-		yield* Wording.mistakes(`${letter}: the title`, this.title, 2, 8);
-		yield* Wording.mistakes(`${letter}: the description`, this.idea, 6, 16);
+		yield* Wording.title.mistakes(`${letter}: the title`, this.title);
+		yield* Wording.description.mistakes(`${letter}: the description`, this.idea);
 	}
 };
-_init$3 = _decoratorStart(_superclass$3);
-_decorateElement(_init$3, 5, "title", _title_dec, Solution);
-_decorateElement(_init$3, 5, "idea", _idea_dec, Solution);
-_decorateElement(_init$3, 5, "recommended", _recommended_dec, Solution);
-_decoratorMetadata(_init$3, Solution);
+_init$5 = _decoratorStart(_superclass$5);
+_decorateElement(_init$5, 5, "title", _title_dec, Solution);
+_decorateElement(_init$5, 5, "idea", _idea_dec, Solution);
+_decorateElement(_init$5, 5, "recommended", _recommended_dec, Solution);
+_decoratorMetadata(_init$5, Solution);
 var _Card_brand = /* @__PURE__ */ new WeakSet();
-var Card = class extends (_superclass2$1 = Model, _number_dec$1 = [[void 0, Field(Number, { name: "number" })]], _problem_dec$1 = [[void 0, Field(Nullable.Of(String), { name: "problem" })]], _about_dec = [[void 0, Field(Nullable.Of(String), { name: "about" })]], _solutions_dec = [[void 0, Field(Map.AsRecord(Solution), { name: "solutions" })]], _rows_dec = [[void 0, Field(Array.Of(Row), { name: "rows" })]], _superclass2$1) {
+var Card = class extends (_superclass2$4 = Model, _number_dec$1 = [[void 0, Field(Number, { name: "number" })]], _problem_dec$1 = [[void 0, Field(Nullable.Of(String), { name: "problem" })]], _about_dec = [[void 0, Field(Nullable.Of(String), { name: "about" })]], _solutions_dec = [[void 0, Field(Map.AsRecord(Solution), { name: "solutions" })]], _rows_dec = [[void 0, Field(Array.Of(Row), { name: "rows" })]], _superclass2$4) {
 	constructor() {
 		super();
 		_classPrivateMethodInitSpec(this, _Card_brand);
-		_defineProperty(this, "number", _runInitializers(_init2$1, 8, this));
-		_runInitializers(_init2$1, 11, this);
-		_defineProperty(this, "problem", _runInitializers(_init2$1, 12, this));
-		_runInitializers(_init2$1, 15, this);
-		_defineProperty(this, "about", _runInitializers(_init2$1, 16, this));
-		_runInitializers(_init2$1, 19, this);
-		_defineProperty(this, "solutions", _runInitializers(_init2$1, 20, this));
-		_runInitializers(_init2$1, 23, this);
-		_defineProperty(this, "rows", _runInitializers(_init2$1, 24, this));
-		_runInitializers(_init2$1, 27, this);
+		_defineProperty(this, "number", _runInitializers(_init2$4, 8, this));
+		_runInitializers(_init2$4, 11, this);
+		_defineProperty(this, "problem", _runInitializers(_init2$4, 12, this));
+		_runInitializers(_init2$4, 15, this);
+		_defineProperty(this, "about", _runInitializers(_init2$4, 16, this));
+		_runInitializers(_init2$4, 19, this);
+		_defineProperty(this, "solutions", _runInitializers(_init2$4, 20, this));
+		_runInitializers(_init2$4, 23, this);
+		_defineProperty(this, "rows", _runInitializers(_init2$4, 24, this));
+		_runInitializers(_init2$4, 27, this);
 		this.problem = null;
 		this.about = null;
 	}
@@ -4350,12 +4418,13 @@ var Card = class extends (_superclass2$1 = Model, _number_dec$1 = [[void 0, Fiel
 };
 function* _columnMistakes() {
 	const { letters, recommended } = this;
-	if (letters[0] !== "now" || letters.length < 2) yield `columns are ${letters.join(", ")}, expected now first, then A, B\u2026`;
+	const [first, ...others] = letters;
+	if (first !== Letter.now || others.length === 0 || others.join() !== others.toSorted().join()) yield `columns are ${letters.join(", ")}, expected now first, then A, B\u2026`;
 	if (recommended.length !== 1) yield `${recommended.length} recommended columns, expected 1`;
 }
 function* _textMistakes() {
-	yield* Wording.mistakes("the question", this.problem, 5, 12);
-	yield* Wording.mistakes("its description", this.about, 6, 16);
+	yield* Wording.question.mistakes("the question", this.problem);
+	yield* Wording.description.mistakes("its description", this.about);
 	for (const [letter, solution] of this.solutions) yield* solution.mistakes(letter);
 }
 function* _rowMistakes() {
@@ -4367,55 +4436,47 @@ function* _balanceMistakes() {
 	const { letters, rows, recommended } = this;
 	const best = recommended.at(0) ?? null;
 	for (const letter of letters) {
-		if (letter === "now") continue;
-		if (!rows.some((row) => row.beats(letter, "now"))) yield `${letter} never beats Now: drop it, or add the row with its win`;
+		if (letter === Letter.now) continue;
+		if (!rows.some((row) => row.beats(letter, Letter.now))) yield `${letter} never beats Now: drop it, or add the row with its win`;
 		if (best === null || letter === best) continue;
 		if (!rows.some((row) => row.beats(best, letter))) yield `${letter} never loses to the recommended ${best}: add the row with its cost`;
 	}
 }
-_init2$1 = _decoratorStart(_superclass2$1);
-_decorateElement(_init2$1, 5, "number", _number_dec$1, Card);
-_decorateElement(_init2$1, 5, "problem", _problem_dec$1, Card);
-_decorateElement(_init2$1, 5, "about", _about_dec, Card);
-_decorateElement(_init2$1, 5, "solutions", _solutions_dec, Card);
-_decorateElement(_init2$1, 5, "rows", _rows_dec, Card);
-_decoratorMetadata(_init2$1, Card);
-// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldGet2.js
-function _classPrivateFieldGet2(s, a) {
-	return s.get(_assertClassBrand(s, a));
-}
-// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldInitSpec.js
-function _classPrivateFieldInitSpec(e, t, a) {
-	_checkPrivateRedeclaration(e, t), t.set(e, a);
-}
+_init2$4 = _decoratorStart(_superclass2$4);
+_decorateElement(_init2$4, 5, "number", _number_dec$1, Card);
+_decorateElement(_init2$4, 5, "problem", _problem_dec$1, Card);
+_decorateElement(_init2$4, 5, "about", _about_dec, Card);
+_decorateElement(_init2$4, 5, "solutions", _solutions_dec, Card);
+_decorateElement(_init2$4, 5, "rows", _rows_dec, Card);
+_decoratorMetadata(_init2$4, Card);
 // cards/models/deck.ts
-var _superclass$2, _name_dec, _cards_dec, _superclass2, _number_dec, _problem_dec, _letter_dec, _answer_dec$1, _superclass3, _topics_dec, _solved_dec;
-var _init$2, _init2, _init3;
-var Topic = class extends (_superclass$2 = Model, _name_dec = [[void 0, Field(String, { name: "topic" })]], _cards_dec = [[void 0, Field(Array.Of(Card), { name: "cards" })]], _superclass$2) {
+var _superclass$4, _name_dec$2, _cards_dec, _superclass2$3, _number_dec, _problem_dec, _letter_dec, _answer_dec$1, _superclass3$2, _topics_dec, _solved_dec;
+var _init$4, _init2$3, _init3$2;
+var Topic = class extends (_superclass$4 = Model, _name_dec$2 = [[void 0, Field(String, { name: "topic" })]], _cards_dec = [[void 0, Field(Array.Of(Card), { name: "cards" })]], _superclass$4) {
 	constructor(..._args) {
 		super(..._args);
-		_defineProperty(this, "name", _runInitializers(_init$2, 8, this));
-		_runInitializers(_init$2, 11, this);
-		_defineProperty(this, "cards", _runInitializers(_init$2, 12, this));
-		_runInitializers(_init$2, 15, this);
+		_defineProperty(this, "name", _runInitializers(_init$4, 8, this));
+		_runInitializers(_init$4, 11, this);
+		_defineProperty(this, "cards", _runInitializers(_init$4, 12, this));
+		_runInitializers(_init$4, 15, this);
 	}
 };
-_init$2 = _decoratorStart(_superclass$2);
-_decorateElement(_init$2, 5, "name", _name_dec, Topic);
-_decorateElement(_init$2, 5, "cards", _cards_dec, Topic);
-_decoratorMetadata(_init$2, Topic);
+_init$4 = _decoratorStart(_superclass$4);
+_decorateElement(_init$4, 5, "name", _name_dec$2, Topic);
+_decorateElement(_init$4, 5, "cards", _cards_dec, Topic);
+_decoratorMetadata(_init$4, Topic);
 var _letter = /* @__PURE__ */ new WeakMap();
-var _Decision = class Decision extends (_superclass2 = Model, _number_dec = [[void 0, Field(Number, { name: "number" })]], _problem_dec = [[void 0, Field(Nullable.Of(String), { name: "problem" })]], _letter_dec = [[void 0, Field(Nullable.Of(String), { name: "letter" })]], _answer_dec$1 = [[void 0, Field(Nullable.Of(String), { name: "answer" })]], _superclass2) {
+var _Decision = class Decision extends (_superclass2$3 = Model, _number_dec = [[void 0, Field(Number, { name: "number" })]], _problem_dec = [[void 0, Field(Nullable.Of(String), { name: "problem" })]], _letter_dec = [[void 0, Field(Nullable.Of(String), { name: "letter" })]], _answer_dec$1 = [[void 0, Field(Nullable.Of(String), { name: "answer" })]], _superclass2$3) {
 	constructor() {
 		super();
-		_defineProperty(this, "number", _runInitializers(_init2, 8, this));
-		_runInitializers(_init2, 11, this);
-		_defineProperty(this, "problem", _runInitializers(_init2, 12, this));
-		_runInitializers(_init2, 15, this);
-		_defineProperty(this, "letter", _runInitializers(_init2, 16, this));
-		_runInitializers(_init2, 19, this);
-		_defineProperty(this, "answer", _runInitializers(_init2, 20, this));
-		_runInitializers(_init2, 23, this);
+		_defineProperty(this, "number", _runInitializers(_init2$3, 8, this));
+		_runInitializers(_init2$3, 11, this);
+		_defineProperty(this, "problem", _runInitializers(_init2$3, 12, this));
+		_runInitializers(_init2$3, 15, this);
+		_defineProperty(this, "letter", _runInitializers(_init2$3, 16, this));
+		_runInitializers(_init2$3, 19, this);
+		_defineProperty(this, "answer", _runInitializers(_init2$3, 20, this));
+		_runInitializers(_init2$3, 23, this);
 		this.problem = null;
 		this.letter = null;
 		this.answer = null;
@@ -4426,23 +4487,23 @@ var _Decision = class Decision extends (_superclass2 = Model, _number_dec = [[vo
 		yield `solved ${number}: write the whole question in problem, the picked letter and its whole answer`;
 	}
 };
-_init2 = _decoratorStart(_superclass2);
-_decorateElement(_init2, 5, "number", _number_dec, _Decision);
-_decorateElement(_init2, 5, "problem", _problem_dec, _Decision);
-_decorateElement(_init2, 5, "letter", _letter_dec, _Decision);
-_decorateElement(_init2, 5, "answer", _answer_dec$1, _Decision);
-_decoratorMetadata(_init2, _Decision);
+_init2$3 = _decoratorStart(_superclass2$3);
+_decorateElement(_init2$3, 5, "number", _number_dec, _Decision);
+_decorateElement(_init2$3, 5, "problem", _problem_dec, _Decision);
+_decorateElement(_init2$3, 5, "letter", _letter_dec, _Decision);
+_decorateElement(_init2$3, 5, "answer", _answer_dec$1, _Decision);
+_decoratorMetadata(_init2$3, _Decision);
 _classPrivateFieldInitSpec(_Decision, _letter, /^(Now|Note|[A-Z])$/);
 var Decision = _Decision;
 var _Deck_brand = /* @__PURE__ */ new WeakSet();
-var _Deck = class Deck extends (_superclass3 = Model, _topics_dec = [[void 0, Field(Array.Of(Topic), { name: "groups" })]], _solved_dec = [[void 0, Field(Array.Of(Decision), { name: "solved" })]], _superclass3) {
+var _Deck = class Deck extends (_superclass3$2 = Model, _topics_dec = [[void 0, Field(Array.Of(Topic), { name: "groups" })]], _solved_dec = [[void 0, Field(Array.Of(Decision), { name: "solved" })]], _superclass3$2) {
 	constructor() {
 		super();
 		_classPrivateMethodInitSpec(this, _Deck_brand);
-		_defineProperty(this, "topics", _runInitializers(_init3, 8, this));
-		_runInitializers(_init3, 11, this);
-		_defineProperty(this, "solved", _runInitializers(_init3, 12, this));
-		_runInitializers(_init3, 15, this);
+		_defineProperty(this, "topics", _runInitializers(_init3$2, 8, this));
+		_runInitializers(_init3$2, 11, this);
+		_defineProperty(this, "solved", _runInitializers(_init3$2, 12, this));
+		_runInitializers(_init3$2, 15, this);
 		this.solved = [];
 	}
 	static parse(text) {
@@ -4450,6 +4511,9 @@ var _Deck = class Deck extends (_superclass3 = Model, _topics_dec = [[void 0, Fi
 	}
 	get cards() {
 		return this.topics.flatMap((topic) => topic.cards);
+	}
+	get languages() {
+		return new Set(this.cards.flatMap((card) => card.rows).filter((row) => row.written).map((row) => row.language).filter((language) => language !== null));
 	}
 	*mistakes() {
 		yield* _assertClassBrand(_Deck_brand, this, _numberMistakes).call(this);
@@ -4462,31 +4526,102 @@ function* _numberMistakes() {
 	const twice = new Set(numbers.filter((number, index) => numbers.indexOf(number) !== index));
 	if (twice.size > 0) yield `numbers used twice: ${Array.from(twice).join(", ")}`;
 }
-_init3 = _decoratorStart(_superclass3);
-_decorateElement(_init3, 5, "topics", _topics_dec, _Deck);
-_decorateElement(_init3, 5, "solved", _solved_dec, _Deck);
-_decoratorMetadata(_init3, _Deck);
+_init3$2 = _decoratorStart(_superclass3$2);
+_decorateElement(_init3$2, 5, "topics", _topics_dec, _Deck);
+_decorateElement(_init3$2, 5, "solved", _solved_dec, _Deck);
+_decoratorMetadata(_init3$2, _Deck);
 var Deck = _Deck;
+// cards/models/theme.ts
+var _superclass$3, _foreground_dec, _background_dec, _style_dec, _superclass2$2, _name_dec$1, _scopes_dec, _ink_dec, _superclass3$1, _colors_dec, _rules_dec;
+var _init$3, _init2$2, _init3$1;
+var Scopes = class {
+	static import(source, name) {
+		if (typeof source !== "string") return Array.Of(String).import(source, name);
+		return source.replace(/^,+|,+$/g, String.empty).split(",").map((scope) => scope.trim());
+	}
+	static export(scopes) {
+		return Array.Of(String).export(scopes);
+	}
+};
+var Paint = class {
+	static import(source, name) {
+		return String.import(Array.isArray(source) ? source.at(0) : source, name);
+	}
+	static export(color) {
+		return color;
+	}
+};
+var Ink = class extends (_superclass$3 = Model, _foreground_dec = [[void 0, Field(Optional.Of(String), { name: "foreground" })]], _background_dec = [[void 0, Field(Optional.Of(String), { name: "background" })]], _style_dec = [[void 0, Field(Optional.Of(String), { name: "fontStyle" })]], _superclass$3) {
+	constructor(..._args) {
+		super(..._args);
+		_defineProperty(this, "foreground", _runInitializers(_init$3, 8, this));
+		_runInitializers(_init$3, 11, this);
+		_defineProperty(this, "background", _runInitializers(_init$3, 12, this));
+		_runInitializers(_init$3, 15, this);
+		_defineProperty(this, "style", _runInitializers(_init$3, 16, this));
+		_runInitializers(_init$3, 19, this);
+	}
+};
+_init$3 = _decoratorStart(_superclass$3);
+_decorateElement(_init$3, 5, "foreground", _foreground_dec, Ink);
+_decorateElement(_init$3, 5, "background", _background_dec, Ink);
+_decorateElement(_init$3, 5, "style", _style_dec, Ink);
+_decoratorMetadata(_init$3, Ink);
+var ThemeRule = class extends (_superclass2$2 = Model, _name_dec$1 = [[void 0, Field(Optional.Of(String), { name: "name" })]], _scopes_dec = [[void 0, Field(Optional.Of(Scopes), { name: "scope" })]], _ink_dec = [[void 0, Field(Ink, { name: "settings" })]], _superclass2$2) {
+	constructor(..._args2) {
+		super(..._args2);
+		_defineProperty(this, "name", _runInitializers(_init2$2, 8, this));
+		_runInitializers(_init2$2, 11, this);
+		_defineProperty(this, "scopes", _runInitializers(_init2$2, 12, this));
+		_runInitializers(_init2$2, 15, this);
+		_defineProperty(this, "ink", _runInitializers(_init2$2, 16, this));
+		_runInitializers(_init2$2, 19, this);
+	}
+};
+_init2$2 = _decoratorStart(_superclass2$2);
+_decorateElement(_init2$2, 5, "name", _name_dec$1, ThemeRule);
+_decorateElement(_init2$2, 5, "scopes", _scopes_dec, ThemeRule);
+_decorateElement(_init2$2, 5, "ink", _ink_dec, ThemeRule);
+_decoratorMetadata(_init2$2, ThemeRule);
+var _Theme = class Theme extends (_superclass3$1 = Model, _colors_dec = [[void 0, Field(Map.AsRecord(Paint), { name: "colors" })]], _rules_dec = [[void 0, Field(Array.Of(ThemeRule), { name: "tokenColors" })]], _superclass3$1) {
+	constructor() {
+		super();
+		_defineProperty(this, "colors", _runInitializers(_init3$1, 8, this));
+		_runInitializers(_init3$1, 11, this);
+		_defineProperty(this, "rules", _runInitializers(_init3$1, 12, this));
+		_runInitializers(_init3$1, 15, this);
+		this.colors = /* @__PURE__ */ new Map();
+		this.rules = [];
+	}
+	static parse(text) {
+		return _Theme.import(JSON.parse(text), "theme");
+	}
+};
+_init3$1 = _decoratorStart(_superclass3$1);
+_decorateElement(_init3$1, 5, "colors", _colors_dec, _Theme);
+_decorateElement(_init3$1, 5, "rules", _rules_dec, _Theme);
+_decoratorMetadata(_init3$1, _Theme);
+var Theme = _Theme;
 // cards/models/card-state.ts
-var _superclass$1, _answer_dec, _shown_dec, _folded_dec, _note_dec, _noted_dec, _columns_dec, _seen_dec;
-var _init$1;
-var _CardState = class CardState extends (_superclass$1 = Model, _answer_dec = [[void 0, Field(Nullable.Of(String), { name: "answer" })]], _shown_dec = [[void 0, Field(Array.Of(String), { name: "shown" })]], _folded_dec = [[void 0, Field(Boolean, { name: "folded" })]], _note_dec = [[void 0, Field(String, { name: "note" })]], _noted_dec = [[void 0, Field(Nullable.Of(Boolean), { name: "noted" })]], _columns_dec = [[void 0, Field(Array.Of(String), { name: "columns" })]], _seen_dec = [[void 0, Field(Nullable.Of(Number), { name: "seen" })]], _superclass$1) {
+var _superclass$2, _answer_dec, _shown_dec, _folded_dec, _note_dec, _noted_dec, _columns_dec, _seen_dec;
+var _init$2;
+var _CardState = class CardState extends (_superclass$2 = Model, _answer_dec = [[void 0, Field(Nullable.Of(String), { name: "answer" })]], _shown_dec = [[void 0, Field(Array.Of(String), { name: "shown" })]], _folded_dec = [[void 0, Field(Boolean, { name: "folded" })]], _note_dec = [[void 0, Field(String, { name: "note" })]], _noted_dec = [[void 0, Field(Nullable.Of(Boolean), { name: "noted" })]], _columns_dec = [[void 0, Field(Array.Of(String), { name: "columns" })]], _seen_dec = [[void 0, Field(Nullable.Of(Number), { name: "seen" })]], _superclass$2) {
 	constructor(answer, shown, folded, note, noted, columns, seen) {
 		super();
-		_defineProperty(this, "answer", _runInitializers(_init$1, 8, this, null));
-		_runInitializers(_init$1, 11, this);
-		_defineProperty(this, "shown", _runInitializers(_init$1, 12, this));
-		_runInitializers(_init$1, 15, this);
-		_defineProperty(this, "folded", _runInitializers(_init$1, 16, this));
-		_runInitializers(_init$1, 19, this);
-		_defineProperty(this, "note", _runInitializers(_init$1, 20, this, String.empty));
-		_runInitializers(_init$1, 23, this);
-		_defineProperty(this, "noted", _runInitializers(_init$1, 24, this, null));
-		_runInitializers(_init$1, 27, this);
-		_defineProperty(this, "columns", _runInitializers(_init$1, 28, this));
-		_runInitializers(_init$1, 31, this);
-		_defineProperty(this, "seen", _runInitializers(_init$1, 32, this, null));
-		_runInitializers(_init$1, 35, this);
+		_defineProperty(this, "answer", _runInitializers(_init$2, 8, this, null));
+		_runInitializers(_init$2, 11, this);
+		_defineProperty(this, "shown", _runInitializers(_init$2, 12, this));
+		_runInitializers(_init$2, 15, this);
+		_defineProperty(this, "folded", _runInitializers(_init$2, 16, this));
+		_runInitializers(_init$2, 19, this);
+		_defineProperty(this, "note", _runInitializers(_init$2, 20, this, String.empty));
+		_runInitializers(_init$2, 23, this);
+		_defineProperty(this, "noted", _runInitializers(_init$2, 24, this, null));
+		_runInitializers(_init$2, 27, this);
+		_defineProperty(this, "columns", _runInitializers(_init$2, 28, this));
+		_runInitializers(_init$2, 31, this);
+		_defineProperty(this, "seen", _runInitializers(_init$2, 32, this, null));
+		_runInitializers(_init$2, 35, this);
 		if (answer === void 0 || shown === void 0 || folded === void 0 || note === void 0 || noted === void 0 || columns === void 0 || seen === void 0) return;
 		this.answer = answer;
 		this.shown = shown;
@@ -4506,626 +4641,16 @@ var _CardState = class CardState extends (_superclass$1 = Model, _answer_dec = [
 		return this.columns.length === columns.length && this.columns.every((column, index) => column === columns[index]);
 	}
 };
-_init$1 = _decoratorStart(_superclass$1);
-_decorateElement(_init$1, 5, "answer", _answer_dec, _CardState);
-_decorateElement(_init$1, 5, "shown", _shown_dec, _CardState);
-_decorateElement(_init$1, 5, "folded", _folded_dec, _CardState);
-_decorateElement(_init$1, 5, "note", _note_dec, _CardState);
-_decorateElement(_init$1, 5, "noted", _noted_dec, _CardState);
-_decorateElement(_init$1, 5, "columns", _columns_dec, _CardState);
-_decorateElement(_init$1, 5, "seen", _seen_dec, _CardState);
-_decoratorMetadata(_init$1, _CardState);
+_init$2 = _decoratorStart(_superclass$2);
+_decorateElement(_init$2, 5, "answer", _answer_dec, _CardState);
+_decorateElement(_init$2, 5, "shown", _shown_dec, _CardState);
+_decorateElement(_init$2, 5, "folded", _folded_dec, _CardState);
+_decorateElement(_init$2, 5, "note", _note_dec, _CardState);
+_decorateElement(_init$2, 5, "noted", _noted_dec, _CardState);
+_decorateElement(_init$2, 5, "columns", _columns_dec, _CardState);
+_decorateElement(_init$2, 5, "seen", _seen_dec, _CardState);
+_decoratorMetadata(_init$2, _CardState);
 var CardState = _CardState;
-// cards/view/markup.ts
-var Markup = class Markup {
-	static create(tag, classes, text) {
-		const element = document.createElement(tag);
-		if (classes !== null) element.className = classes;
-		if (text !== null) element.textContent = text;
-		return element;
-	}
-	static button(classes, text) {
-		const button = Markup.create("button", classes, text);
-		button.type = "button";
-		return button;
-	}
-	static name(name) {
-		return [Markup.create("span", "bullet icon in-line", null), Markup.create("span", "letter", `${name}.`)];
-	}
-	static answer(name, title) {
-		return [...Markup.name(name), Markup.create("span", "title", title)];
-	}
-	static explain(button, texts) {
-		const hint = texts.filter((text) => text !== null).join("\n");
-		if (hint !== String.empty) button.dataset["hint"] = hint;
-	}
-	static question(text) {
-		const buttonQuestion = Markup.button("question", null);
-		buttonQuestion.ariaLabel = "Description";
-		buttonQuestion.append(Markup.create("span", "icon in-line", null));
-		Markup.explain(buttonQuestion, [text]);
-		return buttonQuestion;
-	}
-	static hold(element, change) {
-		const { top } = element.getBoundingClientRect();
-		change();
-		scrollBy({
-			top: element.getBoundingClientRect().top - top,
-			behavior: "instant"
-		});
-	}
-};
-// cards/view/cell-view.ts
-var CellView = class {
-	#row;
-	#letter;
-	#element;
-	#spanDelta = null;
-	#divEditor = null;
-	constructor(row, letter) {
-		this.#row = row;
-		this.#letter = letter;
-		const element = this.#build();
-		element.append(this.#buildSay());
-		this.#element = element;
-	}
-	#buildSay() {
-		const divSay = Markup.create("div", "say description font-smaller-2", null);
-		const text = this.#row.say(this.#letter);
-		if (text !== String.empty) divSay.append(Markup.create("span", null, text), Markup.question(text));
-		return divSay;
-	}
-	#build() {
-		switch (this.#row.kind) {
-			case "number": return this.#buildNumber();
-			case "result": return this.#buildResult();
-			default: return this.#buildStrip();
-		}
-	}
-	#buildNumber() {
-		const row = this.#row;
-		const divCell = Markup.create("div", "v", `${row.value(this.#letter)}${row.unit} `);
-		const spanDelta = Markup.create("span", "delta", null);
-		divCell.append(spanDelta);
-		this.#spanDelta = spanDelta;
-		return divCell;
-	}
-	#buildResult() {
-		const divCell = Markup.create("div", "result", null);
-		divCell.classList.toggle("live", this.#row.live);
-		divCell.setHTMLUnsafe(this.text);
-		return divCell;
-	}
-	#buildStrip() {
-		const divCell = Markup.create("div", "strip", null);
-		const divEditor = Markup.create("div", "editor", this.text);
-		divCell.append(divEditor);
-		this.#divEditor = divEditor;
-		return divCell;
-	}
-	get element() {
-		return this.#element;
-	}
-	get editor() {
-		return this.#divEditor;
-	}
-	get letter() {
-		return this.#letter;
-	}
-	get text() {
-		return this.#row.text(this.#letter);
-	}
-	compare(base) {
-		const row = this.#row;
-		const letter = this.#letter;
-		const { classList } = this.#element;
-		classList.toggle("w", row.beats(letter, base));
-		classList.toggle("c", row.beats(base, letter));
-		const spanDelta = this.#spanDelta;
-		if (spanDelta === null) return;
-		const value = row.value(letter);
-		const value2 = row.value(base);
-		if (value === null || value2 === null) return;
-		const delta = Number((value - value2).toFixed(10));
-		spanDelta.textContent = delta === 0 ? String.empty : `${delta < 0 ? "\u2212" : "+"}${Math.abs(delta)}`;
-	}
-};
-var RowView = class {
-	#row;
-	#cells;
-	#divLabel;
-	constructor(row, letters) {
-		this.#row = row;
-		this.#cells = letters.map((letter) => new CellView(row, letter));
-		this.#divLabel = this.#buildLabel(row);
-	}
-	#buildLabel({ label, detail, live }) {
-		const divLabel = Markup.create("div", "l font-smaller-2", null);
-		const divText = Markup.create("div", "text", label);
-		if (detail !== null) divText.append(Markup.question(detail), Markup.create("div", "detail description", detail));
-		if (live) divText.append(this.#mark());
-		divLabel.append(divText);
-		return divLabel;
-	}
-	#mark() {
-		const divMark = Markup.create("div", "mark-live highlight", null);
-		divMark.append(Markup.create("span", "icon in-line", null), "Live, try it");
-		return divMark;
-	}
-	get language() {
-		return this.#row.language;
-	}
-	get cells() {
-		return this.#cells;
-	}
-	get label() {
-		return this.#divLabel;
-	}
-};
-// cards/view/entry.ts
-var Entry = class Entry extends EventTarget {
-	#element;
-	#number;
-	constructor(element, name, number) {
-		super();
-		if (new.target === Entry) throw new TypeError("Unable to create an instance of an abstract class");
-		element.id = `${name}-${number}`;
-		this.#element = element;
-		this.#number = number;
-	}
-	get element() {
-		return this.#element;
-	}
-	get number() {
-		return this.#number;
-	}
-	get letter() {
-		return null;
-	}
-	get seen() {
-		return null;
-	}
-};
-var DecisionView = class extends Entry {
-	#letter;
-	constructor({ number, problem, letter, answer }) {
-		const sectionCard = Markup.create("section", "card", null);
-		super(sectionCard, "solved", number);
-		this.#letter = letter;
-		const spanPicked = Markup.create("span", "picked", null);
-		spanPicked.append(...Markup.answer(letter ?? String.empty, answer));
-		const divFold = Markup.create("div", "fold", null);
-		divFold.append(Markup.create("span", "num", `${number}.`), Markup.create("span", "problem", problem), spanPicked);
-		const headerCard = Markup.create("header", "head", null);
-		headerCard.append(divFold);
-		sectionCard.append(headerCard);
-	}
-	get letter() {
-		return this.#letter;
-	}
-};
-// cards/view/head-view.ts
-var HeadView = class extends EventTarget {
-	#letter;
-	#title;
-	#element;
-	#recommended;
-	constructor(letter, { title, idea, recommended }) {
-		super();
-		this.#letter = letter;
-		this.#title = title ?? String.empty;
-		const buttonHead = Markup.button("h", null);
-		buttonHead.dataset["case"] = letter;
-		buttonHead.append(...Markup.answer(this.name, title));
-		if (idea !== null) buttonHead.append(Markup.create("span", "idea description font-smaller-2", idea));
-		if (recommended !== null) buttonHead.append(this.#tag(recommended));
-		Markup.explain(buttonHead, [idea, recommended === null ? null : `Recommended \u00B7 ${recommended}`]);
-		this.#recommended = recommended !== null;
-		buttonHead.ariaPressed = "false";
-		buttonHead.addEventListener("click", (event) => this.dispatchEvent(new Event("press")));
-		this.#element = buttonHead;
-	}
-	#tag(reason) {
-		const spanTag = Markup.create("span", "tag highlight font-smaller-2", "Recommended");
-		spanTag.append(Markup.create("span", "reason", reason));
-		return spanTag;
-	}
-	get element() {
-		return this.#element;
-	}
-	get letter() {
-		return this.#letter;
-	}
-	get name() {
-		const letter = this.#letter;
-		return letter === "now" ? "Now" : letter;
-	}
-	get title() {
-		return this.#title;
-	}
-	get text() {
-		return `${this.name} \u00B7 ${this.#title}`;
-	}
-	get recommended() {
-		return this.#recommended;
-	}
-	get chosen() {
-		return this.#element.ariaPressed === "true";
-	}
-	set chosen(value) {
-		this.#element.ariaPressed = String(value);
-	}
-	set locked(value) {
-		this.#element.ariaReadOnly = String(value);
-	}
-};
-// cards/view/note-view.ts
-var NoteView = class extends EventTarget {
-	#element;
-	#buttonChoice;
-	#textareaNote;
-	#meant = false;
-	constructor(number) {
-		super();
-		const divReply = Markup.create("div", "reply", null);
-		const buttonChoice = this.#buildChoice(number);
-		const textareaNote = this.#buildNote(number);
-		divReply.append(buttonChoice, textareaNote);
-		this.#element = divReply;
-		this.#buttonChoice = buttonChoice;
-		this.#textareaNote = textareaNote;
-	}
-	#buildChoice(number) {
-		const buttonChoice = Markup.button("choice", null);
-		buttonChoice.title = "Use the note as the answer";
-		buttonChoice.ariaLabel = `Use the note as the answer to question ${number}`;
-		buttonChoice.ariaPressed = "false";
-		buttonChoice.append(...Markup.name(this.name));
-		buttonChoice.addEventListener("click", (event) => this.#press());
-		return buttonChoice;
-	}
-	#buildNote(number) {
-		const textareaNote = Markup.create("textarea", "note", null);
-		textareaNote.rows = 1;
-		textareaNote.placeholder = "Add a note";
-		textareaNote.ariaLabel = `Note for question ${number}`;
-		textareaNote.addEventListener("input", (event) => this.dispatchEvent(new Event("input")));
-		textareaNote.addEventListener("keydown", (event) => this.#finish(event));
-		textareaNote.addEventListener("blur", (event) => this.#leave());
-		return textareaNote;
-	}
-	#press() {
-		if (!this.blank) return void this.dispatchEvent(new Event("press"));
-		this.expect();
-	}
-	#finish(event) {
-		if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
-		event.preventDefault();
-		this.#textareaNote.blur();
-		this.dispatchEvent(new Event("finish"));
-	}
-	#leave() {
-		if (this.blank) this.#meant = false;
-	}
-	get element() {
-		return this.#element;
-	}
-	get name() {
-		return "Note";
-	}
-	get text() {
-		return this.name;
-	}
-	get title() {
-		return this.value.trim().replace(/\s+/g, " ");
-	}
-	get blank() {
-		return this.title === String.empty;
-	}
-	get meant() {
-		return this.#meant;
-	}
-	get value() {
-		return this.#textareaNote.value;
-	}
-	set value(value) {
-		this.#textareaNote.value = value;
-	}
-	get chosen() {
-		return this.#buttonChoice.ariaPressed === "true";
-	}
-	set chosen(value) {
-		this.#buttonChoice.ariaPressed = String(value);
-		this.#meant = value;
-	}
-	set locked(value) {
-		this.#element.ariaReadOnly = String(value);
-		this.#textareaNote.readOnly = value;
-	}
-	expect() {
-		this.#meant = true;
-		this.focus();
-	}
-	focus() {
-		this.#textareaNote.focus({ preventScroll: true });
-	}
-};
-// cards/view/card-view.ts
-var CardView = class extends Entry {
-	#heads;
-	#rows;
-	#switches;
-	#spanProblem;
-	#spanPicked;
-	#buttonFold;
-	#buttonAnnotate;
-	#buttonReopen;
-	#note;
-	#divHeads;
-	#divRows;
-	#picks = ["now"];
-	#folded = false;
-	#noted = false;
-	#touched = false;
-	#seen = null;
-	#settled = false;
-	#chosen = null;
-	constructor(card) {
-		const { number, problem, about, letters } = card;
-		super(Markup.create("section", "card", null), "card", number);
-		this.#heads = Array.from(card.solutions).map(([letter, solution]) => new HeadView(letter, solution));
-		this.#rows = card.rows.map((row) => new RowView(row, letters));
-		this.#switches = this.#buildSwitches();
-		this.#spanProblem = Markup.create("span", "problem", problem);
-		this.#spanPicked = Markup.create("span", "picked", null);
-		this.#buttonFold = this.#buildFold(number, about);
-		this.#buttonAnnotate = this.#buildAnnotate();
-		this.#buttonReopen = this.#buildReopen();
-		this.#note = this.#buildNote(number);
-		this.#divHeads = this.#buildHeads();
-		this.#divRows = this.#buildRows();
-		this.#assemble();
-		const first = this.#heads.find((head) => head.recommended && head.letter !== "now") ?? this.#heads.find((head) => head.letter !== "now");
-		if (first !== void 0) this.#picks.push(first.letter);
-		this.#show();
-	}
-	#buildSwitches() {
-		const switches = /* @__PURE__ */ new Map();
-		for (const { letter, name, title, recommended } of this.#heads) {
-			const buttonSwitch = Markup.button(null, name);
-			buttonSwitch.title = title;
-			buttonSwitch.toggleAttribute("data-recommended", recommended);
-			buttonSwitch.addEventListener("click", (event) => this.#click(letter));
-			switches.set(letter, buttonSwitch);
-		}
-		return switches;
-	}
-	#buildFold(number, about) {
-		const buttonFold = Markup.button("fold", null);
-		buttonFold.append(Markup.create("span", "num", `${number}.`), this.#spanProblem, Markup.create("span", "about description font-smaller-2", about), this.#spanPicked);
-		Markup.explain(buttonFold, [about]);
-		buttonFold.addEventListener("click", (event) => this.#fold(!this.#folded));
-		return buttonFold;
-	}
-	#buildAnnotate() {
-		const buttonAnnotate = Markup.button("annotate", null);
-		buttonAnnotate.title = "Note";
-		buttonAnnotate.ariaLabel = `Note for question ${this.number}`;
-		buttonAnnotate.append(Markup.create("span", "icon in-line", null));
-		buttonAnnotate.addEventListener("click", (event) => this.#annotate());
-		return buttonAnnotate;
-	}
-	#buildReopen() {
-		const buttonReopen = Markup.button("reopen", null);
-		buttonReopen.hidden = true;
-		buttonReopen.title = "Reopen, to change the answer";
-		buttonReopen.ariaLabel = `Reopen question ${this.number}`;
-		buttonReopen.append(Markup.create("span", "icon in-line", null));
-		buttonReopen.addEventListener("click", (event) => this.dispatchEvent(new Event("ask")));
-		return buttonReopen;
-	}
-	#buildNote(number) {
-		const note = new NoteView(number);
-		note.addEventListener("press", (event) => this.#press(note));
-		note.addEventListener("input", (event) => this.#write(note));
-		note.addEventListener("finish", (event) => this.#finish(note));
-		return note;
-	}
-	#buildHeads() {
-		const divHeads = Markup.create("div", "grid", null);
-		divHeads.append(Markup.create("div", "h corner", null));
-		for (const head of this.#heads) {
-			head.addEventListener("press", (event) => this.#press(head));
-			divHeads.append(head.element);
-		}
-		return divHeads;
-	}
-	#buildRows() {
-		const divRows = Markup.create("div", "grid", null);
-		for (const row of this.#rows) divRows.append(row.label, ...row.cells.map((cell) => cell.element));
-		divRows.addEventListener("scroll", (event) => this.#divHeads.scrollLeft = divRows.scrollLeft);
-		return divRows;
-	}
-	#assemble() {
-		const divSwitch = Markup.create("div", "switch", null);
-		divSwitch.append(...this.#switches.values());
-		const divActions = Markup.create("div", "actions", null);
-		divActions.append(this.#buttonAnnotate, this.#buttonReopen);
-		const divTools = Markup.create("div", "tools", null);
-		divTools.append(divSwitch, divActions);
-		const divTop = Markup.create("div", "top", null);
-		divTop.append(this.#buttonFold, divTools);
-		const headerCard = Markup.create("header", "head", null);
-		headerCard.append(divTop, this.#note.element, this.#divHeads);
-		this.element.append(headerCard, this.#divRows);
-	}
-	get letter() {
-		return this.#chosen?.name ?? null;
-	}
-	get seen() {
-		return this.#seen;
-	}
-	get rows() {
-		return this.#rows;
-	}
-	get touched() {
-		return this.#touched;
-	}
-	get solved() {
-		return this.#settled;
-	}
-	get shown() {
-		if (this.#folded) return [];
-		return this.#heads.map((head) => head.letter).filter((letter) => this.#picks.includes(letter));
-	}
-	get line() {
-		const { number, letter } = this;
-		const { blank, title } = this.#note;
-		if (letter !== null) return `${number}: ${letter}. ${title}`;
-		return blank ? null : `${number}: ${title}`;
-	}
-	get #columns() {
-		return this.#heads.map((head) => head.text);
-	}
-	get state() {
-		const picks = this.#picks;
-		const shown = this.#heads.map((head) => head.letter).filter((letter) => picks.includes(letter));
-		return new CardState(this.#chosen?.text ?? null, shown, this.#folded, this.#note.value, this.#noted, this.#columns, this.#seen);
-	}
-	restore(state) {
-		const { note, noted, answer, shown, folded, seen, spent } = state;
-		const view = this.#note;
-		if (!spent) {
-			view.value = note;
-			this.#noted = noted ?? note !== String.empty;
-		}
-		if (state.fits(this.#columns)) {
-			const choice = [...this.#heads, view].find((choice) => choice.text === answer);
-			if (choice !== void 0) this.#choose(choice);
-			if (shown.length > 0) this.#picks = shown;
-			this.#folded = folded;
-		}
-		this.#seen = seen;
-		this.#show();
-	}
-	confirm(state) {
-		if (state.confirms(this.state)) this.#seen = state.seen;
-	}
-	settle() {
-		if (this.#seen === null || this.#chosen === null) return;
-		this.#lock(true);
-		if (this.#folded && !this.#noted) return;
-		this.#noted = false;
-		this.#fold(true);
-	}
-	reopen() {
-		this.#lock(false);
-		this.#seen = null;
-		this.#folded = false;
-		this.#show();
-		this.dispatchEvent(new Event("reopen"));
-	}
-	#lock(settled) {
-		this.#settled = settled;
-		const note = this.#note;
-		note.locked = settled;
-		for (const head of this.#heads) head.locked = settled;
-		this.#buttonReopen.hidden = !settled;
-		this.#buttonAnnotate.hidden = settled && note.blank;
-	}
-	#change(name) {
-		this.#touched = true;
-		this.#seen = null;
-		this.dispatchEvent(new Event(name));
-	}
-	#press(choice) {
-		if (this.#settled) return;
-		const chosen = this.#chosen !== choice;
-		this.#choose(chosen ? choice : null);
-		if (chosen) this.#close();
-	}
-	#write(note) {
-		if (note.meant && !note.blank) return this.#choose(note);
-		if (this.#chosen !== note) return this.#change("input");
-		this.#choose(null);
-		note.expect();
-	}
-	#finish(note) {
-		if (!this.#settled && this.#chosen === note) this.#close();
-	}
-	#close() {
-		if (document.documentElement.dataset["fold"] === "on") this.#fold(true);
-	}
-	#choose(choice) {
-		const note = this.#note;
-		this.#chosen = choice;
-		for (const other of this.#heads) other.chosen = other === choice;
-		note.chosen = note === choice;
-		this.#spanPicked.replaceChildren(...choice === null ? [] : Markup.answer(choice.name, choice.title));
-		this.#change("answer");
-	}
-	#fold(folded) {
-		const note = this.#note;
-		this.#folded = folded;
-		if (folded && (note.blank || note === this.#chosen)) this.#noted = false;
-		this.#show();
-	}
-	#annotate() {
-		const noted = !this.#noted;
-		this.#noted = noted;
-		this.#show();
-		if (noted) this.#note.focus();
-	}
-	#click(letter) {
-		this.#toggle(letter);
-		if (this.#folded) return;
-		(this.#rows.at(0)?.cells.find((cell) => cell.letter === letter))?.element.scrollIntoView({
-			inline: "start",
-			block: "nearest",
-			container: "nearest"
-		});
-	}
-	#toggle(letter) {
-		if (this.#folded) {
-			this.#picks = [letter];
-			return this.#fold(false);
-		}
-		const picks = this.#picks;
-		const index = picks.indexOf(letter);
-		if (index >= 0 && picks.length === 1) return this.#fold(true);
-		if (index < 0) picks.push(letter);
-		else picks.splice(index, 1);
-		this.#show();
-	}
-	#show() {
-		Markup.hold(this.#spanProblem, this.#render.bind(this));
-		this.dispatchEvent(new Event("pick"));
-	}
-	#render() {
-		const { element, shown } = this;
-		const picks = this.#picks;
-		const folded = this.#folded;
-		const noted = this.#noted;
-		element.toggleAttribute("data-folded", folded);
-		element.toggleAttribute("data-noted", noted);
-		element.style.setProperty("--shown", String(picks.length));
-		this.#buttonFold.ariaExpanded = String(!folded);
-		this.#buttonAnnotate.ariaPressed = String(noted);
-		for (const [letter, buttonSwitch] of this.#switches) buttonSwitch.ariaPressed = String(shown.includes(letter));
-		this.#divHeads.hidden = folded;
-		this.#divRows.hidden = folded;
-		const [base] = shown;
-		if (base !== void 0) this.#compare(shown, base);
-	}
-	#compare(shown, base) {
-		const cells = this.#rows.flatMap((row) => row.cells);
-		for (const { letter, element } of [...this.#heads, ...cells]) {
-			element.classList.toggle("base", letter === base);
-			element.classList.toggle("off", !shown.includes(letter));
-		}
-		for (const cell of cells) cell.compare(base);
-	}
-};
 // cards/services/memory.ts
 var Memory = class Memory extends EventTarget {
 	static #collection = "answers";
@@ -5135,6 +4660,9 @@ var Memory = class Memory extends EventTarget {
 		"input"
 	]);
 	#saved = true;
+	#changed = /* @__PURE__ */ new Set();
+	#busy = /* @__PURE__ */ new Set();
+	#refused = /* @__PURE__ */ new Set();
 	get saved() {
 		return this.#saved;
 	}
@@ -5142,33 +4670,42 @@ var Memory = class Memory extends EventTarget {
 		this.#saved = saved;
 		this.dispatchEvent(new Event("change"));
 	}
+	async #save(reference, card) {
+		const changed = this.#changed;
+		const busy = this.#busy;
+		const refused = this.#refused;
+		changed.add(card);
+		if (busy.has(card)) return;
+		busy.add(card);
+		while (changed.delete(card)) {
+			try {
+				await reference.set(CardState.export(card.state));
+				refused.delete(card);
+			} catch {
+				refused.add(card);
+			}
+			this.#tell(refused.size === 0);
+		}
+		busy.delete(card);
+	}
 	#follow(database, card, touched) {
 		const reference = database.doc(`${Memory.#collection}/${card.element.id}`);
-		let changed = false;
-		let busy = false;
-		const save = async () => {
-			changed = true;
-			if (busy) return;
-			busy = true;
-			try {
-				while (changed) {
-					changed = false;
-					await reference.set(CardState.export(card.state));
-				}
-				this.#tell(true);
-			} catch {
-				this.#tell(false);
-			} finally {
-				busy = false;
-			}
-		};
-		for (const name of Memory.#events) card.addEventListener(name, (event) => void save());
-		if (touched) save();
+		for (const name of Memory.#events) card.addEventListener(name, (event) => void this.#save(reference, card));
+		if (touched) this.#save(reference, card);
+	}
+	#read(snapshot) {
+		const { id } = snapshot;
+		try {
+			return CardState.import(snapshot.data(), id);
+		} catch (reason) {
+			console.warn(`The saved answer '${id}' is unreadable\n${Error.from(reason)}`);
+			return null;
+		}
 	}
 	#confirm(cards, { docs }) {
 		for (const snapshot of docs) {
-			const { id } = snapshot;
-			cards.find((card) => card.element.id === id)?.confirm(CardState.import(snapshot.data(), id));
+			const state = this.#read(snapshot);
+			if (state !== null) cards.find((card) => card.element.id === snapshot.id)?.confirm(state);
 		}
 	}
 	async connect(cards) {
@@ -5177,12 +4714,11 @@ var Memory = class Memory extends EventTarget {
 			if (database === null) return this.#tell(false);
 			const collection = database.collection(Memory.#collection);
 			const { docs } = await collection.get();
-			const snapshots = new Map(docs.map((snapshot) => [snapshot.id, snapshot]));
 			for (const card of cards) {
 				const { touched, element } = card;
-				const { id } = element;
-				const snapshot = snapshots.get(id);
-				if (!touched && snapshot !== void 0) card.restore(CardState.import(snapshot.data(), id));
+				const snapshot = docs.find(({ id }) => id === element.id);
+				const state = snapshot === void 0 ? null : this.#read(snapshot);
+				if (!touched && state !== null) card.restore(state);
 				this.#follow(database, card, touched);
 			}
 			collection.onSnapshot((query) => this.#confirm(cards, query));
@@ -5191,6 +4727,104 @@ var Memory = class Memory extends EventTarget {
 		}
 	}
 };
+// cards/models/grammar.ts
+var _superclass$1, _name_dec, _content_dec, _include_dec, _match_dec, _begin_dec, _end_dec, _while_dec, _late_dec, _captures_dec, _beginCaptures_dec, _endCaptures_dec, _whileCaptures_dec, _patterns_dec, _repository_dec, _superclass2$1, _scope_dec, _selector_dec, _injections_dec, _languages_dec;
+var _init$1, _init2$1;
+var RuleList = class {
+	static import(source, name) {
+		return Array.Of(GrammarRule).import(source, name);
+	}
+	static export(rules) {
+		return rules.map((rule) => GrammarRule.export(rule));
+	}
+};
+var RuleRecord = class {
+	static import(source, name) {
+		const rules = Object.entries(Object.import(source, name)).filter(([, rule]) => rule instanceof Object);
+		return Map.AsRecord(GrammarRule).import(Object.fromEntries(rules), name);
+	}
+	static export(rules) {
+		return Map.AsRecord(GrammarRule).export(rules);
+	}
+};
+var Flag = class {
+	static import(source, name) {
+		return typeof source === "number" ? source !== 0 : Boolean.import(source, name);
+	}
+	static export(flag) {
+		return flag;
+	}
+};
+var _GrammarRule = class GrammarRule extends (_superclass$1 = Model, _name_dec = [[void 0, Field(Optional.Of(String), { name: "name" })]], _content_dec = [[void 0, Field(Optional.Of(String), { name: "contentName" })]], _include_dec = [[void 0, Field(Optional.Of(String), { name: "include" })]], _match_dec = [[void 0, Field(Optional.Of(String), { name: "match" })]], _begin_dec = [[void 0, Field(Optional.Of(String), { name: "begin" })]], _end_dec = [[void 0, Field(Optional.Of(String), { name: "end" })]], _while_dec = [[void 0, Field(Optional.Of(String), { name: "while" })]], _late_dec = [[void 0, Field(Optional.Of(Flag), { name: "applyEndPatternLast" })]], _captures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "captures" })]], _beginCaptures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "beginCaptures" })]], _endCaptures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "endCaptures" })]], _whileCaptures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "whileCaptures" })]], _patterns_dec = [[void 0, Field(Optional.Of(RuleList), { name: "patterns" })]], _repository_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "repository" })]], _superclass$1) {
+	constructor(..._args) {
+		super(..._args);
+		_defineProperty(this, "name", _runInitializers(_init$1, 8, this));
+		_runInitializers(_init$1, 11, this);
+		_defineProperty(this, "content", _runInitializers(_init$1, 12, this));
+		_runInitializers(_init$1, 15, this);
+		_defineProperty(this, "include", _runInitializers(_init$1, 16, this));
+		_runInitializers(_init$1, 19, this);
+		_defineProperty(this, "match", _runInitializers(_init$1, 20, this));
+		_runInitializers(_init$1, 23, this);
+		_defineProperty(this, "begin", _runInitializers(_init$1, 24, this));
+		_runInitializers(_init$1, 27, this);
+		_defineProperty(this, "end", _runInitializers(_init$1, 28, this));
+		_runInitializers(_init$1, 31, this);
+		_defineProperty(this, "while", _runInitializers(_init$1, 32, this));
+		_runInitializers(_init$1, 35, this);
+		_defineProperty(this, "late", _runInitializers(_init$1, 36, this));
+		_runInitializers(_init$1, 39, this);
+		_defineProperty(this, "captures", _runInitializers(_init$1, 40, this));
+		_runInitializers(_init$1, 43, this);
+		_defineProperty(this, "beginCaptures", _runInitializers(_init$1, 44, this));
+		_runInitializers(_init$1, 47, this);
+		_defineProperty(this, "endCaptures", _runInitializers(_init$1, 48, this));
+		_runInitializers(_init$1, 51, this);
+		_defineProperty(this, "whileCaptures", _runInitializers(_init$1, 52, this));
+		_runInitializers(_init$1, 55, this);
+		_defineProperty(this, "patterns", _runInitializers(_init$1, 56, this));
+		_runInitializers(_init$1, 59, this);
+		_defineProperty(this, "repository", _runInitializers(_init$1, 60, this));
+		_runInitializers(_init$1, 63, this);
+	}
+};
+_init$1 = _decoratorStart(_superclass$1);
+_decorateElement(_init$1, 5, "name", _name_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "content", _content_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "include", _include_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "match", _match_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "begin", _begin_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "end", _end_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "while", _while_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "late", _late_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "captures", _captures_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "beginCaptures", _beginCaptures_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "endCaptures", _endCaptures_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "whileCaptures", _whileCaptures_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "patterns", _patterns_dec, _GrammarRule);
+_decorateElement(_init$1, 5, "repository", _repository_dec, _GrammarRule);
+_decoratorMetadata(_init$1, _GrammarRule);
+var GrammarRule = _GrammarRule;
+var Grammar = class extends (_superclass2$1 = GrammarRule, _scope_dec = [[void 0, Field(String, { name: "scopeName" })]], _selector_dec = [[void 0, Field(Optional.Of(String), { name: "injectionSelector" })]], _injections_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "injections" })]], _languages_dec = [[void 0, Field(Array.Of(String), { name: "embeddedLangs" })]], _superclass2$1) {
+	constructor() {
+		super();
+		_defineProperty(this, "scope", _runInitializers(_init2$1, 8, this));
+		_runInitializers(_init2$1, 11, this);
+		_defineProperty(this, "selector", _runInitializers(_init2$1, 12, this));
+		_runInitializers(_init2$1, 15, this);
+		_defineProperty(this, "injections", _runInitializers(_init2$1, 16, this));
+		_runInitializers(_init2$1, 19, this);
+		_defineProperty(this, "languages", _runInitializers(_init2$1, 20, this));
+		_runInitializers(_init2$1, 23, this);
+		this.languages = [];
+	}
+};
+_init2$1 = _decoratorStart(_superclass2$1);
+_decorateElement(_init2$1, 5, "scope", _scope_dec, Grammar);
+_decorateElement(_init2$1, 5, "selector", _selector_dec, Grammar);
+_decorateElement(_init2$1, 5, "injections", _injections_dec, Grammar);
+_decorateElement(_init2$1, 5, "languages", _languages_dec, Grammar);
+_decoratorMetadata(_init2$1, Grammar);
 // \0vite/preload-helper.js
 var scriptRel = "modulepreload";
 var assetsURL = function(dep, importerUrl) {
@@ -5298,101 +4932,215 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 		return baseModule().catch(handlePreloadError);
 	});
 };
-// cards/services/monaco-loader.ts
-var MonacoLoader = class MonacoLoader {
-	static #base = "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min";
+// cards/services/monaco-service.ts
+var MonacoWorkers = class {
+	#code;
+	constructor(base) {
+		const main = new URI("vs/base/worker/workerMain.js", base);
+		this.#code = `self.MonacoEnvironment = { baseUrl: "${base.href}" }; importScripts("${main.href}");`;
+	}
+	getWorkerUrl() {
+		return URL.createObjectURL(new Blob([this.#code], { type: "text/javascript" }));
+	}
+};
+var PageLinks = class {
+	open(resource) {
+		const anchor = document.createElement("a");
+		anchor.href = resource.toString(true);
+		anchor.target = "_blank";
+		anchor.rel = "noopener";
+		document.body.append(anchor);
+		anchor.click();
+		anchor.remove();
+		return true;
+	}
+};
+var PaneSize = class {
+	width;
+	height;
+	constructor({ clientWidth, clientHeight }) {
+		this.width = clientWidth;
+		this.height = clientHeight;
+	}
+};
+var PaneOptions = class {
+	language;
+	dimension;
+	fontSize;
+	lineDecorationsWidth;
+	constructor(divEditor, language) {
+		const { fontSize, lineHeight } = getComputedStyle(divEditor);
+		this.language = language;
+		this.dimension = new PaneSize(divEditor);
+		this.fontSize = parseFloat(fontSize);
+		this.lineDecorationsWidth = parseFloat(lineHeight);
+	}
+};
+var MonacoService = class MonacoService {
+	static #base = new URI("https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/");
+	static #languages = new URI("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/");
 	static #theme = "vs2019-dark";
-	static #known = Object.freeze([
+	static #plain = /* @__PURE__ */ new Set(["plaintext", "text"]);
+	static #fenced = /* @__PURE__ */ new Set([
 		"csharp",
 		"css",
-		"markdown",
 		"html",
-		"javascript"
+		"javascript",
+		"typescript"
 	]);
-	static #plain = "plaintext";
-	static get theme() {
-		return MonacoLoader.#theme;
+	static #patience = 5e3;
+	#library;
+	#computer;
+	#mistakes;
+	constructor(library, computer, mistakes) {
+		this.#library = library;
+		this.#computer = computer;
+		this.#mistakes = mistakes;
 	}
-	static #prepare() {
-		const base = MonacoLoader.#base;
-		const code = `self.MonacoEnvironment = { baseUrl: "${base}/" }; importScripts("${base}/vs/base/worker/workerMain.js");`;
-		window.MonacoEnvironment = { getWorkerUrl: () => URL.createObjectURL(new Blob([code], { type: "text/javascript" })) };
-	}
-	static async #script(source) {
+	static async #script({ href }) {
 		const script = document.createElement("script");
-		script.src = source;
-		const { promise, resolve, reject } = Promise.withResolvers();
-		script.addEventListener("load", (event) => resolve());
-		script.addEventListener("error", (event) => reject(/* @__PURE__ */ new ReferenceError(`Unable to load '${source}'`)));
-		document.head.append(script);
-		await promise;
-	}
-	static async #library() {
-		const base = MonacoLoader.#base;
-		await MonacoLoader.#script(`${base}/vs/loader.min.js`);
-		const loader = ReferenceError.suppress(window.require, "The Monaco loader is missing");
-		loader.config({
-			paths: { vs: `${base}/vs` },
-			"vs/css": { disabled: true }
+		script.src = href;
+		await Promise.withSignal((signal, resolve, reject) => {
+			script.addEventListener("load", (event) => resolve(), { signal });
+			script.addEventListener("error", (event) => reject(/* @__PURE__ */ new ReferenceError(`Unable to load '${href}'`)), { signal });
+			document.head.append(script);
 		});
+	}
+	static get #loader() {
+		return ReferenceError.suppress(window.require, "The Monaco loader is missing");
+	}
+	static async #module(name) {
 		const { promise, resolve, reject } = Promise.withResolvers();
-		loader(["vs/editor/editor.main"], resolve, reject);
-		await promise;
-		return ReferenceError.suppress(window.monaco, "Monaco is missing after its load");
+		MonacoService.#loader([name], resolve, reject);
+		return await promise;
+	}
+	static async #main() {
+		const base = MonacoService.#base;
+		await MonacoService.#script(new URI("vs/loader.min.js", base));
+		MonacoService.#loader.config({
+			["paths"]: { vs: new URI("vs", base).href },
+			["vs/css"]: { disabled: true }
+		});
+		return await MonacoService.#module("vs/editor/editor.main");
 	}
 	static async #grammar(id) {
-		const response = await fetch(`${id}.tmLanguage.json`);
-		if (!response.ok) throw new ReferenceError(`Grammar '${id}.tmLanguage.json' is not published beside the page`);
-		return {
-			...await response.json(),
-			name: id
-		};
+		try {
+			return await import(
+				/* @vite-ignore */
+				new URI(`${id}.mjs/+esm`, MonacoService.#languages).href
+);
+		} catch {
+			return await MonacoService.#published(id);
+		}
 	}
-	static async #colour(monaco, theme, languages) {
-		const [{ createHighlighterCore }, { createJavaScriptRegexEngine }, { shikiToMonaco }, csharp, css, markdown, html, javascript] = await Promise.all([
+	static async #published(id) {
+		const file = `${id}.tmLanguage.json`;
+		try {
+			const response = await fetch(file);
+			if (!response.ok) throw new ReferenceError(`'${file}' answered ${response.status}`);
+			const grammar = Grammar.import(await response.json(), file);
+			grammar.name = id;
+			const language = Grammar.export(grammar);
+			const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/core@3.13.0/+esm"), [], import.meta.url), __vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/engine-javascript@3.13.0/+esm"), [], import.meta.url)]);
+			await createHighlighterCore({
+				themes: [],
+				langs: [language],
+				engine: createJavaScriptRegexEngine({ forgiving: true })
+			});
+			return language;
+		} catch (reason) {
+			throw new ReferenceError(`Language '${id}' is unknown, and '${file}' beside the page is missing or damaged`, { cause: reason });
+		}
+	}
+	static async load(theme, languages) {
+		const ids = (languages.has("markdown") ? languages.union(MonacoService.#fenced) : languages).difference(MonacoService.#plain);
+		window.MonacoEnvironment = new MonacoWorkers(MonacoService.#base);
+		const [library, { createHighlighterCore }, { createJavaScriptRegexEngine }, { shikiToMonaco }, grammars] = await Promise.all([
+			MonacoService.#main(),
 			__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/core@3.13.0/+esm"), [], import.meta.url),
 			__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/engine-javascript@3.13.0/+esm"), [], import.meta.url),
 			__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/monaco@3.13.0/+esm"), [], import.meta.url),
-			__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/csharp.mjs/+esm"), [], import.meta.url),
-			__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/css.mjs/+esm"), [], import.meta.url),
-			__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/markdown.mjs/+esm"), [], import.meta.url),
-			__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/html.mjs/+esm"), [], import.meta.url),
-			__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/langs@3.13.0/dist/javascript.mjs/+esm"), [], import.meta.url)
+			Promise.allSettled(Array.from(ids, (id) => MonacoService.#grammar(id)))
 		]);
-		const known = MonacoLoader.#known;
-		const extra = Array.from(languages).filter((id) => id !== MonacoLoader.#plain && !known.includes(id));
-		const grammars = await Promise.all(extra.map((id) => MonacoLoader.#grammar(id)));
-		const langs = [
-			csharp.default,
-			css.default,
-			markdown.default,
-			html.default,
-			javascript.default,
-			...grammars
-		];
+		const langs = grammars.filter((grammar) => grammar.status === "fulfilled").map((grammar) => grammar.value);
+		const mistakes = grammars.filter((grammar) => grammar.status === "rejected").map((grammar) => Error.from(grammar.reason).message);
+		const { linesDiffComputers } = await MonacoService.#module("vs/editor/common/diff/linesDiffComputers");
 		const highlighter = await createHighlighterCore({
 			themes: [{
-				...theme,
-				name: MonacoLoader.#theme,
+				...Theme.export(theme),
+				name: MonacoService.#theme,
 				type: "dark"
 			}],
 			langs,
 			engine: createJavaScriptRegexEngine({ forgiving: true })
 		});
-		for (const id of [...known, ...extra]) monaco.languages.register({ id });
-		shikiToMonaco(highlighter, monaco);
-		monaco.editor.setTheme(MonacoLoader.#theme);
+		for (const id of highlighter.getLoadedLanguages()) library.languages.register({ id });
+		shikiToMonaco(highlighter, library);
+		library.editor.registerLinkOpener(new PageLinks());
+		const { typescript, css, html, json } = library.languages;
+		for (const defaults of [
+			typescript.typescriptDefaults,
+			typescript.javascriptDefaults,
+			css.cssDefaults,
+			css.scssDefaults,
+			css.lessDefaults,
+			html.htmlDefaults,
+			html.handlebarDefaults,
+			html.razorDefaults,
+			json.jsonDefaults
+		]) defaults.setModeConfiguration({});
+		return new MonacoService(library, linesDiffComputers.getDefault(), mistakes);
 	}
-	static async load(theme, languages) {
-		MonacoLoader.#prepare();
-		const monaco = await MonacoLoader.#library();
-		await MonacoLoader.#colour(monaco, theme, languages);
-		return monaco;
+	get mistakes() {
+		return this.#mistakes;
+	}
+	open(divEditor, value, options) {
+		const { editor: library } = this.#library;
+		divEditor.replaceChildren();
+		const editor = library.create(divEditor, {
+			...options,
+			value,
+			theme: MonacoService.#theme,
+			readOnly: true,
+			domReadOnly: true,
+			tabIndex: -1,
+			matchBrackets: "never",
+			occurrencesHighlight: "off",
+			selectionHighlight: false,
+			emptySelectionClipboard: false,
+			minimap: { enabled: false },
+			scrollBeyondLastLine: false,
+			lineNumbersMinChars: 3,
+			folding: false,
+			glyphMargin: false,
+			renderLineHighlight: "none",
+			overviewRulerLanes: 0,
+			overviewRulerBorder: false,
+			hideCursorInOverviewRuler: true,
+			contextmenu: false,
+			automaticLayout: true,
+			stickyScroll: { enabled: false },
+			scrollbar: {
+				vertical: "hidden",
+				horizontal: "auto",
+				alwaysConsumeMouseWheel: false
+			}
+		});
+		const model = editor.getModel();
+		if (model !== null) library.colorizeModelLine(model, model.getLineCount());
+		return editor;
+	}
+	compare(original, modified) {
+		return this.#computer.computeDiff(original, modified, {
+			ignoreTrimWhitespace: false,
+			maxComputationTimeMs: MonacoService.#patience,
+			computeMoves: false
+		}).changes;
 	}
 };
 // cards/models/settings.ts
-var _superclass, _look_dec, _describe_dec, _fold_dec, _wrap_dec;
-var _init;
+var _superclass, _look_dec, _describe_dec, _fold_dec, _wrap_dec, _superclass2, _settings_dec, _superclass3, _text_dec;
+var _init, _init2, _init3;
 var Look = /* @__PURE__ */ function(Look) {
 	Look["line"] = "line";
 	Look["panel"] = "panel";
@@ -5409,7 +5157,7 @@ var Power = /* @__PURE__ */ function(Power) {
 	Power["off"] = "off";
 	return Power;
 }({});
-var Settings = class extends (_superclass = Model, _look_dec = [[void 0, Field(Enum.Of(Look), { name: "look" })]], _describe_dec = [[void 0, Field(Enum.Of(Visibility), { name: "describe" })]], _fold_dec = [[void 0, Field(Enum.Of(Power), { name: "fold" })]], _wrap_dec = [[void 0, Field(Enum.Of(Power), { name: "wrap" })]], _superclass) {
+var _Settings = class Settings extends (_superclass = Model, _look_dec = [[void 0, Field(Enum.Of(Look), { name: "look" })]], _describe_dec = [[void 0, Field(Enum.Of(Visibility), { name: "describe" })]], _fold_dec = [[void 0, Field(Enum.Of(Power), { name: "fold" })]], _wrap_dec = [[void 0, Field(Enum.Of(Power), { name: "wrap" })]], _superclass) {
 	constructor() {
 		super();
 		_defineProperty(this, "look", _runInitializers(_init, 8, this));
@@ -5425,198 +5173,1047 @@ var Settings = class extends (_superclass = Model, _look_dec = [[void 0, Field(E
 		this.fold = "on";
 		this.wrap = "off";
 	}
+	equals({ look, describe, fold, wrap }) {
+		return this.look === look && this.describe === describe && this.fold === fold && this.wrap === wrap;
+	}
 };
 _init = _decoratorStart(_superclass);
-_decorateElement(_init, 5, "look", _look_dec, Settings);
-_decorateElement(_init, 5, "describe", _describe_dec, Settings);
-_decorateElement(_init, 5, "fold", _fold_dec, Settings);
-_decorateElement(_init, 5, "wrap", _wrap_dec, Settings);
-_decoratorMetadata(_init, Settings);
+_decorateElement(_init, 5, "look", _look_dec, _Settings);
+_decorateElement(_init, 5, "describe", _describe_dec, _Settings);
+_decorateElement(_init, 5, "fold", _fold_dec, _Settings);
+_decorateElement(_init, 5, "wrap", _wrap_dec, _Settings);
+_decoratorMetadata(_init, _Settings);
+var Settings = _Settings;
+var SettingsMessage = class extends (_superclass2 = Model, _settings_dec = [[void 0, Field(Settings, { name: "settings" })]], _superclass2) {
+	constructor(settings) {
+		super();
+		_defineProperty(this, "settings", _runInitializers(_init2, 8, this));
+		_runInitializers(_init2, 11, this);
+		if (settings === void 0) return;
+		this.settings = settings;
+	}
+};
+_init2 = _decoratorStart(_superclass2);
+_decorateElement(_init2, 5, "settings", _settings_dec, SettingsMessage);
+_decoratorMetadata(_init2, SettingsMessage);
+var FailureMessage = class extends (_superclass3 = Model, _text_dec = [[void 0, Field(String, { name: "error" })]], _superclass3) {
+	constructor(text) {
+		super();
+		_defineProperty(this, "text", _runInitializers(_init3, 8, this));
+		_runInitializers(_init3, 11, this);
+		if (text === void 0) return;
+		this.text = text;
+	}
+};
+_init3 = _decoratorStart(_superclass3);
+_decorateElement(_init3, 5, "text", _text_dec, FailureMessage);
+_decoratorMetadata(_init3, FailureMessage);
+// cards/services/legacy-cell.ts
+/**
+* Moves a localStorage value from an old key to its two-part key. Call it before the new cell opens.
+* @deprecated Migration only. Remove once no browser keeps the old key.
+*/
+var LegacyCell = class {
+	static migrate(source, target) {
+		const text = localStorage.getItem(source);
+		if (text === null) return;
+		localStorage.setItem(target, text);
+		localStorage.removeItem(source);
+	}
+};
 // cards/services/settings-service.ts
 var SettingsService = class SettingsService extends EventTarget {
-	static #key = "settings";
-	#cell;
-	#settings;
-	constructor() {
-		super();
-		this.#cell = SettingsService.#open();
-		this.#settings = this.#read();
-	}
+	static #legacy = "settings";
+	static #key = "Card page\\Settings";
+	#cell = SettingsService.#open();
+	#content = this.#cell?.content ?? new Settings();
 	static #open() {
 		try {
-			return localStorage.openPortableCell(SettingsService.#key, Settings, new Settings());
+			const key = SettingsService.#key;
+			LegacyCell.migrate(SettingsService.#legacy, key);
+			return localStorage.openBufferedCell(key, Settings, new Settings(), { recover: true });
 		} catch {
 			return null;
 		}
 	}
-	#read() {
-		const cell = this.#cell;
-		if (cell === null) return new Settings();
-		try {
-			return cell.content;
-		} catch {
-			return new Settings();
-		}
+	get content() {
+		return this.#content;
 	}
-	#write(settings) {
-		const cell = this.#cell;
-		if (cell === null) return;
+	async #store() {
 		try {
-			cell.content = settings;
+			await this.#cell?.save();
 		} catch {
 			this.#cell = null;
 		}
 	}
-	get values() {
-		return Settings.export(this.#settings);
-	}
-	get settings() {
-		return this.#settings;
-	}
-	adopt(values) {
-		const previous = this.values;
-		const settings = Settings.import({
-			...previous,
-			...values
-		}, "settings");
-		this.#settings = settings;
-		if (JSON.stringify(previous) === JSON.stringify(this.values)) return;
-		this.#write(settings);
+	adopt(settings) {
+		Object.assign(this.#content, settings);
 		this.dispatchEvent(new Event("change"));
+		this.#store();
 	}
-	save(values) {
-		this.adopt(values);
+	save() {
+		this.dispatchEvent(new Event("change"));
 		this.dispatchEvent(new Event("save"));
+		this.#store();
 	}
 };
 // cards/services/shared-settings.ts
-var SharedSettings = class {
+var SharedSettings = class SharedSettings {
+	static #server = "Artifacts";
+	static #tool = "render_artifact";
 	#slug;
-	#sent = null;
+	#heard = false;
+	#waiting = false;
 	constructor(slug) {
 		this.#slug = slug;
 	}
-	#call() {
-		return {
-			server: "Artifacts",
-			tool: "render_artifact",
-			input: { slug: this.#slug }
-		};
-	}
-	#send(view, input) {
+	#send(view, { content }) {
+		if (!this.#heard) return;
+		this.#waiting = true;
 		view.update({
-			server: "Artifacts",
-			tool: "render_artifact",
+			server: SharedSettings.#server,
+			tool: SharedSettings.#tool,
 			input: {
 				slug: this.#slug,
-				input
+				input: Settings.export(content)
 			}
 		});
 	}
 	#receive(service, message) {
-		if (typeof message !== "object" || message === null || !("settings" in message)) return;
-		const { settings } = message;
-		if (typeof settings !== "object" || settings === null) return;
-		const sent = this.#sent;
-		if (sent !== null) {
-			const stored = new Map(Object.entries(settings));
-			if (Object.entries(sent).some(([name, value]) => stored.get(name) !== value)) return;
+		try {
+			const { settings } = SettingsMessage.import(message, "message");
+			if (this.#waiting && !settings.equals(service.content)) return;
+			this.#heard = true;
+			service.adopt(settings);
+		} catch (reason) {
+			console.warn(`The shared settings are not saved or not readable\n${Error.from(reason)}`);
 		}
-		this.#sent = null;
-		service.adopt(settings);
+		this.#waiting = false;
 	}
 	async connect(service, host) {
-		if (this.#slug === String.empty) return;
-		service.addEventListener("save", (event) => this.#sent = service.values);
+		const slug = this.#slug;
+		if (String.isEmpty(slug)) return;
 		const embed = await window.claude?.use("embed") ?? null;
 		if (embed === null) return;
-		const view = await embed.render(host, this.#call());
+		const view = await embed.render(host, {
+			server: SharedSettings.#server,
+			tool: SharedSettings.#tool,
+			input: { slug }
+		});
 		view.onMessage((message) => this.#receive(service, message));
-		service.addEventListener("save", (event) => this.#send(view, service.values));
-		const sent = this.#sent;
-		if (sent !== null) this.#send(view, sent);
+		service.addEventListener("save", (event) => this.#send(view, service));
 	}
 };
-// cards/view/comparer.ts
-var Change = class Change {
-	#line;
+// cards/view/copy-button.ts
+var CopyButton = class CopyButton {
+	static #done = "Copied";
+	static #refused = "Try again";
+	static #flash = 1500;
+	constructor(button, deck) {
+		button.addEventListener("click", (event) => void this.#copy(button, deck));
+		deck.addEventListener("arrange", (event) => this.#count(button, deck));
+		for (const card of deck.cards) {
+			card.addEventListener("answer", (event) => this.#count(button, deck));
+			card.addEventListener("input", (event) => this.#count(button, deck));
+		}
+		this.#count(button, deck);
+	}
+	#count(button, { open, lines }) {
+		const { length } = lines;
+		button.hidden = open.length === 0;
+		button.disabled = length === 0;
+		this.#tell(button, `Copy ${length} of ${open.length}`);
+	}
+	#tell(button, word) {
+		button.getElement(HTMLSpanElement, "span.icon + span").textContent = word;
+	}
+	static async #write(text) {
+		try {
+			await navigator.clipboard.writeText(text);
+			return true;
+		} catch {
+			return false;
+		}
+	}
+	async #copy(button, deck) {
+		const written = await CopyButton.#write(deck.lines.join("\n"));
+		this.#tell(button, written ? CopyButton.#done : CopyButton.#refused);
+		for (const animation of button.getAnimations()) animation.cancel();
+		button.animate([
+			{ filter: "brightness(1.5)" },
+			{
+				filter: "none",
+				offset: .25
+			},
+			{ filter: "none" }
+		], CopyButton.#flash).addEventListener("finish", (event) => this.#count(button, deck));
+	}
+};
+// cards/view/markup.ts
+var ContainedScroll = class {
+	inline;
+	block = "nearest";
+	container = "nearest";
+	constructor(inline) {
+		this.inline = inline;
+	}
+};
+var Markup = class Markup {
+	static create(tag, classes, text) {
+		const element = document.createElement(tag);
+		if (classes !== null) element.className = classes;
+		if (text !== null) element.textContent = text;
+		return element;
+	}
+	static button(classes, text) {
+		const button = Markup.create("button", classes, text);
+		button.type = "button";
+		return button;
+	}
+	static icon(classes, label) {
+		const button = Markup.button(classes, null);
+		button.ariaLabel = label;
+		button.append(Markup.create("span", "icon in-line", null));
+		return button;
+	}
+	static name(name) {
+		return [Markup.create("span", "bullet icon in-line", null), Markup.create("span", "letter", `${name}.`)];
+	}
+	static answer(name, title) {
+		return [...Markup.name(name), Markup.create("span", "title", title)];
+	}
+	static explain(button, texts) {
+		const hint = texts.filter((text) => text !== null).join("\n");
+		if (!String.isEmpty(hint)) button.dataset["hint"] = hint;
+	}
+	static question(text) {
+		const buttonQuestion = Markup.icon("question", "Description");
+		Markup.explain(buttonQuestion, [text]);
+		return buttonQuestion;
+	}
+	static reveal(element, inline) {
+		element.scrollIntoView(new ContainedScroll(inline));
+	}
+	static hold(element, change) {
+		const { top } = element.getBoundingClientRect();
+		change();
+		scrollBy({
+			top: element.getBoundingClientRect().top - top,
+			behavior: "instant"
+		});
+	}
+};
+// cards/view/strip.ts
+var Pane = class {
+	#lines;
+	#editor;
+	#marks;
+	#zones = [];
+	#changes = /* @__PURE__ */ new Map();
+	constructor(editor, text) {
+		const divEditor = editor.getContainerDomNode();
+		this.#lines = text.split(/\r\n|\r|\n/);
+		this.#editor = editor;
+		this.#marks = editor.createDecorationsCollection();
+		editor.onDidContentSizeChange((event) => this.#resize(divEditor));
+		this.#resize(divEditor);
+		editor.onMouseUp((event) => this.#release(divEditor));
+		divEditor.addEventListener("keydown", (event) => this.#hush(event), { capture: true });
+	}
+	#hush(event) {
+		if ((event.ctrlKey || event.metaKey) && (event.code === "KeyA" || event.code === "KeyC")) return;
+		event.stopPropagation();
+	}
+	#release(divEditor) {
+		if (this.#editor.getSelection()?.isEmpty() !== true) return;
+		const { activeElement } = document;
+		if (activeElement instanceof HTMLElement && divEditor.contains(activeElement)) activeElement.blur();
+	}
+	#resize(divEditor) {
+		divEditor.style.setProperty("--size-content", `${this.#editor.getContentHeight()}px`);
+	}
+	get editor() {
+		return this.#editor;
+	}
+	get #tab() {
+		return this.#editor.getModel()?.getOptions().tabSize ?? 0;
+	}
+	get columns() {
+		const tab = " ".repeat(this.#tab);
+		return Math.max(...this.#lines.map((line) => line.replaceAll("	", tab).length));
+	}
+	compare(monaco, base) {
+		const cache = this.#changes;
+		const found = cache.get(base) ?? monaco.compare(base.#lines, this.#lines);
+		cache.set(base, found);
+		return found;
+	}
+	widen(widest, wrapped) {
+		this.#editor.updateOptions({
+			scrollBeyondLastColumn: this.#tab + widest - this.columns,
+			wordWrap: wrapped ? "on" : "off"
+		});
+	}
+	mark(marks) {
+		this.#marks.set(marks);
+	}
+	fill(zones) {
+		const previous = this.#zones;
+		this.#editor.changeViewZones((accessor) => {
+			for (const zone of previous) accessor.removeZone(zone);
+			this.#zones = zones.map((zone) => accessor.addZone(zone));
+		});
+	}
+};
+var LineSpan = class {
+	startLineNumber;
+	startColumn = 1;
+	endLineNumber;
+	endColumn = 1;
 	constructor(line) {
-		this.#line = line;
-	}
-	static #count(start, end) {
-		return end === 0 ? 0 : end - start + 1;
-	}
-	get start() {
-		const { originalStartLineNumber: start, originalEndLineNumber: end } = this.#line;
-		return end === 0 ? start + 1 : start;
-	}
-	get end() {
-		const { originalStartLineNumber: start, originalEndLineNumber: end } = this.#line;
-		return end === 0 ? start + 1 : end + 1;
-	}
-	get growth() {
-		const line = this.#line;
-		return Change.#count(line.modifiedStartLineNumber, line.modifiedEndLineNumber) - Change.#count(line.originalStartLineNumber, line.originalEndLineNumber);
-	}
-	*#marks(monaco, kind, sign, start, end) {
-		for (let index = 0; index < Change.#count(start, end); index++) yield {
-			range: new monaco.Range(start + index, 1, start + index, 1),
-			options: {
-				isWholeLine: true,
-				className: `line-${kind}`,
-				linesDecorationsClassName: `${kind}-sign codicon codicon-${sign}`
-			}
-		};
-	}
-	*removed(monaco) {
-		const { originalStartLineNumber, originalEndLineNumber, charChanges } = this.#line;
-		yield* this.#marks(monaco, "delete", "remove", originalStartLineNumber, originalEndLineNumber);
-		for (const part of charChanges ?? []) if (part.originalEndLineNumber > 0) yield {
-			range: new monaco.Range(part.originalStartLineNumber, part.originalStartColumn, part.originalEndLineNumber, part.originalEndColumn),
-			options: { inlineClassName: "char-delete" }
-		};
-	}
-	*added(monaco) {
-		const { modifiedStartLineNumber, modifiedEndLineNumber, charChanges } = this.#line;
-		yield* this.#marks(monaco, "insert", "add", modifiedStartLineNumber, modifiedEndLineNumber);
-		for (const part of charChanges ?? []) if (part.modifiedEndLineNumber > 0) yield {
-			range: new monaco.Range(part.modifiedStartLineNumber, part.modifiedStartColumn, part.modifiedEndLineNumber, part.modifiedEndColumn),
-			options: { inlineClassName: "char-insert" }
-		};
+		this.startLineNumber = line;
+		this.endLineNumber = line;
 	}
 };
-var Comparer = class {
-	#monaco;
-	#divHidden;
-	constructor(monaco) {
-		this.#monaco = monaco;
-		const divHidden = Markup.create("div", "comparer", null);
-		document.body.append(divHidden);
-		this.#divHidden = divHidden;
+var LineStyle = class {
+	isWholeLine = true;
+	className;
+	linesDecorationsClassName;
+	constructor(kind, sign) {
+		this.className = `line-${kind}`;
+		this.linesDecorationsClassName = `${kind}-sign codicon codicon-${sign}`;
 	}
-	async compare(left, right, language) {
-		if (left === right) return [];
-		const { editor } = this.#monaco;
-		const original = editor.createModel(left, language);
-		const modified = editor.createModel(right, language);
-		const divDiff = this.#divHidden.appendChild(Markup.create("div", "diff", null));
-		const diff = editor.createDiffEditor(divDiff, {
-			renderSideBySide: true,
-			ignoreTrimWhitespace: false
+};
+var LetterStyle = class {
+	inlineClassName;
+	constructor(kind) {
+		this.inlineClassName = `char-${kind}`;
+	}
+};
+var Mark = class {
+	range;
+	options;
+	constructor(range, options) {
+		this.range = range;
+		this.options = options;
+	}
+	get place() {
+		return `${Object.values(this.range)} ${this.options.className}`;
+	}
+};
+var Tint = class {
+	#kind;
+	#sign;
+	constructor(kind, sign) {
+		this.#kind = kind;
+		this.#sign = sign;
+	}
+	*marks(lines, parts) {
+		const kind = this.#kind;
+		const whole = new LineStyle(kind, this.#sign);
+		const letters = new LetterStyle(kind);
+		for (const { startLineNumber, endLineNumberExclusive } of lines) for (const line of Iterator.range(startLineNumber, endLineNumberExclusive)) yield new Mark(new LineSpan(line), whole);
+		for (const range of parts) yield new Mark(range, letters);
+	}
+};
+var Filler = class {
+	afterLineNumber;
+	heightInLines;
+	domNode = Markup.create("div", "diagonal-fill", null);
+	constructor(after, lines) {
+		this.afterLineNumber = after;
+		this.heightInLines = lines;
+	}
+};
+var Side = class Side {
+	static #removal = new Tint("delete", "remove");
+	static #addition = new Tint("insert", "add");
+	#pane;
+	#changes;
+	#zones = [];
+	constructor(pane, changes) {
+		this.#pane = pane;
+		this.#changes = changes;
+	}
+	get changes() {
+		return this.#changes;
+	}
+	#grow(lines, start, end) {
+		return this.#changes.filter(({ original }) => original.startLineNumber >= start && original.endLineNumberExclusive <= end).reduce((sum, { original, modified }) => sum + modified.length - original.length, lines);
+	}
+	lines(start, end) {
+		return this.#grow(end - start, start, end);
+	}
+	extend(start, end, target) {
+		const lines = this.lines(start, end);
+		if (lines >= target) return;
+		this.#zones.push(new Filler(this.#grow(end - 1, 1, end), target - lines));
+	}
+	fill() {
+		this.#pane.fill(this.#zones);
+	}
+	get #parts() {
+		return this.#changes.filter(({ original, modified }) => original.length > 0 && modified.length > 0).flatMap(({ innerChanges }) => innerChanges ?? []);
+	}
+	removed() {
+		return Side.#removal.marks(this.#changes.map((change) => change.original), this.#parts.map((part) => part.originalRange));
+	}
+	mark() {
+		const added = Side.#addition.marks(this.#changes.map((change) => change.modified), this.#parts.map((part) => part.modifiedRange));
+		this.#pane.mark(Array.from(added));
+	}
+};
+var Region = class {
+	start;
+	end;
+	constructor(start, end) {
+		this.start = start;
+		this.end = end;
+	}
+};
+var Strip = class Strip {
+	#language;
+	#cells;
+	#panes = /* @__PURE__ */ new Map();
+	#offset = 0;
+	#busy = false;
+	#painted = null;
+	constructor(language, cells) {
+		this.#language = language ?? "plaintext";
+		this.#cells = cells;
+	}
+	#open(monaco, cells) {
+		const panes = this.#panes;
+		const language = this.#language;
+		const measures = /* @__PURE__ */ new Map();
+		for (const cell of cells) {
+			const { editor } = cell;
+			if (editor !== null && !panes.has(cell)) measures.set(cell, new PaneOptions(editor, language));
+		}
+		for (const [cell, options] of measures) {
+			const { editor, text } = cell;
+			if (editor === null) continue;
+			const pane = new Pane(monaco.open(editor, text, options), text);
+			panes.set(cell, pane);
+			this.#link(pane);
+		}
+	}
+	#link({ editor }) {
+		editor.onDidScrollChange((event) => {
+			if (this.#busy || !event.scrollLeftChanged || !editor.getContainerDomNode().checkVisibility()) return;
+			this.#offset = event.scrollLeft;
+			this.#follow();
 		});
-		diff.setModel({
-			original,
-			modified
-		});
-		const { promise, resolve } = Promise.withResolvers();
-		diff.onDidUpdateDiff(resolve);
-		await promise;
-		const lines = diff.getLineChanges() ?? [];
-		diff.dispose();
-		divDiff.remove();
-		original.dispose();
-		modified.dispose();
-		return lines.map((line) => new Change(line));
+		editor.onDidLayoutChange((event) => this.#follow());
+	}
+	#follow() {
+		this.#busy = true;
+		for (const { editor } of this.#panes.values()) editor.setScrollLeft(this.#offset);
+		this.#busy = false;
+	}
+	paint(monaco, { wrap }, shown) {
+		const wrapped = wrap === Power.on;
+		const painted = `${wrapped} ${shown.join()}`;
+		if (painted === this.#painted) return;
+		const cells = this.#cells.filter((cell) => shown.includes(cell.letter));
+		this.#open(monaco, cells);
+		const panes = cells.map((cell) => this.#panes.get(cell)).filter((pane) => pane !== void 0);
+		const [base, ...others] = panes;
+		if (base === void 0) return;
+		const widest = Math.max(...panes.map((pane) => pane.columns));
+		for (const pane of panes) pane.widen(widest, wrapped);
+		const sides = others.map((pane) => new Side(pane, pane.compare(monaco, base)));
+		const removed = sides.flatMap((side) => Array.from(side.removed()));
+		const unique = /* @__PURE__ */ new Map();
+		for (const mark of removed) unique.set(mark.place, mark);
+		base.mark(Array.from(unique.values()));
+		for (const side of sides) side.mark();
+		const all = [new Side(base, []), ...sides];
+		if (!wrapped) Strip.#align(all);
+		for (const side of all) side.fill();
+		this.#painted = painted;
+	}
+	static #align(sides) {
+		for (const { start, end } of Strip.#regions(sides)) {
+			const target = Math.max(...sides.map((side) => side.lines(start, end)));
+			for (const side of sides) side.extend(start, end, target);
+		}
+	}
+	static *#regions(sides) {
+		const ranges = sides.flatMap((side) => side.changes).map((change) => change.original).sort((range, range2) => range.startLineNumber - range2.startLineNumber);
+		const [first] = ranges;
+		if (first === void 0) return;
+		let start = first.startLineNumber;
+		let end = start;
+		for (const { startLineNumber, endLineNumberExclusive } of ranges) {
+			if (startLineNumber > end) {
+				yield new Region(start, end);
+				start = startLineNumber;
+			}
+			end = Math.max(end, endLineNumberExclusive);
+		}
+		yield new Region(start, end);
+	}
+};
+// cards/view/cell-view.ts
+var CellView = class {
+	#row;
+	#letter;
+	#element;
+	#spanDelta = null;
+	#divEditor = null;
+	constructor(row, letter) {
+		this.#row = row;
+		this.#letter = letter;
+		const element = this.#build();
+		element.append(this.#buildSay());
+		this.#element = element;
+	}
+	#buildSay() {
+		const divSay = Markup.create("div", "say description font-smaller-2", null);
+		const text = this.#row.say(this.#letter);
+		if (!String.isEmpty(text)) divSay.append(Markup.create("span", null, text), Markup.question(text));
+		return divSay;
+	}
+	#build() {
+		switch (this.#row.kind) {
+			case Kind.number: return this.#buildNumber();
+			case Kind.result: return this.#buildResult();
+			default: return this.#buildStrip();
+		}
+	}
+	#buildNumber() {
+		const row = this.#row;
+		const divCell = Markup.create("div", "v", `${row.value(this.#letter)}${row.unit} `);
+		const spanDelta = Markup.create("span", "delta", null);
+		divCell.append(spanDelta);
+		this.#spanDelta = spanDelta;
+		return divCell;
+	}
+	#buildResult() {
+		const divCell = Markup.create("div", "result", null);
+		divCell.classList.toggle("live", this.#row.live);
+		divCell.setHTMLUnsafe(this.text);
+		return divCell;
+	}
+	#buildStrip() {
+		const divCell = Markup.create("div", "strip", null);
+		const divEditor = Markup.create("div", "editor", this.text);
+		divCell.append(divEditor);
+		this.#divEditor = divEditor;
+		return divCell;
+	}
+	get element() {
+		return this.#element;
+	}
+	get editor() {
+		return this.#divEditor;
+	}
+	get letter() {
+		return this.#letter;
+	}
+	get text() {
+		return this.#row.text(this.#letter);
+	}
+	compare(base) {
+		const row = this.#row;
+		const letter = this.#letter;
+		const { classList } = this.#element;
+		classList.toggle("w", row.beats(letter, base));
+		classList.toggle("c", row.beats(base, letter));
+		const spanDelta = this.#spanDelta;
+		if (spanDelta === null) return;
+		const value = row.value(letter);
+		const value2 = row.value(base);
+		if (value === null || value2 === null) return;
+		const delta = Number((value - value2).toFixed(10));
+		spanDelta.textContent = delta === 0 ? String.empty : `${delta < 0 ? "\u2212" : "+"}${Math.abs(delta)}`;
+	}
+};
+var RowView = class {
+	#cells;
+	#strip;
+	#divLabel;
+	constructor(row, letters) {
+		const cells = letters.map((letter) => new CellView(row, letter));
+		this.#cells = cells;
+		this.#strip = new Strip(row.language, cells);
+		this.#divLabel = this.#buildLabel(row);
+	}
+	#buildLabel({ label, detail, live }) {
+		const divLabel = Markup.create("div", "l font-smaller-2", null);
+		const divText = Markup.create("div", "text", label);
+		if (detail !== null) divText.append(Markup.question(detail), Markup.create("div", "detail description", detail));
+		if (live) divText.append(this.#mark());
+		divLabel.append(divText);
+		return divLabel;
+	}
+	#mark() {
+		const divMark = Markup.create("div", "mark-live highlight", null);
+		divMark.append(Markup.create("span", "icon in-line", null), "Live, try it");
+		return divMark;
+	}
+	paint(monaco, settings, shown) {
+		this.#strip.paint(monaco, settings, shown);
+	}
+	get cells() {
+		return this.#cells;
+	}
+	get label() {
+		return this.#divLabel;
+	}
+};
+// cards/view/entry.ts
+var Entry = class Entry extends EventTarget {
+	#element;
+	#number;
+	constructor(element, name, number) {
+		super();
+		if (new.target === Entry) throw new TypeError("Unable to create an instance of an abstract class");
+		element.id = `${name}-${number}`;
+		this.#element = element;
+		this.#number = number;
+	}
+	get element() {
+		return this.#element;
+	}
+	get number() {
+		return this.#number;
+	}
+	get letter() {
+		return null;
+	}
+	get seen() {
+		return null;
+	}
+};
+var DecisionView = class extends Entry {
+	#letter;
+	constructor({ number, problem, letter, answer }) {
+		const sectionCard = Markup.create("section", "card", null);
+		super(sectionCard, "solved", number);
+		this.#letter = letter;
+		const spanPicked = Markup.create("span", "picked", null);
+		spanPicked.append(...Markup.answer(letter ?? String.empty, answer));
+		const divFold = Markup.create("div", "fold", null);
+		divFold.append(Markup.create("span", "num", `${number}.`), Markup.create("span", "problem", problem), spanPicked);
+		const headerCard = Markup.create("header", "head", null);
+		headerCard.append(divFold);
+		sectionCard.append(headerCard);
+	}
+	get letter() {
+		return this.#letter;
+	}
+};
+// cards/view/head-view.ts
+var HeadView = class extends EventTarget {
+	#letter;
+	#title;
+	#element;
+	#recommended;
+	constructor(letter, { title, idea, recommended }) {
+		super();
+		this.#letter = letter;
+		this.#title = title ?? String.empty;
+		const buttonHead = Markup.button("h", null);
+		buttonHead.append(...Markup.answer(this.name, title));
+		if (idea !== null) buttonHead.append(Markup.create("span", "idea description font-smaller-2", idea));
+		if (recommended !== null) buttonHead.append(this.#tag(recommended));
+		Markup.explain(buttonHead, [idea, Nullable.map(recommended, (reason) => `Recommended \u00B7 ${reason}`)]);
+		this.#recommended = recommended !== null;
+		buttonHead.ariaPressed = "false";
+		buttonHead.addEventListener("click", (event) => this.dispatchEvent(new Event("press")));
+		this.#element = buttonHead;
+	}
+	#tag(reason) {
+		const spanTag = Markup.create("span", "tag highlight font-smaller-2", "Recommended");
+		spanTag.append(Markup.create("span", "reason", reason));
+		return spanTag;
+	}
+	get element() {
+		return this.#element;
+	}
+	get letter() {
+		return this.#letter;
+	}
+	get name() {
+		const letter = this.#letter;
+		return letter === Letter.now ? "Now" : letter;
+	}
+	get title() {
+		return this.#title;
+	}
+	get text() {
+		return `${this.name} \u00B7 ${this.#title}`;
+	}
+	get recommended() {
+		return this.#recommended;
+	}
+	set chosen(value) {
+		this.#element.ariaPressed = String(value);
+	}
+	set locked(value) {
+		const button = this.#element;
+		button.ariaReadOnly = String(value);
+		button.tabIndex = value ? -1 : 0;
+	}
+};
+// cards/view/note-view.ts
+var NoteView = class extends EventTarget {
+	#element;
+	#buttonChoice;
+	#textareaNote;
+	#meant = false;
+	constructor(number) {
+		super();
+		const divReply = Markup.create("div", "reply", null);
+		const buttonChoice = this.#buildChoice(number);
+		const textareaNote = this.#buildNote(number);
+		divReply.append(buttonChoice, textareaNote);
+		this.#element = divReply;
+		this.#buttonChoice = buttonChoice;
+		this.#textareaNote = textareaNote;
+	}
+	#buildChoice(number) {
+		const buttonChoice = Markup.button("flex with-gap", null);
+		buttonChoice.title = "Use the note as the answer";
+		buttonChoice.ariaLabel = `Use the note as the answer to question ${number}`;
+		buttonChoice.ariaPressed = "false";
+		buttonChoice.append(...Markup.name(this.name));
+		buttonChoice.addEventListener("click", (event) => this.#press());
+		return buttonChoice;
+	}
+	#buildNote(number) {
+		const textareaNote = Markup.create("textarea", "note depth rounded with-padding", null);
+		textareaNote.rows = 1;
+		textareaNote.placeholder = "Add a note";
+		textareaNote.ariaLabel = `Note for question ${number}`;
+		textareaNote.addEventListener("input", (event) => this.dispatchEvent(new Event("input")));
+		textareaNote.addEventListener("keydown", (event) => this.#finish(event));
+		textareaNote.addEventListener("blur", (event) => this.#leave());
+		return textareaNote;
+	}
+	#press() {
+		if (!this.blank) return void this.dispatchEvent(new Event("press"));
+		this.expect();
+	}
+	#finish(event) {
+		if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+		event.preventDefault();
+		this.#textareaNote.blur();
+		this.dispatchEvent(new Event("finish"));
+	}
+	#leave() {
+		if (this.blank) this.#meant = false;
+	}
+	get element() {
+		return this.#element;
+	}
+	get name() {
+		return "Note";
+	}
+	get text() {
+		return this.name;
+	}
+	get title() {
+		return this.value.trim().replace(/\s+/g, " ");
+	}
+	get blank() {
+		return String.isWhitespace(this.value);
+	}
+	get meant() {
+		return this.#meant;
+	}
+	get value() {
+		return this.#textareaNote.value;
+	}
+	set value(value) {
+		this.#textareaNote.value = value;
+	}
+	set chosen(value) {
+		this.#buttonChoice.ariaPressed = String(value);
+		this.#meant = value;
+	}
+	set locked(value) {
+		this.#element.ariaReadOnly = String(value);
+		const textarea = this.#textareaNote;
+		textarea.readOnly = value;
+		for (const control of [this.#buttonChoice, textarea]) control.tabIndex = value ? -1 : 0;
+	}
+	expect() {
+		this.#meant = true;
+		this.focus();
+	}
+	focus() {
+		this.#textareaNote.focus({ preventScroll: true });
+	}
+};
+// cards/view/card-view.ts
+var CardView = class extends Entry {
+	#heads;
+	#rows;
+	#switches;
+	#spanProblem;
+	#spanPicked;
+	#buttonFold;
+	#buttonAnnotate;
+	#buttonReopen;
+	#note;
+	#divHeads;
+	#divRows;
+	#picks = /* @__PURE__ */ new Set([Letter.now]);
+	#folded = false;
+	#noted = false;
+	#touched = false;
+	#seen = null;
+	#settled = false;
+	#chosen = null;
+	constructor(card, { content }) {
+		const { number, problem, about, letters } = card;
+		super(Markup.create("section", "card", null), "card", number);
+		this.#heads = Array.from(card.solutions).map(([letter, solution]) => new HeadView(letter, solution));
+		this.#rows = card.rows.map((row) => new RowView(row, letters));
+		this.#switches = this.#buildSwitches();
+		this.#spanProblem = Markup.create("span", "problem", problem);
+		this.#spanPicked = Markup.create("span", "picked", null);
+		this.#buttonFold = this.#buildFold(number, about);
+		this.#buttonAnnotate = this.#buildAnnotate();
+		this.#buttonReopen = this.#buildReopen();
+		this.#note = this.#buildNote(content);
+		this.#divHeads = this.#buildHeads(content);
+		this.#divRows = this.#buildRows();
+		this.#assemble();
+		const others = this.#heads.filter((head) => head.letter !== Letter.now);
+		const first = others.find((head) => head.recommended) ?? others.at(0);
+		if (first !== void 0) this.#picks.add(first.letter);
+		this.#render();
+	}
+	#buildSwitches() {
+		const switches = /* @__PURE__ */ new Map();
+		for (const { letter, name, title, recommended } of this.#heads) {
+			const buttonSwitch = Markup.button(null, name);
+			buttonSwitch.title = title;
+			buttonSwitch.toggleAttribute("data-recommended", recommended);
+			buttonSwitch.addEventListener("click", (event) => this.#click(letter));
+			switches.set(letter, buttonSwitch);
+		}
+		return switches;
+	}
+	#buildFold(number, about) {
+		const buttonFold = Markup.button("fold", null);
+		buttonFold.append(Markup.create("span", "num", `${number}.`), this.#spanProblem, Markup.create("span", "about description font-smaller-2", about), this.#spanPicked);
+		Markup.explain(buttonFold, [about]);
+		buttonFold.addEventListener("click", (event) => this.#fold(!this.#folded));
+		return buttonFold;
+	}
+	#buildAnnotate() {
+		const buttonAnnotate = Markup.icon("annotate", `Note for question ${this.number}`);
+		buttonAnnotate.title = "Note";
+		buttonAnnotate.addEventListener("click", (event) => this.#annotate());
+		return buttonAnnotate;
+	}
+	#buildReopen() {
+		const buttonReopen = Markup.icon("reopen", `Reopen question ${this.number}`);
+		buttonReopen.hidden = true;
+		buttonReopen.title = "Reopen, to change the answer";
+		buttonReopen.addEventListener("click", (event) => this.dispatchEvent(new Event("ask")));
+		return buttonReopen;
+	}
+	#buildNote(settings) {
+		const note = new NoteView(this.number);
+		note.addEventListener("press", (event) => this.#press(settings, note));
+		note.addEventListener("input", (event) => this.#write(note));
+		note.addEventListener("finish", (event) => this.#finish(settings, note));
+		return note;
+	}
+	#buildHeads(settings) {
+		const divHeads = Markup.create("div", "grid", null);
+		divHeads.append(Markup.create("div", "h corner", null));
+		for (const head of this.#heads) {
+			head.addEventListener("press", (event) => this.#press(settings, head));
+			divHeads.append(head.element);
+		}
+		return divHeads;
+	}
+	#buildRows() {
+		const divRows = Markup.create("div", "grid", null);
+		for (const row of this.#rows) divRows.append(row.label, ...row.cells.map((cell) => cell.element));
+		divRows.addEventListener("scroll", (event) => this.#divHeads.scrollLeft = divRows.scrollLeft);
+		return divRows;
+	}
+	#assemble() {
+		const divSwitch = Markup.create("div", "switch", null);
+		divSwitch.append(...this.#switches.values());
+		const divActions = Markup.create("div", "actions", null);
+		divActions.append(this.#buttonAnnotate, this.#buttonReopen);
+		const divTools = Markup.create("div", "flex with-gap", null);
+		divTools.append(divSwitch, divActions);
+		const divTop = Markup.create("div", "top", null);
+		divTop.append(this.#buttonFold, divTools);
+		const headerCard = Markup.create("header", "head", null);
+		headerCard.append(divTop, this.#note.element, this.#divHeads);
+		this.element.append(headerCard, this.#divRows);
+	}
+	get letter() {
+		return this.#chosen?.name ?? null;
+	}
+	get seen() {
+		return this.#seen;
+	}
+	get touched() {
+		return this.#touched;
+	}
+	get solved() {
+		return this.#settled;
+	}
+	get #picked() {
+		return this.#heads.map((head) => head.letter).filter((letter) => this.#picks.has(letter));
+	}
+	get shown() {
+		return this.#folded ? [] : this.#picked;
+	}
+	get line() {
+		const { number, letter } = this;
+		const { blank, title } = this.#note;
+		if (letter !== null) return `${number}: ${letter}. ${title}`;
+		return blank ? null : `${number}: ${title}`;
+	}
+	get #choices() {
+		return [...this.#heads, this.#note];
+	}
+	get #columns() {
+		return this.#heads.map((head) => head.text);
+	}
+	get state() {
+		return new CardState(this.#chosen?.text ?? null, this.#picked, this.#folded, this.#note.value, this.#noted, this.#columns, this.#seen);
+	}
+	restore(state) {
+		const { note, noted, answer, shown, folded, seen, spent } = state;
+		if (!spent) {
+			this.#note.value = note;
+			this.#noted = noted ?? !String.isEmpty(note);
+		}
+		if (state.fits(this.#columns)) {
+			const choice = this.#choices.find((choice) => choice.text === answer);
+			if (choice !== void 0) this.#choose(choice);
+			if (shown.length > 0) this.#picks = new Set(shown);
+			this.#folded = folded;
+		}
+		this.#seen = seen;
+		this.#render();
+		this.dispatchEvent(new Event("pick"));
+	}
+	confirm(state) {
+		if (state.confirms(this.state)) this.#seen = state.seen;
+	}
+	settle() {
+		if (this.#seen === null || this.#chosen === null) return;
+		this.#lock(true);
+		if (this.#folded && !this.#noted) return;
+		this.#noted = false;
+		this.#fold(true);
+	}
+	reopen() {
+		this.#lock(false);
+		this.#seen = null;
+		this.#folded = false;
+		this.#show();
+		this.dispatchEvent(new Event("reopen"));
+	}
+	#lock(settled) {
+		this.#settled = settled;
+		const note = this.#note;
+		note.locked = settled;
+		for (const head of this.#heads) head.locked = settled;
+		this.#buttonReopen.hidden = !settled;
+		this.#buttonAnnotate.hidden = settled && note.blank;
+	}
+	#change(name) {
+		this.#touched = true;
+		this.#seen = null;
+		this.dispatchEvent(new Event(name));
+	}
+	#press(settings, choice) {
+		if (this.#settled) return;
+		const chosen = this.#chosen !== choice;
+		this.#choose(chosen ? choice : null);
+		if (chosen) this.#close(settings);
+	}
+	#write(note) {
+		if (note.meant && !note.blank) return this.#choose(note);
+		if (this.#chosen !== note) return this.#change("input");
+		this.#choose(null);
+		note.expect();
+	}
+	#finish(settings, note) {
+		if (!this.#settled && this.#chosen === note) this.#close(settings);
+	}
+	#close({ fold }) {
+		if (fold === Power.on) this.#fold(true);
+	}
+	#choose(choice) {
+		this.#chosen = choice;
+		for (const other of this.#choices) other.chosen = other === choice;
+		this.#spanPicked.replaceChildren(...choice === null ? [] : Markup.answer(choice.name, choice.title));
+		this.#change("answer");
+	}
+	#fold(folded) {
+		const note = this.#note;
+		this.#folded = folded;
+		if (folded && (note.blank || note === this.#chosen)) this.#noted = false;
+		this.#show();
+	}
+	#annotate() {
+		const noted = !this.#noted;
+		this.#noted = noted;
+		this.#show();
+		if (noted) this.#note.focus();
+	}
+	#click(letter) {
+		this.#toggle(letter);
+		if (this.#folded) return;
+		const cell = this.#rows.at(0)?.cells.find((cell) => cell.letter === letter);
+		if (cell !== void 0) Markup.reveal(cell.element, "start");
+	}
+	#toggle(letter) {
+		if (this.#folded) {
+			this.#picks = /* @__PURE__ */ new Set([letter]);
+			return this.#fold(false);
+		}
+		const picks = this.#picks;
+		if (picks.size === 1 && picks.has(letter)) return this.#fold(true);
+		picks.toggle(letter);
+		this.#show();
+	}
+	#show() {
+		Markup.hold(this.#spanProblem, this.#render.bind(this));
+		this.dispatchEvent(new Event("pick"));
+	}
+	#render() {
+		const { element, shown } = this;
+		const folded = this.#folded;
+		const noted = this.#noted;
+		element.toggleAttribute("data-noted", noted);
+		element.style.setProperty("--shown", String(this.#picks.size));
+		this.#buttonFold.ariaExpanded = String(!folded);
+		this.#buttonAnnotate.ariaPressed = String(noted);
+		for (const [letter, buttonSwitch] of this.#switches) buttonSwitch.ariaPressed = String(shown.includes(letter));
+		this.#divHeads.hidden = folded;
+		this.#divRows.hidden = folded;
+		const [base] = shown;
+		if (base !== void 0) this.#compare(shown, base);
+	}
+	paint(monaco, { content }) {
+		const { shown } = this;
+		for (const row of this.#rows) row.paint(monaco, content, shown);
+	}
+	#compare(shown, base) {
+		const cells = this.#rows.flatMap((row) => row.cells);
+		for (const { letter, element } of [...this.#heads, ...cells]) {
+			element.classList.toggle("base", letter === base);
+			element.classList.toggle("off", !shown.includes(letter));
+		}
+		for (const cell of cells) cell.compare(base);
 	}
 };
 // cards/view/deck-view.ts
@@ -5678,15 +6275,16 @@ var DeckView = class extends EventTarget {
 	#topics;
 	#decisions;
 	#rounds = /* @__PURE__ */ new Map();
-	constructor({ topics, solved }) {
+	constructor(main, { topics, solved }, settings) {
 		super();
 		const sections = /* @__PURE__ */ new Map();
-		for (const { name, cards } of topics) sections.set(new TopicView(name), cards.map((card) => new CardView(card)));
+		for (const { name, cards } of topics) sections.set(new TopicView(name), cards.map((card) => new CardView(card, settings)));
 		const cards = Array.from(sections.values()).flat();
 		for (const card of cards) card.addEventListener("reopen", (event) => this.#reopen(card));
 		this.#cards = cards;
 		this.#topics = sections;
 		this.#decisions = solved.map((decision) => new DecisionView(decision));
+		this.addEventListener("arrange", (event) => main.append(...this.sections.map((section) => section.element).filter((element) => !element.isConnected)));
 		this.#arrange();
 	}
 	#arrange() {
@@ -5719,11 +6317,10 @@ var DeckView = class extends EventTarget {
 	}
 	settle() {
 		for (const card of this.#cards) card.settle();
-		const { solved } = this;
-		const times = new Set(solved.map((entry) => entry.seen).filter((seen) => seen !== null));
-		const rounds = Array.from(times).toSorted((time, time2) => time - time2);
-		if (solved.some((entry) => entry.seen === null)) rounds.unshift(null);
-		this.#rounds = new Map(rounds.map((seen, index) => [seen, new RoundView(index + 1)]));
+		const times = Array.from(new Set(this.solved.map((entry) => entry.seen))).sort((seen, seen2) => (seen ?? -1e400) - (seen2 ?? -1e400));
+		const rounds = /* @__PURE__ */ new Map();
+		for (const seen of times) rounds.set(seen, new RoundView(rounds.size + 1));
+		this.#rounds = rounds;
 		this.#arrange();
 	}
 	static report(main, mistakes) {
@@ -5736,78 +6333,22 @@ var DeckView = class extends EventTarget {
 		main.prepend(asideCheck);
 	}
 };
-// cards/view/copy-button.ts
-var CopyButton = class CopyButton extends EventTarget {
-	static #done = "Copied";
-	static #refused = "Try again";
-	static #flash = 1500;
-	#button;
-	constructor(button, deck) {
-		super();
-		this.#button = button;
-		button.addEventListener("click", (event) => void this.#copy(deck));
-		this.addEventListener("refresh", (event) => this.#count(deck));
-		for (const card of deck.cards) {
-			card.addEventListener("answer", (event) => this.refresh());
-			card.addEventListener("input", (event) => this.refresh());
-		}
-		this.refresh();
-	}
-	#count({ open, lines }) {
-		const button = this.#button;
-		const { length } = lines;
-		button.hidden = open.length === 0;
-		button.disabled = length === 0;
-		this.#tell(`Copy ${length} of ${open.length}`);
-	}
-	refresh() {
-		this.dispatchEvent(new Event("refresh"));
-	}
-	#tell(word) {
-		this.#button.getElement(HTMLSpanElement, "span.icon + span").textContent = word;
-	}
-	static async #write(text) {
-		try {
-			await navigator.clipboard.writeText(text);
-			return true;
-		} catch {
-			return false;
-		}
-	}
-	async #copy(deck) {
-		const button = this.#button;
-		const written = await CopyButton.#write(deck.lines.join("\n"));
-		this.#tell(written ? CopyButton.#done : CopyButton.#refused);
-		for (const animation of button.getAnimations()) animation.cancel();
-		button.animate([
-			{ filter: "brightness(1.5)" },
-			{
-				filter: "none",
-				offset: .25
-			},
-			{ filter: "none" }
-		], CopyButton.#flash).addEventListener("finish", (event) => this.refresh());
-	}
-};
 // cards/view/hint-view.ts
 var HintView = class {
-	#element;
 	constructor(element, settings) {
-		this.#element = element;
-		element.addEventListener("interest", (event) => this.#fill(event.source));
+		element.addEventListener("interest", (event) => this.#fill(element, event.source));
 		document.addEventListener("click", (event) => element.hidePopover());
-		settings.addEventListener("change", (event) => this.#connect(settings));
-		this.#connect(settings);
+		settings.addEventListener("change", (event) => this.#connect(element, settings));
+		this.#connect(element, settings);
 	}
 	static get supported() {
 		return "interestForElement" in HTMLButtonElement.prototype;
 	}
-	#fill(source) {
-		if (source instanceof HTMLElement) this.#element.textContent = source.dataset["hint"] ?? String.empty;
+	#fill(element, source) {
+		if (source instanceof HTMLElement) element.textContent = source.dataset["hint"] ?? String.empty;
 	}
-	#connect({ settings }) {
-		const { id } = this.#element;
-		for (const button of document.querySelectorAll("button[data-hint]")) if (settings.describe === Visibility.hover) button.setAttribute("interestfor", id);
+	#connect({ id }, { content }) {
+		for (const button of document.getElements(HTMLButtonElement, "button[data-hint]")) if (content.describe === Visibility.hover) button.setAttribute("interestfor", id);
 		else button.removeAttribute("interestfor");
 	}
 };
@@ -5815,14 +6356,16 @@ var HintView = class {
 var Rail = class Rail {
 	static #reach = .4;
 	static #slack = 1.5;
-	#divLinks;
 	#links = /* @__PURE__ */ new Map();
 	#visible = /* @__PURE__ */ new Set();
 	#observer = null;
-	constructor(divLinks) {
-		this.#divLinks = divLinks;
+	constructor(divLinks, deck, settings) {
+		deck.addEventListener("arrange", (event) => this.#fill(divLinks, deck));
+		matchMedia("(orientation: portrait)").addEventListener("change", (event) => this.#watch());
+		settings.addEventListener("change", (event) => this.#watch());
+		this.#fill(divLinks, deck);
 	}
-	fill(sections) {
+	#fill(divLinks, { sections }) {
 		const previous = this.#links;
 		const links = /* @__PURE__ */ new Map();
 		const items = [];
@@ -5832,39 +6375,40 @@ var Rail = class Rail {
 			const divItems = Markup.create("div", "items", null);
 			for (const entry of entries) {
 				const { element } = entry;
-				const link = previous.get(element) ?? Rail.#link(entry);
-				links.set(element, link);
-				divItems.append(link);
+				const aLink = previous.get(element) ?? Rail.#link(entry);
+				links.set(element, aLink);
+				divItems.append(aLink);
 			}
 			rail.querySelector(".items")?.remove();
 			rail.append(divItems);
 			items.push(rail);
 		}
-		this.#divLinks.replaceChildren(...items);
+		divLinks.replaceChildren(...items);
 		this.#links = links;
+		this.#watch();
 	}
 	static #link(entry) {
 		const { element } = entry;
-		const link = Markup.create("a", null, null);
-		link.href = `#${element.id}`;
-		Rail.#mark(link, entry);
-		entry.addEventListener("answer", (event) => Rail.#mark(link, entry));
-		return link;
+		const aLink = Markup.create("a", null, null);
+		aLink.href = `#${element.id}`;
+		Rail.#mark(aLink, entry);
+		entry.addEventListener("answer", (event) => Rail.#mark(aLink, entry));
+		return aLink;
 	}
-	static #mark(link, { number, letter }) {
-		link.toggleAttribute("data-answered", letter !== null);
-		link.replaceChildren(Markup.create("span", "bullet icon in-line", null), `${number}.`, Markup.create("span", "letter", letter));
+	static #mark(aLink, { number, letter }) {
+		aLink.toggleAttribute("data-answered", letter !== null);
+		aLink.replaceChildren(Markup.create("span", "bullet icon in-line", null), `${number}.`, Markup.create("span", "letter", letter));
 	}
 	static #pixels(element, name) {
 		return parseFloat(getComputedStyle(element).getPropertyValue(name));
 	}
-	watch() {
+	#watch() {
 		const { body, documentElement } = document;
-		const head = document.querySelector(".head");
-		if (head === null) return;
+		const headerCard = document.querySelector(".head");
+		if (headerCard === null) return;
 		this.#observer?.disconnect();
 		this.#visible.clear();
-		const rootMargin = `-${Math.round(Rail.#slack * Rail.#pixels(body, "line-height") + Rail.#pixels(head, "padding-top") + Rail.#pixels(documentElement, "scroll-padding-top"))}px 0px -${100 * (1 - Rail.#reach)}% 0px`;
+		const rootMargin = `-${Math.round(Rail.#slack * Rail.#pixels(body, "line-height") + Rail.#pixels(headerCard, "padding-top") + Rail.#pixels(documentElement, "scroll-padding-top"))}px 0px -${100 * (1 - Rail.#reach)}% 0px`;
 		const observer = new IntersectionObserver(this.#update.bind(this), {
 			root: document,
 			rootMargin
@@ -5875,16 +6419,12 @@ var Rail = class Rail {
 	#update(entries) {
 		const visible = this.#visible;
 		const links = this.#links;
-		for (const { target, isIntersecting } of entries) if (isIntersecting) visible.add(target);
-		else visible.delete(target);
+		for (const { target, isIntersecting } of entries) visible.toggle(target, isIntersecting);
 		const current = links.keys().find((element) => visible.has(element));
-		for (const [element, link] of links) {
+		for (const [element, aLink] of links) {
 			const active = element === current;
-			link.ariaCurrent = String(active);
-			if (active) link.scrollIntoView({
-				block: "nearest",
-				container: "nearest"
-			});
+			aLink.ariaCurrent = String(active);
+			if (active) Markup.reveal(aLink, "nearest");
 		}
 	}
 };
@@ -5905,235 +6445,49 @@ var ReopenDialog = class {
 };
 // cards/view/settings-form.ts
 var SettingsForm = class {
-	#form;
+	#selectLook;
+	#selectDescribe;
+	#inputWrap;
+	#inputFold;
 	constructor(form, service) {
-		this.#form = form;
-		if (!HintView.supported) form.getElement(HTMLOptionElement, `option[value="${Visibility.hover}"]`).remove();
-		this.#fill(service.values);
-		form.addEventListener("change", (event) => service.save(this.#read(event.target)));
-		service.addEventListener("change", (event) => this.#fill(service.values));
-		document.addEventListener("keydown", (event) => this.#press(event, service));
+		const { content } = service;
+		const selectLook = this.#selectLook = form.getElement(HTMLSelectElement, "select[name=\"look\"]");
+		const selectDescribe = this.#selectDescribe = form.getElement(HTMLSelectElement, "select[name=\"describe\"]");
+		const inputWrap = this.#inputWrap = form.getElement(HTMLInputElement, "input[name=\"wrap\"]");
+		const inputFold = this.#inputFold = form.getElement(HTMLInputElement, "input[name=\"fold\"]");
+		if (!HintView.supported) selectDescribe.getElement(HTMLOptionElement, `option[value="${Visibility.hover}"]`).remove();
+		this.#fill(content);
+		selectLook.addEventListener("change", (event) => content.look = Enum.Of(Look).import(selectLook.value, "look"));
+		selectDescribe.addEventListener("change", (event) => content.describe = Enum.Of(Visibility).import(selectDescribe.value, "describe"));
+		inputWrap.addEventListener("change", (event) => content.wrap = inputWrap.checked ? Power.on : Power.off);
+		inputFold.addEventListener("change", (event) => content.fold = inputFold.checked ? Power.on : Power.off);
+		form.addEventListener("change", (event) => service.save());
+		service.addEventListener("change", (event) => this.#fill(content));
+		document.addEventListener("keydown", (event) => this.#press(event), { capture: true });
 	}
-	#press(event, service) {
-		if (!event.altKey || event.code !== "KeyZ") return;
+	#press(event) {
+		if (!event.altKey || event.ctrlKey || event.code !== "KeyZ") return;
 		event.preventDefault();
-		const wrap = service.settings.wrap === Power.on ? Power.off : Power.on;
-		service.save({ wrap });
+		this.#inputWrap.click();
 	}
-	#read(control) {
-		if (control instanceof HTMLSelectElement) return { [control.name]: control.value };
-		if (control instanceof HTMLInputElement) return { [control.name]: control.checked ? Power.on : Power.off };
-		return {};
-	}
-	#fill(values) {
-		if (!HintView.supported && values.describe === Visibility.hover) values.describe = Visibility.show;
-		const { elements } = this.#form;
-		for (const [name, value] of Object.entries(values)) {
-			const control = elements.namedItem(name);
-			if (control instanceof HTMLSelectElement) control.value = value;
-			if (control instanceof HTMLInputElement) control.checked = value === Power.on;
-		}
-		Object.assign(document.documentElement.dataset, values);
-	}
-};
-// cards/view/strip.ts
-var Pane = class Pane {
-	static #digits = 3;
-	#letter;
-	#text;
-	#editor;
-	#marks;
-	#zones = [];
-	constructor(monaco, { letter, text }, divEditor, language) {
-		const { fontSize, lineHeight } = getComputedStyle(divEditor);
-		divEditor.replaceChildren();
-		const editor = monaco.editor.create(divEditor, {
-			value: text,
-			language,
-			theme: MonacoLoader.theme,
-			readOnly: true,
-			domReadOnly: true,
-			minimap: { enabled: false },
-			scrollBeyondLastLine: false,
-			wordWrap: Pane.#wrapped ? "on" : "off",
-			fontSize: parseFloat(fontSize),
-			lineNumbersMinChars: Pane.#digits,
-			folding: false,
-			glyphMargin: false,
-			lineDecorationsWidth: parseFloat(lineHeight),
-			renderLineHighlight: "none",
-			overviewRulerLanes: 0,
-			overviewRulerBorder: false,
-			hideCursorInOverviewRuler: true,
-			contextmenu: false,
-			automaticLayout: true,
-			scrollbar: {
-				vertical: "hidden",
-				horizontal: "auto",
-				alwaysConsumeMouseWheel: false
-			}
+	#fill({ look, describe, wrap, fold }) {
+		if (!HintView.supported && describe === Visibility.hover) describe = Visibility.show;
+		this.#selectLook.value = look;
+		this.#selectDescribe.value = describe;
+		this.#inputWrap.checked = wrap === Power.on;
+		this.#inputFold.checked = fold === Power.on;
+		Object.assign(document.documentElement.dataset, {
+			look,
+			describe,
+			fold,
+			wrap
 		});
-		this.#letter = letter;
-		this.#text = text;
-		this.#editor = editor;
-		this.#marks = editor.createDecorationsCollection();
-		editor.onDidContentSizeChange((event) => this.#resize(divEditor));
-		this.#resize(divEditor);
-	}
-	static get #wrapped() {
-		return document.documentElement.dataset["wrap"] === "on";
-	}
-	#resize(divEditor) {
-		divEditor.style.setProperty("--size-content", `${this.#editor.getContentHeight()}px`);
-	}
-	get letter() {
-		return this.#letter;
-	}
-	get text() {
-		return this.#text;
-	}
-	get editor() {
-		return this.#editor;
-	}
-	get wrapped() {
-		return Pane.#wrapped;
-	}
-	get #tab() {
-		return this.#editor.getModel()?.getOptions().tabSize ?? 0;
-	}
-	get columns() {
-		const tab = " ".repeat(this.#tab);
-		return Math.max(...this.#text.split(/\r?\n/).map((line) => line.replaceAll("	", tab).length));
-	}
-	widen(widest) {
-		this.#editor.updateOptions({ scrollBeyondLastColumn: this.#tab + widest - this.columns });
-	}
-	wrap() {
-		this.#editor.updateOptions({ wordWrap: Pane.#wrapped ? "on" : "off" });
-	}
-	mark(marks) {
-		this.#marks.set(marks);
-	}
-	clear() {
-		const zones = this.#zones.splice(0);
-		this.#editor.changeViewZones((accessor) => {
-			for (const zone of zones) accessor.removeZone(zone);
-		});
-	}
-	fill(line, lines) {
-		this.#editor.changeViewZones((accessor) => this.#zones.push(accessor.addZone({
-			afterLineNumber: line,
-			heightInLines: lines,
-			domNode: Markup.create("div", "diagonal-fill", null)
-		})));
-	}
-};
-var Side = class {
-	#pane;
-	#changes;
-	constructor(pane, changes) {
-		this.#pane = pane;
-		this.#changes = changes;
-	}
-	get changes() {
-		return this.#changes;
-	}
-	lines(start, end) {
-		return this.#changes.filter((change) => change.start >= start && change.end <= end).reduce((sum, change) => sum + change.growth, end - start);
-	}
-	fill(start, end, target) {
-		const lines = this.lines(start, end);
-		if (lines >= target) return;
-		const last = this.#changes.filter((change) => change.end <= end).reduce((sum, change) => sum + change.growth, end - 1);
-		this.#pane.fill(last, target - lines);
-	}
-	mark(monaco) {
-		this.#pane.mark(this.#changes.flatMap((change) => Array.from(change.added(monaco))));
-	}
-};
-var Strip = class Strip {
-	#language;
-	#panes;
-	#cache = /* @__PURE__ */ new Map();
-	#turn = 0;
-	constructor(monaco, { language, cells }) {
-		const panes = [];
-		for (const cell of cells) {
-			const { editor } = cell;
-			if (editor !== null) panes.push(new Pane(monaco, cell, editor, language));
-		}
-		this.#language = language;
-		this.#panes = panes;
-		this.#link();
-	}
-	#link() {
-		const panes = this.#panes;
-		let offset = 0;
-		let busy = false;
-		const follow = () => {
-			busy = true;
-			for (const { editor } of panes) editor.setScrollLeft(offset);
-			busy = false;
-		};
-		const widest = Math.max(...panes.map((pane) => pane.columns));
-		for (const pane of panes) {
-			const { editor } = pane;
-			pane.widen(widest);
-			editor.onDidScrollChange((event) => {
-				if (busy || !event.scrollLeftChanged || !editor.getContainerDomNode().checkVisibility()) return;
-				offset = event.scrollLeft;
-				follow();
-			});
-			editor.onDidLayoutChange((event) => follow());
-		}
-	}
-	#compare(comparer, base, pane) {
-		const cache = this.#cache;
-		const key = `${base.letter} ${pane.letter}`;
-		const found = cache.get(key) ?? comparer.compare(base.text, pane.text, this.#language);
-		cache.set(key, found);
-		return found;
-	}
-	wrap() {
-		for (const pane of this.#panes) pane.wrap();
-	}
-	async paint(monaco, comparer, shown) {
-		const turn = ++this.#turn;
-		const panes = this.#panes;
-		const [base, ...others] = panes.filter((pane) => shown.includes(pane.letter));
-		if (base === void 0) return;
-		const sides = await Promise.all(others.map(async (pane) => new Side(pane, await this.#compare(comparer, base, pane))));
-		if (turn !== this.#turn) return;
-		const removed = sides.flatMap((side) => side.changes.flatMap((change) => Array.from(change.removed(monaco))));
-		base.mark(Array.from(new Map(removed.map((mark) => [`${mark.range} ${mark.options.className}`, mark])).values()));
-		for (const side of sides) side.mark(monaco);
-		for (const pane of panes) pane.clear();
-		if (!base.wrapped) Strip.#align([new Side(base, []), ...sides]);
-	}
-	static #align(sides) {
-		for (const [start, end] of Strip.#regions(sides)) {
-			const target = Math.max(...sides.map((side) => side.lines(start, end)));
-			for (const side of sides) side.fill(start, end, target);
-		}
-	}
-	static *#regions(sides) {
-		const changes = sides.flatMap((side) => side.changes).sort((change, change2) => change.start - change2.start);
-		const [first] = changes;
-		if (first === void 0) return;
-		let { start, end } = first;
-		for (const change of changes) {
-			if (change.start > end) {
-				yield [start, end];
-				({start, end} = change);
-			}
-			end = Math.max(end, change.end);
-		}
-		yield [start, end];
 	}
 };
 // cards/controllers/cards-controller.ts
 var { head, body } = document;
-var CardsController = class extends Controller {
+await class CardsController extends Controller {
+	static #patience = 2e3;
 	#read(main) {
 		try {
 			return Deck.parse(body.getElement(HTMLScriptElement, "script#cards").text);
@@ -6141,11 +6495,6 @@ var CardsController = class extends Controller {
 			DeckView.report(main, [`cards JSON: ${Error.from(reason).message}`]);
 			return null;
 		}
-	}
-	#watch(rail, settings) {
-		rail.watch();
-		matchMedia("(orientation: portrait)").addEventListener("change", (event) => rail.watch());
-		settings.addEventListener("change", (event) => rail.watch());
 	}
 	async #share(settings) {
 		const { content } = head.getElement(HTMLMetaElement, "meta[name=\"settings-artifact\"]");
@@ -6161,24 +6510,21 @@ var CardsController = class extends Controller {
 		memory.addEventListener("change", (event) => divUnsaved.hidden = memory.saved);
 		await memory.connect(deck.cards);
 		deck.settle();
-		delete body.dataset["waiting"];
+		body.removeAttribute("data-waiting");
 	}
-	async #paint(deck, settings) {
-		const { cards } = deck;
-		const rows = cards.flatMap((card) => card.rows.filter((row) => row.cells.some((cell) => cell.editor !== null)));
-		if (rows.length === 0) return;
-		const theme = JSON.parse(body.getElement(HTMLScriptElement, "script#theme").text);
-		const monaco = await MonacoLoader.load(theme, new Set(rows.map((row) => row.language)));
-		const comparer = new Comparer(monaco);
-		for (const card of cards) for (const row of card.rows) {
-			if (!rows.includes(row)) continue;
-			const strip = new Strip(monaco, row);
-			card.addEventListener("pick", (event) => void strip.paint(monaco, comparer, card.shown));
-			settings.addEventListener("change", (event) => {
-				strip.wrap();
-				strip.paint(monaco, comparer, card.shown);
-			});
-			await strip.paint(monaco, comparer, card.shown);
+	async #prepare({ languages }, remembered) {
+		if (languages.size === 0) return null;
+		const theme = Theme.parse(body.getElement(HTMLScriptElement, "script#theme").text);
+		const [monaco] = await Promise.all([MonacoService.load(theme, languages), Promise.race([remembered, Promise.asTimeout(CardsController.#patience)])]);
+		return monaco;
+	}
+	async #paint({ cards }, settings, monaco) {
+		for (const card of cards) {
+			card.addEventListener("pick", (event) => card.paint(monaco, settings));
+			settings.addEventListener("change", (event) => card.paint(monaco, settings));
+			if (card.shown.length === 0) continue;
+			card.paint(monaco, settings);
+			await Promise.asTimeout(0);
 		}
 	}
 	async run() {
@@ -6187,32 +6533,25 @@ var CardsController = class extends Controller {
 		new SettingsForm(body.getElement(HTMLFormElement, "form[name=\"settings\"]"), settings);
 		const deck = this.#read(main);
 		if (deck === null) return;
-		const view = new DeckView(deck);
-		main.append(...view.sections.map((section) => section.element));
+		const view = new DeckView(main, deck, settings);
 		DeckView.report(main, Array.from(deck.mistakes()));
 		if (HintView.supported) new HintView(body.getElement(HTMLElement, "p#hint"), settings);
 		new ReopenDialog(body.getElement(HTMLDialogElement, "dialog#reopen"), view.cards);
-		const copy = new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
-		const rail = new Rail(body.getElement(HTMLElement, "nav.rail div.links"));
-		rail.fill(view.sections);
-		this.#watch(rail, settings);
-		view.addEventListener("arrange", (event) => {
-			main.append(...view.sections.map((section) => section.element).filter((element) => !element.isConnected));
-			rail.fill(view.sections);
-			rail.watch();
-			copy.refresh();
-		});
-		await Promise.all([
-			this.#share(settings),
-			this.#remember(view),
-			this.#paint(view, settings)
-		]);
+		new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
+		new Rail(body.getElement(HTMLElement, "nav.rail div.links"), view, settings);
+		const remembered = this.#remember(view);
+		const shared = this.#share(settings);
+		const monaco = await this.#prepare(deck, remembered);
+		if (monaco !== null) {
+			DeckView.report(main, monaco.mistakes);
+			await this.#paint(view, settings, monaco);
+		}
+		await Promise.all([shared, remembered]);
 	}
 	async catch(error) {
 		console.error(error);
 	}
-};
-await CardsController.launch();</script>
+}.launch();</script>
   <style rel="stylesheet" crossorigin>/* Main */
 * {
 	margin: 0;
@@ -6932,11 +7271,7 @@ pre {
 		background-color: var(--color-highlight);
 	}
 }
-/* Framework: this page is read and copied, so its text stays selectable and its scrolling exact */
 * {
-	-moz-user-select: auto;
-	-webkit-user-select: auto;
-	user-select: auto;
 	text-overflow: clip;
 	scroll-behavior: auto;
 }
@@ -6956,20 +7291,12 @@ dialog {
 	max-width: calc(100vw - 2 * var(--size-large-gap));
 }
 
-dialog > form {
-	padding: var(--size-large-gap);
-}
-
 dialog#reopen footer {
 	justify-content: end;
 }
 
 form > .section {
 	padding-top: var(--size-large-gap);
-}
-
-section.option > select.value {
-	place-self: center stretch;
 }
 
 /* Page: a look changes only the tokens of :root; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
@@ -6983,6 +7310,7 @@ section.option > select.value {
 	--size-hairline: 1px;
 	--size-code: 12px;
 	--size-code-line: 16px;
+	--size-diagram: 9px;
 	--size-bar: 0px;
 	scroll-padding-top: var(--size-bar);
 	scrollbar-color: var(--color-light-negative) transparent;
@@ -6992,7 +7320,7 @@ section.option > select.value {
 	--padding-block: var(--size-large-gap);
 	--padding-inline: 0;
 	--padding-rail: 0px;
-	--gap-card: 0;
+	--gap-card: 0px;
 	--border-row: 0;
 	--gap-row: var(--size-gap);
 	--time-waiting: 2s;
@@ -7023,12 +7351,17 @@ body {
 
 main,
 .group {
-	min-width: 0;
 	display: grid;
 	gap: var(--gap-card);
 }
 
+.group,
+.card {
+	min-width: 0;
+}
+
 main {
+	margin-top: calc(var(--gap-card) - var(--size-large-gap));
 	padding-bottom: calc(100vh - 3 * var(--size-large-gap));
 }
 
@@ -7042,68 +7375,49 @@ main {
 .side,
 .rail {
 	display: flex;
-	flex-direction: column;
 }
 
 .rail {
 	gap: var(--size-gap);
 	min-height: 0;
 	padding: var(--padding-rail);
+}
+
+.rail,
+.card {
 	border-radius: var(--size-radius);
 	background-color: var(--color-main);
 }
 
 .rail .links,
-.part[open]::details-content,
 div.part {
 	display: grid;
 	gap: var(--size-gap);
 }
 
-.part[open]::details-content {
-	padding-top: var(--size-gap);
-}
-
 .rail .links {
-	min-height: 0;
 	overflow-y: auto;
 	scrollbar-width: thin;
-	scrollbar-color: var(--color-light-negative) transparent;
 }
 
-.rail .topic {
-	width: 100%;
-}
-
-.rail .topic,
 .rail .items {
 	display: flex;
-	flex-wrap: wrap;
 	gap: var(--size-small-gap) var(--size-gap);
 }
 
 .rail a {
 	display: flex;
 	gap: var(--size-small-gap);
-	font-variant-numeric: tabular-nums;
 }
 
-.rail a:any-link:not([aria-current="true"]) {
+.rail a:not([aria-current="true"]) {
 	color: inherit;
-}
-
-.rail a[aria-current="true"] {
-	font-weight: 600;
-}
-
-.gear {
-	align-self: start;
-	line-height: 0;
 }
 
 .gear > .icon {
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M495.9%20166.6c3.2%208.7%20.5%2018.4-6.4%2024.6l-43.3%2039.4c1.1%208.3%201.7%2016.8%201.7%2025.4s-.6%2017.1-1.7%2025.4l43.3%2039.4c6.9%206.2%209.6%2015.9%206.4%2024.6c-4.4%2011.9-9.7%2023.3-15.8%2034.3l-4.7%208.1c-6.6%2011-14%2021.4-22.1%2031.2c-5.9%207.2-15.7%209.6-24.5%206.8l-55.7-17.7c-13.4%2010.3-28.2%2018.9-44%2025.4l-12.5%2057.1c-2%209.1-9%2016.3-18.2%2017.8c-13.8%202.3-28%203.5-42.5%203.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1%20425.9c-8.8%202.8-18.6%20.3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4%206.4-24.6l43.3-39.4C64.6%20273.1%2064%20264.6%2064%20256s.6-17.1%201.7-25.4L22.4%20191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9%209.7-23.3%2015.8-34.3l4.7-8.1c6.6-11%2014-21.4%2022.1-31.2c5.9-7.2%2015.7-9.6%2024.5-6.8l55.7%2017.7c13.4-10.3%2028.2-18.9%2044-25.4l12.5-57.1c2-9.1%209-16.3%2018.2-17.8C227.3%201.2%20241.5%200%20256%200s28.7%201.2%2042.5%203.5c9.2%201.5%2016.2%208.7%2018.2%2017.8l12.5%2057.1c15.8%206.5%2030.6%2015.1%2044%2025.4l55.7-17.7c8.8-2.8%2018.6-.3%2024.5%206.8c8.1%209.8%2015.5%2020.2%2022.1%2031.2l4.7%208.1c6.1%2011%2011.4%2022.4%2015.8%2034.3zM256%20336a80%2080%200%201%200%200-160%2080%2080%200%201%200%200%20160z'/%3e%3c/svg%3e");
 	display: block;
+	margin-inline: auto;
 	width: var(--size-gear);
 	height: var(--size-gear);
 }
@@ -7113,13 +7427,10 @@ div.part {
 	display: flex;
 	gap: var(--size-gap);
 	justify-content: center;
-	align-items: center;
-	white-space: nowrap;
 }
 
 .answer > .icon {
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M208%200L332.1%200c12.7%200%2024.9%205.1%2033.9%2014.1l67.9%2067.9c9%209%2014.1%2021.2%2014.1%2033.9L448%20336c0%2026.5-21.5%2048-48%2048l-192%200c-26.5%200-48-21.5-48-48l0-288c0-26.5%2021.5-48%2048-48zM48%20128l80%200%200%2064-64%200%200%20256%20192%200%200-32%2064%200%200%2048c0%2026.5-21.5%2048-48%2048L48%20512c-26.5%200-48-21.5-48-48L0%20176c0-26.5%2021.5-48%2048-48z'/%3e%3c/svg%3e");
-	inset-block-start: 0;
 }
 
 #unsaved {
@@ -7127,14 +7438,9 @@ div.part {
 }
 
 .card {
+	isolation: isolate;
 	padding: 0 var(--padding-inline) var(--padding-block);
 	border-bottom: var(--border-card);
-	border-radius: var(--size-radius);
-	background-color: var(--color-main);
-}
-
-:root:not([data-look="panel"]) main {
-	margin-top: calc(-1 * var(--padding-block));
 }
 
 .group:not(:has(~ .group:not([hidden], .solved))) > :last-child {
@@ -7162,9 +7468,11 @@ summary {
 	cursor: pointer;
 }
 
-summary::before {
+summary::before,
+button.fold::before {
 	content: "\eab4";
-	font: 1em/1 codicon;
+	font: var(--size-arrow)/1 codicon;
+	align-self: center;
 	transition: rotate var(--time-duration);
 }
 
@@ -7174,7 +7482,8 @@ summary::after {
 	border-top: var(--size-small-separator) solid var(--color-light-negative);
 }
 
-details:not([open]) > summary::before {
+details:not([open]) > summary::before,
+.fold[aria-expanded="false"]::before {
 	rotate: -90deg;
 }
 
@@ -7185,11 +7494,6 @@ details:not([open]) > summary::before {
 .solved::details-content {
 	display: grid;
 	gap: var(--gap-card);
-}
-
-.card {
-	min-width: 0;
-	isolation: isolate;
 }
 
 .card > .head {
@@ -7217,36 +7521,30 @@ details:not([open]) > summary::before {
 
 .top {
 	display: flex;
-	gap: var(--size-large-gap);
+	gap: var(--size-small-gap) var(--size-large-gap);
 	align-items: baseline;
 }
 
-.fold {
+.fold,
+.grid > .h {
 	display: grid;
-	flex: 1;
-	grid-template-columns: var(--size-arrow) auto minmax(0, 1fr);
 	gap: 0 var(--size-gap);
-	align-items: baseline;
 	text-align: left;
 	font-weight: normal;
 }
 
-button.fold::before {
-	content: "\eab4";
-	font: 1em/1 codicon;
-	align-self: center;
-	transition: rotate var(--time-duration);
-}
-
-.fold[aria-expanded="false"]::before {
-	rotate: -90deg;
+.fold {
+	flex: 1;
+	grid-template-columns: var(--size-arrow) auto minmax(0, 1fr);
+	align-items: baseline;
 }
 
 .fold > .num {
 	grid-column: 2;
+	min-width: var(--size-number);
 }
 
-.fold > :is(.about, .picked) {
+:is(.fold, .h) > :is(.about, .picked, .idea, .tag) {
 	grid-column: 3;
 }
 
@@ -7258,24 +7556,23 @@ button.fold::before {
 
 .num,
 .problem,
-.h > .title {
+.letter,
+.h > .title,
+.mark-live,
+.rail a[aria-current="true"] {
 	font-weight: 600;
 }
 
-.num {
-	min-width: var(--size-number);
+.num,
+.rail a,
+.v {
 	font-variant-numeric: tabular-nums;
 }
 
 .picked {
 	display: flex;
 	gap: var(--size-gap);
-	align-items: baseline;
 	padding-top: var(--size-small-gap);
-}
-
-.letter {
-	font-weight: 600;
 }
 
 .bullet {
@@ -7297,23 +7594,11 @@ button.fold::before {
 	padding-left: calc(var(--size-arrow) + var(--size-number) + 2 * var(--size-gap));
 }
 
-.choice {
-	display: flex;
-	gap: var(--size-gap);
-	align-items: baseline;
-}
-
 .note {
 	field-sizing: content;
-	padding: var(--size-gap);
-	border-radius: var(--size-gap);
 	font: inherit;
-	color: inherit;
-	background-color: var(--color-heavy-main);
-	resize: none;
 }
 
-/* A dark field says "write here" */
 .note:read-only {
 	background-color: transparent;
 }
@@ -7340,35 +7625,24 @@ button.fold::before {
 	gap: var(--size-small-gap);
 }
 
-.tools {
-	display: flex;
-	gap: var(--size-gap);
-}
-
-/* Answers stand before this line, actions after it */
 .actions {
 	padding-left: var(--size-gap);
 	border-left: var(--size-small-separator) solid var(--color-light-negative);
 }
 
-:is(.switch button, .annotate, .reopen) {
+:is(.switch, .actions) button {
 	padding-inline: var(--size-small-gap);
 }
 
-/* Grey is a switch that is off */
-:is(.switch button, .annotate) {
+.top [aria-pressed="false"] {
 	color: var(--color-light-negative);
 }
 
-:is(.switch button, .annotate)[aria-pressed="true"] {
-	color: inherit;
-}
-
-.switch button[data-recommended] {
+.switch [data-recommended] {
 	color: var(--color-highlight);
 }
 
-.switch button[data-recommended]:not([aria-pressed="true"]) {
+.switch [data-recommended][aria-pressed="false"] {
 	opacity: 0.5;
 }
 
@@ -7380,46 +7654,31 @@ button.fold::before {
 	row-gap: var(--gap-row);
 	overflow-x: auto;
 	scrollbar-width: thin;
-	scrollbar-color: var(--color-light-negative) transparent;
 	scroll-padding-inline-start: calc(var(--pinned) + var(--column));
 }
 
 .head > .grid {
 	overflow-x: hidden;
-	scrollbar-width: none;
 }
 
 .grid > * {
 	position: relative;
 	z-index: 0;
 	padding: var(--size-gap);
-	min-width: 0;
 	border-top: var(--border-row);
 }
 
-.grid > :is(.l, .corner) {
+.grid > .l {
 	padding-left: 0;
 }
 
 .grid > .h {
 	border-top: 0;
-	text-align: left;
-	display: grid;
 	grid-template-columns: auto auto minmax(0, 1fr);
-	gap: 0 var(--size-gap);
 	align-content: start;
-	align-items: baseline;
 }
 
-.h > :is(.idea, .tag) {
-	grid-column: 3;
-}
-
-.h[data-case] {
-	font-weight: normal;
-}
-
-.h[data-case]:is(:hover, :active) {
+.h:is(:hover, :active) {
 	opacity: 1;
 }
 
@@ -7431,16 +7690,12 @@ button.fold::before {
 	padding: 0;
 }
 
-.grid > .strip .editor {
-	border-left: var(--size-hairline) solid transparent;
-}
-
 .grid > .strip:not(.base) .editor {
 	border-left-color: #444;
 }
 
 .grid > .off {
-	display: none !important;
+	display: none;
 }
 
 .grid > :is(.l, .corner, .base) {
@@ -7464,19 +7719,24 @@ button.fold::before {
 	animation-range: 0 var(--size-large-gap);
 }
 
-.card > .grid {
-	isolation: isolate;
-}
-
 @media (orientation: landscape) {
 	/* The copy button sets the width of the rail, and longer texts wrap */
 	.rail > :not(.answer) {
 		contain: inline-size;
 	}
 
+	.side,
+	.rail,
 	.rail .items {
 		flex-direction: column;
-		flex-wrap: nowrap;
+	}
+
+	.gear {
+		align-self: start;
+	}
+
+	.part[open]::details-content {
+		padding-top: var(--size-gap);
 	}
 }
 
@@ -7498,12 +7758,13 @@ button.fold::before {
 	content: " · ";
 }
 
-:is([data-describe="hide"], [data-describe="hover"]) :is(.about, .idea, .reason, .detail, .say, .say > span) {
+:is([data-describe="hide"], [data-describe="hover"]) :is(.about, .idea, .reason, .detail, .say > span) {
 	display: none;
 }
 
-[data-describe="hover"] .say:has(.question) {
-	display: block;
+[data-describe="hide"] .say,
+.say:empty {
+	display: none;
 }
 
 /* A solved answer is read-only, and its description still opens */
@@ -7530,11 +7791,8 @@ button.fold::before {
 	position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --hint-inside;
 	inset: auto;
 	margin: var(--size-small-gap) 0;
-	width: fit-content;
 	max-width: var(--size-column);
 	border: var(--size-small-separator) solid var(--color-light-negative);
-	background-color: var(--color-heavy-main);
-	color: inherit;
 	white-space: pre-line;
 }
 
@@ -7547,7 +7805,6 @@ button.fold::before {
 /* A dashed frame is only ever a live example; the controls of any other result are a picture */
 .grid > .live {
 	outline: var(--size-small-separator) dashed var(--color-highlight);
-	outline-offset: calc(-2 * var(--size-small-separator));
 }
 
 .result:not(.live) :is(a, button, input, label, select, summary, textarea, [role="button"]) {
@@ -7557,55 +7814,38 @@ button.fold::before {
 .mark-live {
 	display: flex;
 	gap: var(--size-small-gap);
-	align-items: center;
-	font-weight: 600;
 }
 
 .mark-live > .icon {
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!%20Font%20Awesome%20Free%207.3.1%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202026%20Fonticons,%20Inc.%20--%3e%3cpath%20fill='currentColor'%20d='M128%2040c0-22.1%2017.9-40%2040-40s40%2017.9%2040%2040l0%20148.2c8.5-7.6%2019.7-12.2%2032-12.2%2020.6%200%2038.2%2013%2045%2031.2%208.8-9.3%2021.2-15.2%2035-15.2%2025.3%200%2046%2019.5%2047.9%2044.3%208.5-7.7%2019.8-12.3%2032.1-12.3%2026.5%200%2048%2021.5%2048%2048l0%20112c0%2070.7-57.3%20128-128%20128l-85.3%200c-5%200-9.9-.3-14.7-1-55.3-5.6-106.2-34-140-79L8%20336c-13.3-17.7-9.7-42.7%208-56s42.7-9.7%2056%208l56%2074.7%200-322.7zM240%20304c0-8.8-7.2-16-16-16s-16%207.2-16%2016l0%2096c0%208.8%207.2%2016%2016%2016s16-7.2%2016-16l0-96zm48-16c-8.8%200-16%207.2-16%2016l0%2096c0%208.8%207.2%2016%2016%2016s16-7.2%2016-16l0-96c0-8.8-7.2-16-16-16zm80%2016c0-8.8-7.2-16-16-16s-16%207.2-16%2016l0%2096c0%208.8%207.2%2016%2016%2016s16-7.2%2016-16l0-96z'/%3e%3c/svg%3e");
-	inset-block-start: 0;
 }
 
-.v {
-	font-variant-numeric: tabular-nums;
+.w {
+	--color-verdict: var(--color-success);
+	--word: "win";
 }
 
-.grid > .w {
-	background-color: color-mix(in srgb, var(--color-success) 20%, var(--color-main));
+.c {
+	--color-verdict: var(--color-error);
+	--word: "cost";
 }
 
-.grid > .c {
-	background-color: color-mix(in srgb, var(--color-error) 20%, var(--color-main));
+.grid > :is(.w, .c) {
+	background-color: color-mix(in srgb, var(--color-verdict) 20%, var(--color-main));
 }
 
-.w > .delta,
-.w > .say::before {
-	color: var(--color-success);
-}
-
-.c > .delta,
-.c > .say::before {
-	color: var(--color-error);
-}
-
-.say:empty {
-	display: none;
+:is(.w, .c) > .delta,
+:is(.w, .c) > .say::before {
+	color: var(--color-verdict);
 }
 
 .grid > :is(.w, .c):not(.v) > .say {
 	display: block;
-}
 
-.w:not(.v) > .say::before {
-	content: "win";
-}
-
-.c:not(.v) > .say::before {
-	content: "cost";
-}
-
-:is(.w, .c):not(.v) > .say:not(:empty)::before {
-	margin-right: var(--size-gap);
+	&::before {
+		content: var(--word);
+		margin-right: var(--size-gap);
+	}
 }
 
 .strip > .say {
@@ -7614,6 +7854,7 @@ button.fold::before {
 
 .editor {
 	box-sizing: content-box;
+	border-left: var(--size-hairline) solid transparent;
 	padding-block: var(--size-gap);
 	height: var(--size-content, auto);
 	min-height: var(--size-code-line);
@@ -7632,6 +7873,23 @@ button.fold::before {
 	white-space: pre-wrap;
 }
 
+/* Code is only read, so nothing in it may look like a place to type */
+.editor .cursors-layer {
+	display: none;
+}
+
+.editor .monaco-editor {
+	outline: none;
+}
+
+.editor .monaco-editor .line-numbers.active-line-number {
+	color: var(--vscode-editorLineNumber-foreground);
+}
+
+.editor .monaco-mouse-cursor-text {
+	cursor: default;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.card > .grid {
 		scroll-behavior: smooth;
@@ -7639,31 +7897,16 @@ button.fold::before {
 }
 
 @media (pointer: coarse) {
+	.rail a {
+		line-height: var(--size-standart);
+	}
+
 	.rail a,
-	.switch button,
-	.annotate,
-	.reopen,
+	:is(.switch, .actions) button,
 	.gear {
 		min-width: var(--size-standart);
 		min-height: var(--size-standart);
-		align-items: center;
 	}
-
-	.switch button,
-	.gear {
-		justify-content: center;
-	}
-}
-
-.comparer {
-	position: absolute;
-	left: -100vw;
-	top: 0;
-	width: 100vw;
-}
-
-.diff {
-	height: 100vh;
 }
 
 /* An embed loads only when it has a size, so this one keeps one pixel */
@@ -7682,7 +7925,7 @@ button.fold::before {
 }
 
 .check ul {
-	padding-left: 1.5em;
+	padding-left: var(--size-number);
 }
 
 /* Example cards */
@@ -7710,25 +7953,18 @@ button.fold::before {
 
 .flow {
 	display: block;
-	width: 100%;
 	max-width: calc(13 * var(--size-standart));
-	height: auto;
 }
 
-.flow rect {
+.flow :is(rect, path) {
 	fill: none;
 	stroke: var(--color-light-negative);
 }
 
 .flow text {
 	fill: var(--color-negative);
-	font-size: 9px;
+	font-size: var(--size-diagram);
 	text-anchor: middle;
-}
-
-.flow path {
-	fill: none;
-	stroke: var(--color-light-negative);
 }
 
 .flow .later {
@@ -7747,7 +7983,6 @@ button.fold::before {
 
 	.top {
 		flex-wrap: wrap;
-		gap: var(--size-small-gap) var(--size-large-gap);
 	}
 
 	.fold {
@@ -7758,7 +7993,6 @@ button.fold::before {
 		position: fixed;
 		left: var(--size-large-gap);
 		bottom: var(--size-large-gap);
-		z-index: 5;
 		padding: var(--size-gap);
 		border-radius: var(--size-gap);
 		background-color: var(--color-heavy-main);
@@ -7775,12 +8009,7 @@ button.fold::before {
 
 	.side,
 	.rail {
-		flex-direction: row;
 		align-items: center;
-	}
-
-	.gear {
-		align-self: center;
 	}
 
 	.rail {
@@ -7791,37 +8020,21 @@ button.fold::before {
 
 	.answer {
 		order: 1;
-		flex-shrink: 0;
 	}
 
 	.rail .links {
 		flex: 1;
-		display: flex;
-		align-items: center;
-		gap: var(--size-large-gap);
 		overflow: auto hidden;
 		scrollbar-width: none;
+		white-space: nowrap;
 	}
 
-	.rail .topic {
-		width: auto;
-	}
-
+	.rail .links,
 	div.part,
 	.part[open] {
 		display: flex;
 		align-items: center;
 		gap: var(--size-large-gap);
-	}
-
-	.part[open]::details-content {
-		padding-top: 0;
-	}
-
-	.rail .topic,
-	.rail .items {
-		flex-wrap: nowrap;
-		white-space: nowrap;
 	}
 
 	.grid {
@@ -7841,7 +8054,7 @@ button.fold::before {
 		width: fit-content;
 	}
 
-	.grid > *:not(.l) {
+	.grid > :not(.l) {
 		border-top: 0;
 	}
 
@@ -7863,14 +8076,14 @@ button.fold::before {
 	<div class="side">
 		<button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps long lines" aria-label="Settings"><span class="icon"></span></button>
 		<nav class="rail" aria-label="Cards">
-			<button class="answer rounded with-padding highlight-background" type="button"><span class="icon in-line"></span><span>Copy</span></button>
+			<button class="answer rounded with-padding highlight-background" type="button" disabled><span class="icon in-line"></span><span>Copy</span></button>
 			<div class="links"></div>
 			<div id="unsaved" role="status" hidden>Answers are not saved</div>
 		</nav>
 	</div>
 	<main>
 		<dialog id="settings" class="layer rounded" aria-labelledby="settings-title" closedby="any">
-			<form name="settings">
+			<form name="settings" class="with-padding large-padding">
 				<h3 id="settings-title">Settings</h3>
 				<h4 class="section description font-smaller-2">Page</h4>
 				<section class="option">
@@ -7911,7 +8124,7 @@ button.fold::before {
 				</form>
 			</div>
 		</dialog>
-		<p id="hint" class="rounded with-padding font-smaller-2" role="tooltip" popover="hint"></p>
+		<p id="hint" class="depth rounded with-padding font-smaller-2" role="tooltip" popover="hint"></p>
 		<div id="shared"></div>
 	</main>
 	<script type="application/json" id="cards">
@@ -7950,6 +8163,7 @@ button.fold::before {
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "Any kind of list", "detail": "users is an IEnumerable",
               "rank": [["now", "A", "D", "E", "F"], ["B", "C"]],
               "now": "Ada",
@@ -7962,6 +8176,7 @@ button.fold::before {
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "Older compiler", "detail": "C# 11",
               "rank": [["now", "A", "B", "C", "D", "E"], ["F"]],
               "now": "Build succeeded.",
@@ -7997,6 +8212,7 @@ button.fold::before {
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "After an edit", "detail": "download, total to 250, download",
               "rank": [["now", "A"], ["B"]],
               "now": "Total: 200\nTotal: 250",
@@ -8069,8 +8285,8 @@ button.fold::before {
               "B": [{ "old": "new string(title.ToLowerInvariant()\n    .Where(character => character < 128)\n    .ToArray());", "new": "string.Concat(title.ToLowerInvariant().Select(Letters.Transliterate));" }],
               "say": { "B": "Letters is a new 60-entry table." }
             },
-            { "kind": "output", "label": "Accented letters", "detail": "Crème brûlée!", "rank": [["A", "B"], ["now"]], "now": "crme-brle", "A": "creme-brulee", "B": "creme-brulee" },
-            { "kind": "output", "label": "German letters", "detail": "Straße 5", "rank": [["B"], ["now", "A"]], "now": "strae-5", "A": "strae-5", "B": "strasse-5" },
+            { "kind": "output", "language": "plaintext", "label": "Accented letters", "detail": "Crème brûlée!", "rank": [["A", "B"], ["now"]], "now": "crme-brle", "A": "creme-brulee", "B": "creme-brulee" },
+            { "kind": "output", "language": "plaintext", "label": "German letters", "detail": "Straße 5", "rank": [["B"], ["now", "A"]], "now": "strae-5", "A": "strae-5", "B": "strasse-5" },
             { "kind": "number", "label": "Lines to keep", "detail": "tables included", "better": "lower", "now": 4, "A": 4, "B": 62 }
           ]
         }
@@ -8092,6 +8308,7 @@ button.fold::before {
             {
               "kind": "code",
               "label": "Folders", "detail": "Billing/",
+              "language": "plaintext",
               "rank": [["now", "A", "B"]],
               "now": "Billing/\n  Controllers/InvoiceController.cs\n  Services/InvoiceService.cs\n  Repositories/InvoiceRepository.cs\n  Models/Invoice.cs",
               "A": "Billing/\n  Features/Invoices/\n    InvoiceEndpoint.cs\n    InvoiceHandler.cs\n    InvoiceRepository.cs\n    Invoice.cs",
@@ -8099,6 +8316,7 @@ button.fold::before {
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "Forbidden call", "detail": "controller calls the repository",
               "rank": [["B"], ["now", "A"]],
               "now": "Build succeeded.",
@@ -8146,6 +8364,7 @@ button.fold::before {
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "After a restart", "detail": "right after the response",
               "rank": [["now", "A"], ["B"]],
               "now": "user saved\nemail sent",

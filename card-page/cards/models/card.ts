@@ -2,7 +2,7 @@
 
 import "adaptive-extender/core";
 import { Field, Model, Nullable } from "adaptive-extender/core";
-import { Row } from "./row.js";
+import { Letter, Row, type RowScheme } from "./row.js";
 import { Wording } from "./wording.js";
 
 //#region Solution
@@ -30,8 +30,8 @@ export class Solution extends Model {
 	}
 
 	*mistakes(letter: string): Iterable<string> {
-		yield* Wording.mistakes(`${letter}: the title`, this.title, 2, 8);
-		yield* Wording.mistakes(`${letter}: the description`, this.idea, 6, 16);
+		yield* Wording.title.mistakes(`${letter}: the title`, this.title);
+		yield* Wording.description.mistakes(`${letter}: the description`, this.idea);
 	}
 }
 //#endregion
@@ -42,7 +42,7 @@ export interface CardScheme {
 	problem: string | null;
 	about: string | null;
 	solutions: Record<string, SolutionScheme>;
-	rows: object[];
+	rows: RowScheme[];
 }
 
 export class Card extends Model {
@@ -77,13 +77,14 @@ export class Card extends Model {
 
 	*#columnMistakes(): Iterable<string> {
 		const { letters, recommended } = this;
-		if (letters[0] !== "now" || letters.length < 2) yield `columns are ${letters.join(", ")}, expected now first, then A, B…`;
+		const [first, ...others] = letters;
+		if (first !== Letter.now || others.length === 0 || others.join() !== others.toSorted().join()) yield `columns are ${letters.join(", ")}, expected now first, then A, B…`;
 		if (recommended.length !== 1) yield `${recommended.length} recommended columns, expected 1`;
 	}
 
 	*#textMistakes(): Iterable<string> {
-		yield* Wording.mistakes("the question", this.problem, 5, 12);
-		yield* Wording.mistakes("its description", this.about, 6, 16);
+		yield* Wording.question.mistakes("the question", this.problem);
+		yield* Wording.description.mistakes("its description", this.about);
 		for (const [letter, solution] of this.solutions) yield* solution.mistakes(letter);
 	}
 
@@ -99,8 +100,8 @@ export class Card extends Model {
 		const { letters, rows, recommended } = this;
 		const best = recommended.at(0) ?? null;
 		for (const letter of letters) {
-			if (letter === "now") continue;
-			if (!rows.some(row => row.beats(letter, "now"))) yield `${letter} never beats Now: drop it, or add the row with its win`;
+			if (letter === Letter.now) continue;
+			if (!rows.some(row => row.beats(letter, Letter.now))) yield `${letter} never beats Now: drop it, or add the row with its win`;
 			if (best === null || letter === best) continue;
 			if (!rows.some(row => row.beats(best, letter))) yield `${letter} never loses to the recommended ${best}: add the row with its cost`;
 		}

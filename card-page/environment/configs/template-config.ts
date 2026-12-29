@@ -2,7 +2,7 @@
 
 import "adaptive-extender/node";
 import { type URI } from "adaptive-extender/node";
-import { type BuildEnvironmentOptions, type Rolldown, type UserConfig } from "vite";
+import { type BuildEnvironmentOptions, type OxcOptions, type Rolldown, type UserConfig } from "vite";
 import { ViteConfig } from "./vite-config.js";
 import { type VitePlugin } from "../plugins/vite-plugin.js";
 
@@ -29,7 +29,9 @@ export class TemplateConfig extends ViteConfig {
 	}
 
 	build(): UserConfig {
-		const { oxc, plugins } = super.build();
+		const { oxc: transform, plugins } = super.build();
+		// The page takes Monaco and Shiki from the CDN; without this an import of their types alone would bundle them.
+		const oxc: OxcOptions = { ...transform, typescript: { onlyRemoveTypeImports: false } };
 		const base: string = "./";
 		const publicDir: false = false;
 		const build: BuildEnvironmentOptions = this.#buildEnvironment();

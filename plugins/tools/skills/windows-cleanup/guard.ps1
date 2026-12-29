@@ -20,8 +20,13 @@ class Autostart {
 
 	static [string] Approval([string]$location) {
 		$root = $location.StartsWith('HKLM') -or $location -eq [Environment]::GetFolderPath('CommonStartup') ? 'HKLM:' : 'HKCU:'
-		$leaf = $location -like '*WOW6432Node*' ? 'Run32' : ($location -like '*\Run' ? 'Run' : 'StartupFolder')
-		return "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\$leaf"
+		return "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\$([Autostart]::Branch($location))"
+	}
+
+	hidden static [string] Branch([string]$location) {
+		if ($location -like '*WOW6432Node*') { return 'Run32' }
+		if ($location -like '*\Run') { return 'Run' }
+		return 'StartupFolder'
 	}
 
 	static [bool] IsApproved([string]$location, [string]$name) {

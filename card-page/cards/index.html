@@ -19,14 +19,14 @@
 	<div class="side">
 		<button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps long lines" aria-label="Settings"><span class="icon"></span></button>
 		<nav class="rail" aria-label="Cards">
-			<button class="answer rounded with-padding highlight-background" type="button"><span class="icon in-line"></span><span>Copy</span></button>
+			<button class="answer rounded with-padding highlight-background" type="button" disabled><span class="icon in-line"></span><span>Copy</span></button>
 			<div class="links"></div>
 			<div id="unsaved" role="status" hidden>Answers are not saved</div>
 		</nav>
 	</div>
 	<main>
 		<dialog id="settings" class="layer rounded" aria-labelledby="settings-title" closedby="any">
-			<form name="settings">
+			<form name="settings" class="with-padding large-padding">
 				<h3 id="settings-title">Settings</h3>
 				<h4 class="section description font-smaller-2">Page</h4>
 				<section class="option">
@@ -67,7 +67,7 @@
 				</form>
 			</div>
 		</dialog>
-		<p id="hint" class="rounded with-padding font-smaller-2" role="tooltip" popover="hint"></p>
+		<p id="hint" class="depth rounded with-padding font-smaller-2" role="tooltip" popover="hint"></p>
 		<div id="shared"></div>
 	</main>
 	<script type="application/json" id="cards">
@@ -106,6 +106,7 @@
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "Any kind of list", "detail": "users is an IEnumerable",
               "rank": [["now", "A", "D", "E", "F"], ["B", "C"]],
               "now": "Ada",
@@ -118,6 +119,7 @@
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "Older compiler", "detail": "C# 11",
               "rank": [["now", "A", "B", "C", "D", "E"], ["F"]],
               "now": "Build succeeded.",
@@ -153,6 +155,7 @@
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "After an edit", "detail": "download, total to 250, download",
               "rank": [["now", "A"], ["B"]],
               "now": "Total: 200\nTotal: 250",
@@ -225,8 +228,8 @@
               "B": [{ "old": "new string(title.ToLowerInvariant()\n    .Where(character => character < 128)\n    .ToArray());", "new": "string.Concat(title.ToLowerInvariant().Select(Letters.Transliterate));" }],
               "say": { "B": "Letters is a new 60-entry table." }
             },
-            { "kind": "output", "label": "Accented letters", "detail": "Crème brûlée!", "rank": [["A", "B"], ["now"]], "now": "crme-brle", "A": "creme-brulee", "B": "creme-brulee" },
-            { "kind": "output", "label": "German letters", "detail": "Straße 5", "rank": [["B"], ["now", "A"]], "now": "strae-5", "A": "strae-5", "B": "strasse-5" },
+            { "kind": "output", "language": "plaintext", "label": "Accented letters", "detail": "Crème brûlée!", "rank": [["A", "B"], ["now"]], "now": "crme-brle", "A": "creme-brulee", "B": "creme-brulee" },
+            { "kind": "output", "language": "plaintext", "label": "German letters", "detail": "Straße 5", "rank": [["B"], ["now", "A"]], "now": "strae-5", "A": "strae-5", "B": "strasse-5" },
             { "kind": "number", "label": "Lines to keep", "detail": "tables included", "better": "lower", "now": 4, "A": 4, "B": 62 }
           ]
         }
@@ -248,6 +251,7 @@
             {
               "kind": "code",
               "label": "Folders", "detail": "Billing/",
+              "language": "plaintext",
               "rank": [["now", "A", "B"]],
               "now": "Billing/\n  Controllers/InvoiceController.cs\n  Services/InvoiceService.cs\n  Repositories/InvoiceRepository.cs\n  Models/Invoice.cs",
               "A": "Billing/\n  Features/Invoices/\n    InvoiceEndpoint.cs\n    InvoiceHandler.cs\n    InvoiceRepository.cs\n    Invoice.cs",
@@ -255,6 +259,7 @@
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "Forbidden call", "detail": "controller calls the repository",
               "rank": [["B"], ["now", "A"]],
               "now": "Build succeeded.",
@@ -302,6 +307,7 @@
             },
             {
               "kind": "output",
+              "language": "plaintext",
               "label": "After a restart", "detail": "right after the response",
               "rank": [["now", "A"], ["B"]],
               "now": "user saved\nemail sent",

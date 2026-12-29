@@ -28,7 +28,7 @@ function Invoke-Main([string]$candidates, [string]$output) {
 		[pscustomobject]@{ kind = $kind; mb = [double]$_.Mb; newest = $_.Newest; references = [int]$_.Registry; folder = $_.Folder; pick = ($kind -in 'leftover', 'cache') -and $_.Newest -lt (Get-Date).AddMonths(-3).ToString('yyyy-MM-dd') }
 	}
 	$rows | ConvertTo-Json -Compress | Set-Content $output -Encoding utf8
-	$rows | Group-Object kind | Select-Object Name, Count, @{ n = 'GB'; e = { [math]::Round(($_.Group | Measure-Object mb -Sum).Sum / 1KB, 2) } }, @{ n = 'PickedGB'; e = { [math]::Round(($_.Group | Where-Object pick | Measure-Object mb -Sum).Sum / 1KB, 2) } }
+	$rows | Group-Object kind | Select-Object Name, Count, @{ Name = 'GB'; Expression = { [math]::Round(($_.Group | Measure-Object mb -Sum).Sum / 1KB, 2) } }, @{ Name = 'PickedGB'; Expression = { [math]::Round(($_.Group | Where-Object pick | Measure-Object mb -Sum).Sum / 1KB, 2) } }
 }
 
 Invoke-Main $candidates $output

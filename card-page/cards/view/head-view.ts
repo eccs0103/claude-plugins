@@ -1,7 +1,9 @@
 "use strict";
 
 import "adaptive-extender/web";
+import { Nullable } from "adaptive-extender/web";
 import { type Solution } from "../models/card.js";
+import { Letter } from "../models/row.js";
 import { type Choice } from "./choice.js";
 import { Markup } from "./markup.js";
 
@@ -17,11 +19,10 @@ export class HeadView extends EventTarget implements Choice {
 		this.#letter = letter;
 		this.#title = title ?? String.empty;
 		const buttonHead = Markup.button("h", null);
-		buttonHead.dataset["case"] = letter;
 		buttonHead.append(...Markup.answer(this.name, title));
 		if (idea !== null) buttonHead.append(Markup.create("span", "idea description font-smaller-2", idea));
 		if (recommended !== null) buttonHead.append(this.#tag(recommended));
-		Markup.explain(buttonHead, [idea, recommended === null ? null : `Recommended · ${recommended}`]);
+		Markup.explain(buttonHead, [idea, Nullable.map(recommended, reason => `Recommended · ${reason}`)]);
 		this.#recommended = recommended !== null;
 		buttonHead.ariaPressed = "false";
 		buttonHead.addEventListener("click", event => this.dispatchEvent(new Event("press")));
@@ -44,7 +45,7 @@ export class HeadView extends EventTarget implements Choice {
 
 	get name(): string {
 		const letter = this.#letter;
-		return letter === "now" ? "Now" : letter;
+		return letter === Letter.now ? "Now" : letter;
 	}
 
 	get title(): string {
@@ -59,16 +60,14 @@ export class HeadView extends EventTarget implements Choice {
 		return this.#recommended;
 	}
 
-	get chosen(): boolean {
-		return this.#element.ariaPressed === "true";
-	}
-
 	set chosen(value: boolean) {
 		this.#element.ariaPressed = String(value);
 	}
 
 	set locked(value: boolean) {
-		this.#element.ariaReadOnly = String(value);
+		const button = this.#element;
+		button.ariaReadOnly = String(value);
+		button.tabIndex = value ? -1 : 0;
 	}
 }
 //#endregion

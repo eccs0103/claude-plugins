@@ -2,25 +2,35 @@
 
 import "adaptive-extender/web";
 import { Controller } from "adaptive-extender/web";
-import { type ClaudeEmbed, type ClaudeSnapshot } from "../../environment/services/claude.js";
-import { SettingsStore } from "../services/settings-store.js";
+import { FailureMessage, Settings, SettingsMessage } from "../../cards/models/settings.js";
+import { type ClaudeDocument, type ClaudeEmbed, type ClaudeSnapshot } from "../../environment/services/claude.js";
 
 const { body } = document;
 
 //#region Settings controller
 class SettingsController extends Controller {
-	async #save(store: SettingsStore, embed: ClaudeEmbed | null, input: unknown): Promise<void> {
+	#show(settings: Settings, embed: ClaudeEmbed | null): void {
+		body.getElement(HTMLPreElement, "pre#values").textContent = JSON.stringify(Settings.export(settings), null, 2);
+		embed?.emit(SettingsMessage.export(new SettingsMessage(settings)));
+	}
+
+	#read(snapshot: ClaudeSnapshot): Settings {
+		if (!snapshot.exists) return new Settings();
 		try {
-			await store.save(input);
-		} catch (reason) {
-			embed?.emit({ error: String(Error.from(reason)) });
+			return Settings.import(snapshot.data(), "settings");
+		} catch {
+			return new Settings();
 		}
 	}
 
-	#show(snapshot: ClaudeSnapshot, embed: ClaudeEmbed | null): void {
-		const settings = snapshot.exists ? snapshot.data() : {};
-		body.getElement(HTMLPreElement, "pre#values").textContent = JSON.stringify(settings, null, 2);
-		embed?.emit({ settings });
+	async #save(reference: ClaudeDocument, embed: ClaudeEmbed, input: any): Promise<void> {
+		try {
+			const settings = Settings.import(input, "settings");
+			await reference.set(Settings.export(settings));
+			this.#show(settings, embed);
+		} catch (reason) {
+			embed.emit(FailureMessage.export(new FailureMessage(String(Error.from(reason)))));
+		}
 	}
 
 	async run(): Promise<void> {
@@ -29,11 +39,9 @@ class SettingsController extends Controller {
 		const [database, embed] = await Promise.all([claude.use("db"), claude.use("embed")]);
 		if (database === null) return;
 		const reference = database.doc("settings/shared");
-		const store = new SettingsStore(reference);
-		reference.onSnapshot(snapshot => this.#show(snapshot, embed));
+		reference.onSnapshot(snapshot => this.#show(this.#read(snapshot), embed));
 		if (embed === null) return;
-		embed.onInput(input => void this.#save(store, embed, input));
-		await this.#save(store, embed, embed.input());
+		embed.onInput(input => void this.#save(reference, embed, input));
 	}
 
 	async catch(error: Error): Promise<void> {

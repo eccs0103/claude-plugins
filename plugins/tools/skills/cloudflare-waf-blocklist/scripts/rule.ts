@@ -9,7 +9,7 @@ interface Groups {
 	[group: string]: string[];
 }
 
-interface Blocklist {
+class Blocklist {
 	zone: string;
 	ruleset: string;
 	rules: string[];
@@ -20,6 +20,39 @@ interface Blocklist {
 	patterns: Groups;
 	raw: Groups;
 	except: Groups;
+
+	constructor(source: any) {
+		this.zone = Blocklist.#text(source.zone, "zone");
+		this.ruleset = Blocklist.#text(source.ruleset, "ruleset");
+		this.rules = Blocklist.#list(source.rules, "rules");
+		this.keep = Blocklist.#list(source.keep, "keep");
+		this.guards = Blocklist.#list(source.guards, "guards");
+		this.extensions = Blocklist.#groups(source.extensions, "extensions");
+		this.exact = Blocklist.#groups(source.exact, "exact");
+		this.patterns = Blocklist.#groups(source.patterns, "patterns");
+		this.raw = Blocklist.#groups(source.raw, "raw");
+		this.except = Blocklist.#groups(source.except, "except");
+	}
+
+	static #text(source: any, name: string): string {
+		if (typeof source !== "string") throw new TypeError(`The blocklist's ${name} is not a text`);
+		return source;
+	}
+
+	static #list(source: any, name: string): string[] {
+		if (!Array.isArray(source)) throw new TypeError(`The blocklist's ${name} is not a list`);
+		return source.map((item, index) => Blocklist.#text(item, `${name}[${index}]`));
+	}
+
+	static #groups(source: any, name: string): Groups {
+		if (!(source instanceof Object)) throw new TypeError(`The blocklist's ${name} is not a set of groups`);
+		for (const [group, terms] of Object.entries(source)) Blocklist.#list(terms, `${name}.${group}`);
+		return source;
+	}
+
+	static parse(text: string): Blocklist {
+		return new Blocklist(JSON.parse(text));
+	}
 }
 //#endregion
 
@@ -33,13 +66,16 @@ class Matcher {
 	#except: Groups;
 
 	constructor(blocklist: Blocklist) {
-		const flat = (groups: Groups) => Object.values(groups).flat();
 		this.#guards = blocklist.guards;
-		this.#extensions = flat(blocklist.extensions);
-		this.#exact = flat(blocklist.exact);
-		this.#patterns = flat(blocklist.patterns);
-		this.#raw = flat(blocklist.raw);
+		this.#extensions = Matcher.#flat(blocklist.extensions);
+		this.#exact = Matcher.#flat(blocklist.exact);
+		this.#patterns = Matcher.#flat(blocklist.patterns);
+		this.#raw = Matcher.#flat(blocklist.raw);
 		this.#except = blocklist.except;
+	}
+
+	static #flat(groups: Groups): string[] {
+		return Object.values(groups).flat();
 	}
 
 	static #regex(pattern: string): RegExp {
@@ -73,21 +109,31 @@ class Matcher {
 	}
 
 	match(path: string, raw: string): string | null {
-		for (const guard of this.#guards) if (path.startsWith(guard)) return null;
-		const extension = Matcher.#extension(path);
-		for (const term of this.#extensions) if (Matcher.#regex(term).test(extension)) return `extension ${term}`;
+		if (this.#guards.some(guard => path.startsWith(guard))) return null;
+		const name = Matcher.#extension(path);
+		const extension = this.#extensions.find(term => Matcher.#regex(term).test(name));
+		if (extension !== undefined) return `extension ${extension}`;
 		const lower = path.toLowerCase();
-		for (const term of this.#exact) if (lower === term) return `exact ${term}`;
-		for (const term of this.#patterns) if (Matcher.#regex(term).test(path) && !this.#excepted(term, path)) return `pattern ${term}`;
-		for (const term of this.#raw) if (Matcher.#regex(term).test(raw)) return `raw ${term}`;
-		return null;
+		if (this.#exact.includes(lower)) return `exact ${lower}`;
+		const pattern = this.#patterns.find(term => Matcher.#regex(term).test(path) && !this.#excepted(term, path));
+		if (pattern !== undefined) return `pattern ${pattern}`;
+		const term = this.#raw.find(term => Matcher.#regex(term).test(raw));
+		return term === undefined ? null : `raw ${term}`;
 	}
 }
 //#endregion
 
 //#region Expression
 class Expression {
-	static #limit = 4000;
+	static #limit: number = 4000;
+
+	static get limit(): number {
+		return Expression.#limit;
+	}
+
+	static #flat(groups: Groups): string[] {
+		return Object.values(groups).flat();
+	}
 
 	static #literal(value: string): string {
 		if (value.includes("\\") || value.includes("\"")) return `r"${value}"`;
@@ -107,13 +153,13 @@ class Expression {
 
 	static #clauses(blocklist: Blocklist): string[] {
 		const clauses: string[] = [];
-		const extensions = Object.values(blocklist.extensions).flat();
+		const extensions = Expression.#flat(blocklist.extensions);
 		const plain = extensions.filter(term => !term.includes("*"));
 		clauses.push(`lower(http.request.uri.path.extension) in ${Expression.#set(plain)}`);
 		for (const term of extensions.filter(term => term.includes("*"))) clauses.push(`http.request.uri.path.extension wildcard ${Expression.#literal(term)}`);
-		clauses.push(`lower(http.request.uri.path) in ${Expression.#set(Object.values(blocklist.exact).flat())}`);
-		for (const term of Object.values(blocklist.patterns).flat()) clauses.push(Expression.#pattern(term, blocklist.except[term] ?? []));
-		for (const term of Object.values(blocklist.raw).flat()) clauses.push(`raw.http.request.uri.path wildcard ${Expression.#literal(term)}`);
+		clauses.push(`lower(http.request.uri.path) in ${Expression.#set(Expression.#flat(blocklist.exact))}`);
+		for (const term of Expression.#flat(blocklist.patterns)) clauses.push(Expression.#pattern(term, blocklist.except[term] ?? []));
+		for (const term of Expression.#flat(blocklist.raw)) clauses.push(`raw.http.request.uri.path wildcard ${Expression.#literal(term)}`);
 		return clauses;
 	}
 
@@ -122,11 +168,12 @@ class Expression {
 	}
 
 	static pack(blocklist: Blocklist): string[] {
+		const limit = Expression.#limit;
 		const guard = blocklist.guards.map(prefix => `not starts_with(http.request.uri.path, ${Expression.#literal(prefix)}) and `).join("");
 		const expressions: string[] = [];
 		let current: string[] = [];
 		for (const clause of Expression.#clauses(blocklist)) {
-			if (Expression.#wrap(guard, [...current, clause]).length <= Expression.#limit) {
+			if (Expression.#wrap(guard, [...current, clause]).length <= limit) {
 				current.push(clause);
 				continue;
 			}
@@ -141,9 +188,10 @@ class Expression {
 
 //#region Inventory
 class Inventory {
-	static #skipped = new Set(["node_modules", "dist", ".git", ".wrangler", "coverage"]);
-	static #sources = new Set([".ts", ".tsx", ".js", ".mjs", ".html", ".jsonc"]);
-	static #literal = /["'`](\/[A-Za-z0-9_@.\-][\w@.\-\/]*)["'`]/g;
+	static #skipped: ReadonlySet<string> = new Set(["node_modules", "dist", ".git", ".wrangler", "coverage"]);
+	static #sources: ReadonlySet<string> = new Set([".ts", ".tsx", ".js", ".mjs", ".html", ".jsonc"]);
+	static #literal: RegExp = /["'`](\/[A-Za-z0-9_@.\-][\w@.\-\/]*)["'`]/g;
+	static #heaviest: number = 1_000_000;
 
 	static projects(roots: string[]): string[] {
 		const projects: string[] = [];
@@ -158,7 +206,7 @@ class Inventory {
 		return projects;
 	}
 
-	static *#walk(folder: string): Generator<string> {
+	static *#walk(folder: string): Iterable<string> {
 		for (const entry of FileSystem.readdirSync(folder, { withFileTypes: true })) {
 			const path = Path.join(folder, entry.name);
 			if (entry.isDirectory()) {
@@ -170,7 +218,7 @@ class Inventory {
 		}
 	}
 
-	static *#files(folder: string): Generator<string> {
+	static *#files(folder: string): Iterable<string> {
 		for (const entry of FileSystem.readdirSync(folder, { withFileTypes: true, recursive: true })) {
 			if (entry.isFile()) yield Path.join(entry.parentPath, entry.name);
 		}
@@ -181,7 +229,7 @@ class Inventory {
 		if (!FileSystem.existsSync(client)) return [];
 		const paths: string[] = [];
 		for (const file of Inventory.#files(client)) {
-			const path = "/" + Path.relative(client, file).replaceAll("\\", "/");
+			const path = `/${Path.relative(client, file).replaceAll("\\", "/")}`;
 			if (path.startsWith("/_") || path.startsWith("/.assetsignore")) continue;
 			paths.push(path);
 			if (!path.endsWith("/index.html")) continue;
@@ -195,8 +243,8 @@ class Inventory {
 		const paths = new Set<string>();
 		for (const file of Inventory.#walk(project)) {
 			if (!Inventory.#sources.has(Path.extname(file))) continue;
-			if (FileSystem.statSync(file).size > 1_000_000) continue;
-			for (const match of FileSystem.readFileSync(file, "utf8").matchAll(Inventory.#literal)) paths.add(match[1]);
+			if (FileSystem.statSync(file).size > Inventory.#heaviest) continue;
+			for (const [, path] of FileSystem.readFileSync(file, "utf8").matchAll(Inventory.#literal)) paths.add(path);
 		}
 		return [...paths];
 	}
@@ -205,12 +253,12 @@ class Inventory {
 
 //#region Program
 class Program {
-	static #options = Object.freeze(["--blocklist", "--roots", "--out"]);
+	static #options: readonly string[] = Object.freeze(["--blocklist", "--roots", "--out"]);
 
 	static #blocklist(): Blocklist {
 		const file = Program.#option("--blocklist");
 		if (file === null) throw new TypeError("Pass --blocklist <file> (your blocklist.json)");
-		return JSON.parse(FileSystem.readFileSync(file, "utf8"));
+		return Blocklist.parse(FileSystem.readFileSync(file, "utf8"));
 	}
 
 	static #option(name: string): string | null {
@@ -228,55 +276,62 @@ class Program {
 
 	static #paths(): string[] {
 		const paths: string[] = [];
-		const args = Process.argv.slice(3);
-		for (let index = 0; index < args.length; index++) {
-			if (Program.#options.includes(args[index])) index++;
-			else paths.push(args[index]);
+		const options = Program.#options;
+		const words = Process.argv.slice(3);
+		for (let index = 0; index < words.length; index++) {
+			if (options.includes(words[index])) index++;
+			else paths.push(words[index]);
 		}
 		return paths;
 	}
 
-	static #out(): string {
-		const out = Program.#option("--out");
-		if (out === null) throw new TypeError("Pass --out <folder> (a temporary folder)");
-		FileSystem.mkdirSync(out, { recursive: true });
-		return out;
+	static #write(name: string, text: string): string {
+		const folder = Program.#option("--out");
+		if (folder === null) throw new TypeError("Pass --out <folder> (a temporary folder)");
+		FileSystem.mkdirSync(folder, { recursive: true });
+		const file = Path.join(folder, name);
+		FileSystem.writeFileSync(file, text);
+		return file;
+	}
+
+	static #check(matcher: Matcher, project: string): boolean {
+		const name = Path.basename(project);
+		const served = Inventory.served(project);
+		let clean = true;
+		if (served.length === 0) console.log(`WARNING ${name}: no dist/client, build it to check its files`);
+		for (const path of served) {
+			const term = matcher.match(path, path);
+			if (term === null) continue;
+			console.log(`BLOCKED REAL FILE ${name} ${path} ← ${term}`);
+			clean = false;
+		}
+		for (const path of Inventory.referenced(project)) {
+			const term = matcher.match(path, path);
+			if (term !== null) console.log(`review ${name} source literal ${path} ← ${term}`);
+		}
+		console.log(`checked ${name}: ${served.length} served paths`);
+		return clean;
 	}
 
 	static build(): number {
 		const blocklist = Program.#blocklist();
+		const { zone, ruleset, rules, keep } = blocklist;
 		const matcher = new Matcher(blocklist);
 		const expressions = Expression.pack(blocklist);
-		let failed = false;
+		let clean = true;
 		console.log("Expressions:");
-		for (const [index, expression] of expressions.entries()) console.log(`  ${blocklist.rules[index] ?? `(no rule slot ${index + 1})`}: ${expression.length} / 4000`);
-		if (expressions.length > blocklist.rules.length) {
-			console.log(`OVERFLOW: ${expressions.length} expressions for ${blocklist.rules.length} rules`);
-			failed = true;
+		for (const [index, { length }] of expressions.entries()) console.log(`  ${rules[index] ?? `(no rule slot ${index + 1})`}: ${length} / ${Expression.limit}`);
+		if (expressions.length > rules.length) {
+			console.log(`OVERFLOW: ${expressions.length} expressions for ${rules.length} rules`);
+			clean = false;
 		}
 		const roots = Program.#roots();
 		if (roots.length === 0) console.log("WARNING no --roots: no served file was checked");
 		for (const project of Inventory.projects(roots)) {
-			const name = Path.basename(project);
-			const served = Inventory.served(project);
-			if (served.length === 0) console.log(`WARNING ${name}: no dist/client, build it to check its files`);
-			for (const path of served) {
-				const term = matcher.match(path, path);
-				if (term === null) continue;
-				console.log(`BLOCKED REAL FILE ${name} ${path} ← ${term}`);
-				failed = true;
-			}
-			for (const path of Inventory.referenced(project)) {
-				const term = matcher.match(path, path);
-				if (term !== null) console.log(`review ${name} source literal ${path} ← ${term}`);
-			}
-			console.log(`checked ${name}: ${served.length} served paths`);
+			if (!Program.#check(matcher, project)) clean = false;
 		}
-		const out = Program.#out();
-		const file = Path.join(out, "expressions.json");
-		FileSystem.writeFileSync(file, JSON.stringify({ zone: blocklist.zone, ruleset: blocklist.ruleset, rules: blocklist.rules, keep: blocklist.keep, expressions }, null, "\t"));
-		console.log(`wrote ${file}`);
-		return failed ? 1 : 0;
+		console.log(`wrote ${Program.#write("expressions.json", JSON.stringify({ zone, ruleset, rules, keep, expressions }, null, "\t"))}`);
+		return clean ? 0 : 1;
 	}
 
 	static test(): number {
@@ -286,47 +341,74 @@ class Program {
 	}
 
 	static snippet(): number {
-		const blocklist = Program.#blocklist();
 		const code = `async () => {
-const blocklist = ${JSON.stringify(blocklist)};
+const blocklist = ${JSON.stringify(Program.#blocklist())};
 const Matcher = ${Matcher.toString()};
+class Tally {
+	constructor(count, text) {
+		this.count = count;
+		this.text = text;
+	}
+
+	get line() {
+		return this.count + " " + this.text;
+	}
+}
 const matcher = new Matcher(blocklist);
 const query = "query($zone:String!,$from:Time!,$to:Time!){viewer{zones(filter:{zoneTag:$zone}){httpRequestsAdaptiveGroups(limit:9000,filter:{datetime_geq:$from,datetime_lt:$to,requestSource:\\"eyeball\\"}){count dimensions{clientRequestPath edgeResponseStatus}}}}}";
 const day = 86400000;
 const end = Date.now();
 const rows = new Map();
 for (let begin = end - 30 * day; begin < end; begin += 3 * day) {
-	const variables = { zone: blocklist.zone, from: new Date(begin).toISOString(), to: new Date(Math.min(begin + 3 * day, end)).toISOString() };
-	const response = await cloudflare.request({ method: "POST", path: "/graphql", body: { query, variables } });
+	const response = await cloudflare.request({ method: "POST", path: "/graphql", body: { query, variables: { zone: blocklist.zone, from: new Date(begin).toISOString(), to: new Date(Math.min(begin + 3 * day, end)).toISOString() } } });
 	if (response.errors) return response.errors;
-	for (const row of response.data.viewer.zones[0].httpRequestsAdaptiveGroups) {
-		const key = row.dimensions.edgeResponseStatus + " " + row.dimensions.clientRequestPath;
-		rows.set(key, (rows.get(key) ?? 0) + row.count);
+	const [zone] = response.data.viewer.zones;
+	for (const { count, dimensions } of zone.httpRequestsAdaptiveGroups) {
+		const key = dimensions.edgeResponseStatus + " " + dimensions.clientRequestPath;
+		rows.set(key, (rows.get(key) ?? 0) + count);
 	}
 }
-const served = [], open = [], dropped = [];
+const served = [];
+const open = [];
+const dropped = [];
 const hits = new Map();
-let probes = 0, caught = 0;
+let probes = 0;
+let caught = 0;
 for (const [key, count] of rows) {
 	const space = key.indexOf(" ");
-	const status = Number(key.slice(0, space)), path = key.slice(space + 1);
+	const status = Number(key.slice(0, space));
+	const path = key.slice(space + 1);
 	const term = matcher.match(path, path);
 	if (status < 400 && term !== null) served.push(count + " " + status + " " + path + " <- " + term);
 	if (status !== 403 && status !== 404) continue;
 	probes += count;
-	if (term !== null) { caught += count; hits.set(term, (hits.get(term) ?? 0) + count); continue; }
+	if (term !== null) {
+		caught += count;
+		hits.set(term, (hits.get(term) ?? 0) + count);
+		continue;
+	}
 	if (status === 403) dropped.push(count + " " + path);
-	else open.push([count, path]);
+	else open.push(new Tally(count, path));
 }
-open.sort((a, b) => b[0] - a[0]);
+open.sort((probe, probe2) => probe2.count - probe.count);
 const terms = [];
-for (const [kind, groups] of [["extension", blocklist.extensions], ["exact", blocklist.exact], ["pattern", blocklist.patterns], ["raw", blocklist.raw]]) for (const term of Object.values(groups).flat()) terms.push([hits.get(kind + " " + term) ?? 0, kind + " " + term]);
-terms.sort((a, b) => a[0] - b[0]);
-return { terms: terms.map(([count, term]) => count + " " + term).join("\\n"), coverage: (100 * caught / probes).toFixed(1) + "% of " + probes + " 403/404 requests", falseBlocks: served.join("\\n"), reopened: dropped.join("\\n"), open: open.slice(0, 150).map(([count, path]) => count + " " + path).join("\\n") };
+for (const group of ["extensions", "exact", "patterns", "raw"]) {
+	const kind = group.replace(/s$/, "");
+	for (const word of Object.values(blocklist[group]).flat()) {
+		const term = kind + " " + word;
+		terms.push(new Tally(hits.get(term) ?? 0, term));
+	}
+}
+terms.sort((term, term2) => term.count - term2.count);
+const report = new Map();
+report.set("terms", terms.map(term => term.line).join("\\n"));
+report.set("coverage", (100 * caught / probes).toFixed(1) + "% of " + probes + " 403/404 requests");
+report.set("falseBlocks", served.join("\\n"));
+report.set("reopened", dropped.join("\\n"));
+report.set("open", open.slice(0, 150).map(probe => probe.line).join("\\n"));
+return Object.fromEntries(report);
 }`;
-		const file = Path.join(Program.#out(), "traffic-check.js");
-		FileSystem.writeFileSync(file, code);
-		console.log(`wrote ${file}: paste its content as the code of mcp__cloudflare__execute, with the account that owns the zone`);
+		console.log(`wrote ${Program.#write("traffic-check.js", code)}: paste its content as the code of mcp__cloudflare__execute, with the account that owns the zone`);
 		return 0;
 	}
 

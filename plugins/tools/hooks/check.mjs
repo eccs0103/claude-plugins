@@ -1,3 +1,11 @@
+// \0rolldown/runtime.js
+var __defProp = Object.defineProperty;
+var __name = (target, value, onlyDefault, desc) => onlyDefault && (desc = __getOwnPropDesc(target, "name")) && typeof desc.value != "string" ? target : __defProp(target, "name", {
+	value,
+	configurable: true
+});
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+__name(_numberMistakes$1, "_numberMistakes");
 // node_modules/adaptive-extender/dist/core/global.js
 globalThis.constructor = function(value) {
 	return value.constructor;
@@ -2351,12 +2359,57 @@ var EditsCell = class extends Cell {
 		}
 	}
 };
+// \0@oxc-project+runtime@0.164.0/helpers/esm/checkPrivateRedeclaration.js
+function _checkPrivateRedeclaration(e, t) {
+	if (t.has(e)) throw new TypeError("Cannot initialize the same private elements twice on an object");
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateMethodInitSpec.js
+function _classPrivateMethodInitSpec(e, a) {
+	_checkPrivateRedeclaration(e, a), a.add(e);
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldInitSpec.js
+function _classPrivateFieldInitSpec(e, t, a) {
+	_checkPrivateRedeclaration(e, t), t.set(e, a);
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/assertClassBrand.js
+function _assertClassBrand(e, t, n) {
+	if ("function" == typeof e ? e === t : e.has(t)) return arguments.length < 3 ? t : n;
+	throw new TypeError("Private element is not present on this object");
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldGet2.js
+function _classPrivateFieldGet2(s, a) {
+	return s.get(_assertClassBrand(s, a));
+}
+// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldSet2.js
+function _classPrivateFieldSet2(s, a, r) {
+	return s.set(_assertClassBrand(s, a), r), r;
+}
 // cards/models/row.ts
-var _superclass$2, _kind_dec, _label_dec, _detail_dec, _language_dec, _unit_dec, _better_dec, _rank_dec, _say_dec, _live_dec;
-var _init$2;
-var Facts = class extends (_superclass$2 = Model, _kind_dec = [[void 0, Field(Nullable.Of(String), { name: "kind" })]], _label_dec = [[void 0, Field(String, { name: "label" })]], _detail_dec = [[void 0, Field(Nullable.Of(String), { name: "detail" })]], _language_dec = [[void 0, Field(String, { name: "language" })]], _unit_dec = [[void 0, Field(Nullable.Of(String), { name: "unit" })]], _better_dec = [[void 0, Field(Nullable.Of(String), { name: "better" })]], _rank_dec = [[void 0, Field(Nullable.Of(Array.Of(Array.Of(String))), { name: "rank" })]], _say_dec = [[void 0, Field(Map.AsRecord(String), { name: "say" })]], _live_dec = [[void 0, Field(Boolean, { name: "live" })]], _superclass$2) {
+var _superclass$2, _kind_dec, _label_dec, _detail_dec, _language_dec, _measure_dec, _better_dec, _rank_dec, _comments_dec, _live_dec;
+var _init$2, _staticBrand, _Row2;
+var Kind = /* @__PURE__ */ function(Kind) {
+	Kind["code"] = "code";
+	Kind["output"] = "output";
+	Kind["number"] = "number";
+	Kind["result"] = "result";
+	return Kind;
+}({});
+var Letter = /* @__PURE__ */ function(Letter) {
+	Letter["now"] = "now";
+	return Letter;
+}({});
+var _kinds = /* @__PURE__ */ new WeakMap();
+var _code = /* @__PURE__ */ new WeakMap();
+var _reaction = /* @__PURE__ */ new WeakMap();
+var _extension = /* @__PURE__ */ new WeakMap();
+var _letter$1 = /* @__PURE__ */ new WeakMap();
+var _cells = /* @__PURE__ */ new WeakMap();
+var _Row_brand = /* @__PURE__ */ new WeakSet();
+var _Row = class Row extends (_superclass$2 = Model, _kind_dec = [[void 0, Field(Nullable.Of(String), { name: "kind" })]], _label_dec = [[void 0, Field(String, { name: "label" })]], _detail_dec = [[void 0, Field(Nullable.Of(String), { name: "detail" })]], _language_dec = [[void 0, Field(Nullable.Of(String), { name: "language" })]], _measure_dec = [[void 0, Field(Nullable.Of(String), { name: "unit" })]], _better_dec = [[void 0, Field(Nullable.Of(String), { name: "better" })]], _rank_dec = [[void 0, Field(Nullable.Of(Array.Of(Array.Of(String))), { name: "rank" })]], _comments_dec = [[void 0, Field(Map.AsRecord(String), { name: "say" })]], _live_dec = [[void 0, Field(Boolean, { name: "live" })]], _superclass$2) {
 	constructor() {
 		super();
+		_classPrivateMethodInitSpec(this, _Row_brand);
+		_classPrivateFieldInitSpec(this, _cells, /* @__PURE__ */ new Map());
 		_defineProperty(this, "kind", _runInitializers(_init$2, 8, this));
 		_runInitializers(_init$2, 11, this);
 		_defineProperty(this, "label", _runInitializers(_init$2, 12, this));
@@ -2365,100 +2418,56 @@ var Facts = class extends (_superclass$2 = Model, _kind_dec = [[void 0, Field(Nu
 		_runInitializers(_init$2, 19, this);
 		_defineProperty(this, "language", _runInitializers(_init$2, 20, this));
 		_runInitializers(_init$2, 23, this);
-		_defineProperty(this, "unit", _runInitializers(_init$2, 24, this));
+		_defineProperty(this, "measure", _runInitializers(_init$2, 24, this));
 		_runInitializers(_init$2, 27, this);
 		_defineProperty(this, "better", _runInitializers(_init$2, 28, this));
 		_runInitializers(_init$2, 31, this);
 		_defineProperty(this, "rank", _runInitializers(_init$2, 32, this));
 		_runInitializers(_init$2, 35, this);
-		_defineProperty(this, "say", _runInitializers(_init$2, 36, this));
+		_defineProperty(this, "comments", _runInitializers(_init$2, 36, this));
 		_runInitializers(_init$2, 39, this);
 		_defineProperty(this, "live", _runInitializers(_init$2, 40, this));
 		_runInitializers(_init$2, 43, this);
 		this.kind = null;
 		this.detail = null;
-		this.language = "plaintext";
-		this.unit = null;
+		this.language = null;
+		this.measure = null;
 		this.better = null;
 		this.rank = null;
-		this.say = /* @__PURE__ */ new Map();
+		this.comments = /* @__PURE__ */ new Map();
 		this.live = false;
 	}
-};
-_init$2 = _decoratorStart(_superclass$2);
-_decorateElement(_init$2, 5, "kind", _kind_dec, Facts);
-_decorateElement(_init$2, 5, "label", _label_dec, Facts);
-_decorateElement(_init$2, 5, "detail", _detail_dec, Facts);
-_decorateElement(_init$2, 5, "language", _language_dec, Facts);
-_decorateElement(_init$2, 5, "unit", _unit_dec, Facts);
-_decorateElement(_init$2, 5, "better", _better_dec, Facts);
-_decorateElement(_init$2, 5, "rank", _rank_dec, Facts);
-_decorateElement(_init$2, 5, "say", _say_dec, Facts);
-_decorateElement(_init$2, 5, "live", _live_dec, Facts);
-_decoratorMetadata(_init$2, Facts);
-var Row = class Row {
-	static #kinds = Object.freeze([
-		"code",
-		"output",
-		"number",
-		"result"
-	]);
-	static #code = /[·`(){}\[\]<>=;:_\\/|]|\.\w|[a-z][A-Z]/;
-	static #reaction = /\s(on[a-z]+|interestfor|commandfor|popovertarget|title)\s*=/i;
-	static #letter = /^(now|[a-z])$/i;
-	#facts;
-	#cells;
-	constructor(facts, cells) {
-		if (facts === void 0 || cells === void 0) return;
-		this.#facts = facts;
-		this.#cells = cells;
-	}
 	static import(source, name) {
-		const facts = Facts.import(source, name);
+		const row = super.import(source, name);
+		if (!(row instanceof _Row)) return row;
 		const cells = /* @__PURE__ */ new Map();
-		for (const [letter, cell] of Object.entries(source)) if (Row.#letter.test(letter)) cells.set(letter, Cell.import(cell, `${name}.${letter}`));
-		return new Row(facts, cells);
-	}
-	static export(source) {
-		throw new TypeError("A row is only read from a page");
-	}
-	get kind() {
-		return this.#facts.kind;
-	}
-	get label() {
-		return this.#facts.label;
-	}
-	get detail() {
-		return this.#facts.detail;
-	}
-	get language() {
-		return this.#facts.language;
-	}
-	get live() {
-		return this.#facts.live;
+		for (const [letter, cell] of Object.entries(source)) if (_classPrivateFieldGet2(_letter$1, _Row).test(letter)) cells.set(letter, Cell.import(cell, `${name}.${letter}`));
+		_classPrivateFieldSet2(_cells, row, cells);
+		return row;
 	}
 	get unit() {
-		const { unit } = this.#facts;
-		return unit === null ? String.empty : ` ${unit}`;
+		const { measure } = this;
+		return measure === null ? String.empty : ` ${measure}`;
 	}
 	get tangible() {
 		const { kind } = this;
 		return kind === "output" || kind === "result";
 	}
+	get written() {
+		const { kind } = this;
+		return kind !== "number" && kind !== "result";
+	}
 	say(letter) {
-		return this.#facts.say.get(letter) ?? String.empty;
+		return this.comments.get(letter) ?? String.empty;
 	}
 	value(letter) {
-		return this.#cells.get(letter)?.value ?? null;
-	}
-	get #now() {
-		return this.#cells.get("now")?.text(String.empty) ?? String.empty;
+		return _classPrivateFieldGet2(_cells, this).get(letter)?.value ?? null;
 	}
 	text(letter) {
-		return this.#cells.get(letter)?.text(this.#now) ?? String.empty;
+		return _classPrivateFieldGet2(_cells, this).get(letter)?.text(_get_now.call(_assertClassBrand(_Row_brand, this))) ?? String.empty;
 	}
 	level(letter) {
-		const { kind, better, rank } = this.#facts;
+		const { kind, better, rank } = this;
 		if (kind === "number") {
 			const value = this.value(letter);
 			if (value === null) return null;
@@ -2472,73 +2481,139 @@ var Row = class Row {
 		const level2 = this.level(letter2);
 		return level !== null && level2 !== null && level < level2;
 	}
-	*#titleMistakes() {
-		const { label } = this;
-		if (Row.#code.test(label)) yield "the title holds code: write what the row compares in plain words, and put the file or input in detail";
-		if (label.split(" ").length > 4) yield "the title is longer than 4 words";
-	}
-	*#cellMistakes(letters) {
-		for (const letter of letters) {
-			const mistakes = this.#cells.get(letter)?.mistakes(this.#now) ?? [];
-			for (const mistake of mistakes) yield `${letter} ${mistake}`;
-		}
-	}
-	*#numberMistakes(letters) {
-		const { better } = this.#facts;
-		if (better !== "lower" && better !== "higher") yield `better is "${better}", expected lower or higher`;
-		for (const letter of letters) if (this.value(letter) === null) yield `${letter} is not a number`;
-	}
-	*#liveMistakes(letters) {
-		const { kind, live } = this;
-		if (live && kind !== "result") yield "only a result row can be live";
-		if (!live && kind === "result" && letters.some((letter) => Row.#reaction.test(this.text(letter)))) yield "a cell reacts to the reader, so the row needs live: true";
-	}
-	*#rankMistakes(letters) {
-		const { rank } = this.#facts;
-		if (rank === null) return yield "no rank";
-		const ranked = rank.flat();
-		if (ranked.toSorted().join() !== letters.toSorted().join()) yield `rank holds ${ranked.join(", ")}, columns are ${letters.join(", ")}`;
-		for (const [index, letter] of letters.entries()) for (const letter2 of letters.slice(index + 1)) if (this.text(letter) === this.text(letter2) && this.level(letter) !== this.level(letter2)) yield `${letter} and ${letter2} are equal but ranked differently`;
-	}
 	*mistakes(letters) {
 		const { kind } = this;
-		yield* this.#titleMistakes();
-		if (kind === null || !Row.#kinds.includes(kind)) return yield `kind is "${kind}", expected ${Row.#kinds.join(", ")}`;
-		const missing = letters.filter((letter) => !this.#cells.has(letter));
+		const kinds = _classPrivateFieldGet2(_kinds, _Row);
+		yield* _assertClassBrand(_Row_brand, this, _titleMistakes).call(this);
+		if (kind === null || !kinds.includes(kind)) return yield `kind is "${kind}", expected ${kinds.join(", ")}`;
+		const missing = letters.filter((letter) => !_classPrivateFieldGet2(_cells, this).has(letter));
 		if (missing.length > 0) return yield `no cell for ${missing.join(", ")}`;
-		yield* this.#cellMistakes(letters);
-		yield* this.#liveMistakes(letters);
-		if (kind === "number") yield* this.#numberMistakes(letters);
-		else yield* this.#rankMistakes(letters);
+		yield* _assertClassBrand(_Row_brand, this, _cellMistakes).call(this, letters);
+		yield* _assertClassBrand(_Row_brand, this, _languageMistakes).call(this);
+		yield* _assertClassBrand(_Row_brand, this, _liveMistakes).call(this, letters);
+		if (kind === "number") yield* _assertClassBrand(_Row_brand, this, _numberMistakes$1).call(this, letters);
+		else yield* _assertClassBrand(_Row_brand, this, _rankMistakes).call(this, letters);
 		if (new Set(letters.map((letter) => this.text(letter))).size === 1) yield "every cell is equal, so it shows no diff";
 		else if (kind !== "code" && new Set(letters.map((letter) => this.level(letter))).size === 1) yield "a result row ranks everything equal";
 	}
 };
+_Row2 = _Row;
+function _get_now() {
+	return _classPrivateFieldGet2(_cells, this).get("now")?.text(String.empty) ?? String.empty;
+}
+function* _titleMistakes() {
+	const { label } = this;
+	if (_classPrivateFieldGet2(_code, _Row2).test(label)) yield "the title holds code: write what the row compares in plain words, and put the file or input in detail";
+	if (label.split(" ").length > 4) yield "the title is longer than 4 words";
+}
+function* _cellMistakes(letters) {
+	for (const letter of letters) {
+		const mistakes = _classPrivateFieldGet2(_cells, this).get(letter)?.mistakes(_get_now.call(_assertClassBrand(_Row_brand, this))) ?? [];
+		for (const mistake of mistakes) yield `${letter} ${mistake}`;
+	}
+}
+function* _numberMistakes$1(letters) {
+	const { better } = this;
+	if (better !== "lower" && better !== "higher") yield `better is "${better}", expected lower or higher`;
+	for (const letter of letters) if (this.value(letter) === null) yield `${letter} is not a number`;
+}
+function _named(extension) {
+	switch (extension) {
+		case "cs": return "csharp";
+		case "css": return "css";
+		case "go": return "go";
+		case "html": return "html";
+		case "js": return "javascript";
+		case "json": return "json";
+		case "md": return "markdown";
+		case "mjs": return "javascript";
+		case "ps1": return "powershell";
+		case "py": return "python";
+		case "qrz": return "qrz";
+		case "sh": return "shellscript";
+		case "sql": return "sql";
+		case "ts": return "typescript";
+		case "tsx": return "tsx";
+		case "xml": return "xml";
+		case "yml": return "yaml";
+		case "yaml": return "yaml";
+		default: return null;
+	}
+}
+function _get_expected() {
+	const [, extension] = this.detail?.match(_classPrivateFieldGet2(_extension, _Row2)) ?? [];
+	if (extension === void 0) return null;
+	return _assertClassBrand(_staticBrand, _Row2, _named).call(_Row2, extension.toLowerCase());
+}
+function* _languageMistakes() {
+	const { written, language, kind, detail } = this;
+	const expected = _get_expected.call(_assertClassBrand(_Row_brand, this));
+	if (kind === "code" && language !== null && expected !== null && language !== expected) yield `language is "${language}", but ${detail} is ${expected}`;
+	if (written && language === null) yield "no language: name the exact one, or plaintext for text without a language";
+	if (!written && language !== null) yield "only a code or output row has a language";
+}
+function* _liveMistakes(letters) {
+	const { kind, live } = this;
+	if (live && kind !== "result") yield "only a result row can be live";
+	if (!live && kind === "result" && letters.some((letter) => _classPrivateFieldGet2(_reaction, _Row2).test(this.text(letter)))) yield "a cell reacts to the reader, so the row needs live: true";
+}
+function* _rankMistakes(letters) {
+	const { rank } = this;
+	if (rank === null) return yield "no rank";
+	const ranked = rank.flat();
+	if (ranked.toSorted().join() !== letters.toSorted().join()) yield `rank holds ${ranked.join(", ")}, columns are ${letters.join(", ")}`;
+	for (const [index, letter] of letters.entries()) for (const letter2 of letters.slice(index + 1)) if (this.text(letter) === this.text(letter2) && this.level(letter) !== this.level(letter2)) yield `${letter} and ${letter2} are equal but ranked differently`;
+}
+_init$2 = _decoratorStart(_superclass$2);
+_staticBrand = /* @__PURE__ */ new WeakSet();
+_staticBrand.add(_Row);
+_decorateElement(_init$2, 5, "kind", _kind_dec, _Row);
+_decorateElement(_init$2, 5, "label", _label_dec, _Row);
+_decorateElement(_init$2, 5, "detail", _detail_dec, _Row);
+_decorateElement(_init$2, 5, "language", _language_dec, _Row);
+_decorateElement(_init$2, 5, "measure", _measure_dec, _Row);
+_decorateElement(_init$2, 5, "better", _better_dec, _Row);
+_decorateElement(_init$2, 5, "rank", _rank_dec, _Row);
+_decorateElement(_init$2, 5, "comments", _comments_dec, _Row);
+_decorateElement(_init$2, 5, "live", _live_dec, _Row);
+_decoratorMetadata(_init$2, _Row);
+_classPrivateFieldInitSpec(_Row, _kinds, Object.freeze(Object.values(Kind)));
+_classPrivateFieldInitSpec(_Row, _code, /[·`(){}\[\]<>=;:_\\/|]|\.\w|[a-z][A-Z]/);
+_classPrivateFieldInitSpec(_Row, _reaction, /\s(on[a-z]+|interestfor|commandfor|popovertarget|title)\s*=/i);
+_classPrivateFieldInitSpec(_Row, _extension, /\.([a-z]+)$/i);
+_classPrivateFieldInitSpec(_Row, _letter$1, /^(now|[a-z])$/i);
+var Row = _Row;
 // cards/models/wording.ts
 var Wording = class Wording {
-	static count(text) {
-		if (text === null) return 0;
-		return text.trim().split(/\s+/).filter((word) => word !== String.empty).length;
+	static #title = new Wording(2, 8);
+	static #question = new Wording(5, 12);
+	static #description = new Wording(6, 16);
+	#least;
+	#most;
+	constructor(least, most) {
+		this.#least = least;
+		this.#most = most;
 	}
-	static *mistakes(name, text, least, most) {
+	static get title() {
+		return Wording.#title;
+	}
+	static get question() {
+		return Wording.#question;
+	}
+	static get description() {
+		return Wording.#description;
+	}
+	static count(text) {
+		return text?.match(/\S+/g)?.length ?? 0;
+	}
+	*mistakes(name, text) {
+		const least = this.#least;
+		const most = this.#most;
 		const count = Wording.count(text);
 		if (count < least) return yield `${name} has ${count} words: under ${least} it is only a label`;
 		if (count > most) yield `${name} has ${count} words, at most ${most}: write each fact once`;
 	}
 };
-// \0@oxc-project+runtime@0.164.0/helpers/esm/checkPrivateRedeclaration.js
-function _checkPrivateRedeclaration(e, t) {
-	if (t.has(e)) throw new TypeError("Cannot initialize the same private elements twice on an object");
-}
-// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateMethodInitSpec.js
-function _classPrivateMethodInitSpec(e, a) {
-	_checkPrivateRedeclaration(e, a), a.add(e);
-}
-// \0@oxc-project+runtime@0.164.0/helpers/esm/assertClassBrand.js
-function _assertClassBrand(e, t, n) {
-	if ("function" == typeof e ? e === t : e.has(t)) return arguments.length < 3 ? t : n;
-	throw new TypeError("Private element is not present on this object");
-}
 // cards/models/card.ts
 var _superclass$1, _title_dec, _idea_dec, _recommended_dec, _superclass2$1, _number_dec$1, _problem_dec$1, _about_dec, _solutions_dec, _rows_dec;
 var _init$1, _init2$1;
@@ -2556,8 +2631,8 @@ var Solution = class extends (_superclass$1 = Model, _title_dec = [[void 0, Fiel
 		this.recommended = null;
 	}
 	*mistakes(letter) {
-		yield* Wording.mistakes(`${letter}: the title`, this.title, 2, 8);
-		yield* Wording.mistakes(`${letter}: the description`, this.idea, 6, 16);
+		yield* Wording.title.mistakes(`${letter}: the title`, this.title);
+		yield* Wording.description.mistakes(`${letter}: the description`, this.idea);
 	}
 };
 _init$1 = _decoratorStart(_superclass$1);
@@ -2601,12 +2676,13 @@ var Card = class extends (_superclass2$1 = Model, _number_dec$1 = [[void 0, Fiel
 };
 function* _columnMistakes() {
 	const { letters, recommended } = this;
-	if (letters[0] !== "now" || letters.length < 2) yield `columns are ${letters.join(", ")}, expected now first, then A, B…`;
+	const [first, ...others] = letters;
+	if (first !== Letter.now || others.length === 0 || others.join() !== others.toSorted().join()) yield `columns are ${letters.join(", ")}, expected now first, then A, B…`;
 	if (recommended.length !== 1) yield `${recommended.length} recommended columns, expected 1`;
 }
 function* _textMistakes() {
-	yield* Wording.mistakes("the question", this.problem, 5, 12);
-	yield* Wording.mistakes("its description", this.about, 6, 16);
+	yield* Wording.question.mistakes("the question", this.problem);
+	yield* Wording.description.mistakes("its description", this.about);
 	for (const [letter, solution] of this.solutions) yield* solution.mistakes(letter);
 }
 function* _rowMistakes() {
@@ -2618,8 +2694,8 @@ function* _balanceMistakes() {
 	const { letters, rows, recommended } = this;
 	const best = recommended.at(0) ?? null;
 	for (const letter of letters) {
-		if (letter === "now") continue;
-		if (!rows.some((row) => row.beats(letter, "now"))) yield `${letter} never beats Now: drop it, or add the row with its win`;
+		if (letter === Letter.now) continue;
+		if (!rows.some((row) => row.beats(letter, Letter.now))) yield `${letter} never beats Now: drop it, or add the row with its win`;
 		if (best === null || letter === best) continue;
 		if (!rows.some((row) => row.beats(best, letter))) yield `${letter} never loses to the recommended ${best}: add the row with its cost`;
 	}
@@ -2631,14 +2707,6 @@ _decorateElement(_init2$1, 5, "about", _about_dec, Card);
 _decorateElement(_init2$1, 5, "solutions", _solutions_dec, Card);
 _decorateElement(_init2$1, 5, "rows", _rows_dec, Card);
 _decoratorMetadata(_init2$1, Card);
-// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldGet2.js
-function _classPrivateFieldGet2(s, a) {
-	return s.get(_assertClassBrand(s, a));
-}
-// \0@oxc-project+runtime@0.164.0/helpers/esm/classPrivateFieldInitSpec.js
-function _classPrivateFieldInitSpec(e, t, a) {
-	_checkPrivateRedeclaration(e, t), t.set(e, a);
-}
 // cards/models/deck.ts
 var _superclass, _name_dec, _cards_dec, _superclass2, _number_dec, _problem_dec, _letter_dec, _answer_dec, _superclass3, _topics_dec, _solved_dec;
 var _init, _init2, _init3;
@@ -2701,6 +2769,9 @@ var _Deck = class Deck extends (_superclass3 = Model, _topics_dec = [[void 0, Fi
 	}
 	get cards() {
 		return this.topics.flatMap((topic) => topic.cards);
+	}
+	get languages() {
+		return new Set(this.cards.flatMap((card) => card.rows).filter((row) => row.written).map((row) => row.language).filter((language) => language !== null));
 	}
 	*mistakes() {
 		yield* _assertClassBrand(_Deck_brand, this, _numberMistakes).call(this);

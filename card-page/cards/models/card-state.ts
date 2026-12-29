@@ -50,12 +50,10 @@ export class CardState extends Model {
 		this.seen = seen;
 	}
 
-	// Claude has read this note, and it was not the answer.
 	get spent(): boolean {
 		return this.seen !== null && this.answer === null;
 	}
 
-	// The mark is true only for the answer and the note that Claude saw.
 	confirms(state: CardState): boolean {
 		return this.seen !== null && this.answer === state.answer && this.note === state.note;
 	}

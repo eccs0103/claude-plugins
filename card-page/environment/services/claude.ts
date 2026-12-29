@@ -6,7 +6,7 @@ import "adaptive-extender/web";
 export interface ClaudeSnapshot {
 	id: string;
 	exists: boolean;
-	data(): unknown;
+	data(): any;
 }
 
 export interface ClaudeSnapshotListener {
@@ -15,7 +15,7 @@ export interface ClaudeSnapshotListener {
 
 export interface ClaudeDocument {
 	get(): Promise<ClaudeSnapshot>;
-	set(value: object): Promise<void>;
+	set(value: any): Promise<void>;
 	onSnapshot(listener: ClaudeSnapshotListener): void;
 }
 
@@ -38,19 +38,25 @@ export interface ClaudeDatabase {
 }
 
 export interface ClaudeMessageListener {
-	(message: unknown): void;
+	(message: any): void;
+}
+
+export interface ClaudeCall {
+	server: string;
+	tool: string;
+	input: any;
 }
 
 export interface ClaudeView {
 	onMessage(listener: ClaudeMessageListener): void;
-	update(call: object): void;
+	update(call: ClaudeCall): void;
 }
 
 export interface ClaudeEmbed {
-	render(host: HTMLElement, call: object): Promise<ClaudeView>;
-	input(): unknown;
+	render(host: HTMLElement, call: ClaudeCall): Promise<ClaudeView>;
+	input(): any;
 	onInput(listener: ClaudeMessageListener): void;
-	emit(message: object): void;
+	emit(message: any): void;
 }
 
 export interface Claude {
@@ -59,8 +65,8 @@ export interface Claude {
 }
 
 declare global {
-	interface Window {
-		claude?: Claude;
+	export interface Window {
+		claude: Claude | undefined;
 	}
 }
 //#endregion

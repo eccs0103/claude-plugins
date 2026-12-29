@@ -2,12 +2,13 @@
 
 import "adaptive-extender/web";
 import { type Deck } from "../models/deck.js";
+import { type SettingsService } from "../services/settings-service.js";
 import { CardView } from "./card-view.js";
 import { DecisionView, type Entry } from "./entry.js";
 import { Markup } from "./markup.js";
 
 //#region Section view
-export class SectionView {
+class SectionView {
 	#entries: readonly Entry[] = [];
 	#element: HTMLElement;
 	#rail: HTMLElement;
@@ -40,7 +41,6 @@ export class SectionView {
 		return this.#element;
 	}
 
-	// Holds the links of this section in the rail.
 	get rail(): HTMLElement {
 		return this.#rail;
 	}
@@ -48,7 +48,7 @@ export class SectionView {
 //#endregion
 
 //#region Topic view
-export class TopicView extends SectionView {
+class TopicView extends SectionView {
 	constructor(name: string) {
 		const sectionGroup = Markup.create("section", "group", null);
 		sectionGroup.ariaLabel = name;
@@ -60,8 +60,7 @@ export class TopicView extends SectionView {
 //#endregion
 
 //#region Round view
-// The questions whose answers Claude read together. The page and the rail each fold them, always both at once.
-export class RoundView extends SectionView {
+class RoundView extends SectionView {
 	constructor(number: number) {
 		const name = `Round ${number}`;
 		const detailsGroup = RoundView.#fold("group solved", name);
@@ -86,15 +85,16 @@ export class DeckView extends EventTarget {
 	#decisions: readonly DecisionView[];
 	#rounds: ReadonlyMap<number | null, RoundView> = new Map();
 
-	constructor({ topics, solved }: Deck) {
+	constructor(main: HTMLElement, { topics, solved }: Deck, settings: SettingsService) {
 		super();
 		const sections = new Map<TopicView, readonly CardView[]>();
-		for (const { name, cards } of topics) sections.set(new TopicView(name), cards.map(card => new CardView(card)));
+		for (const { name, cards } of topics) sections.set(new TopicView(name), cards.map(card => new CardView(card, settings)));
 		const cards = Array.from(sections.values()).flat();
 		for (const card of cards) card.addEventListener("reopen", event => this.#reopen(card));
 		this.#cards = cards;
 		this.#topics = sections;
 		this.#decisions = solved.map(decision => new DecisionView(decision));
+		this.addEventListener("arrange", event => main.append(...this.sections.map(section => section.element).filter(element => !element.isConnected)));
 		this.#arrange();
 	}
 
@@ -134,11 +134,10 @@ export class DeckView extends EventTarget {
 	// Runs once, when the page opens, so no question moves under the reader's eyes.
 	settle(): void {
 		for (const card of this.#cards) card.settle();
-		const { solved } = this;
-		const times = new Set(solved.map(entry => entry.seen).filter(seen => seen !== null));
-		const rounds: (number | null)[] = Array.from(times).toSorted((time, time2) => time - time2);
-		if (solved.some(entry => entry.seen === null)) rounds.unshift(null);
-		this.#rounds = new Map(rounds.map((seen, index) => [seen, new RoundView(index + 1)]));
+		const times = Array.from(new Set(this.solved.map(entry => entry.seen))).sort((seen, seen2) => (seen ?? -Infinity) - (seen2 ?? -Infinity));
+		const rounds = new Map<number | null, RoundView>();
+		for (const seen of times) rounds.set(seen, new RoundView(rounds.size + 1));
+		this.#rounds = rounds;
 		this.#arrange();
 	}
 

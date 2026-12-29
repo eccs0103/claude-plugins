@@ -24,7 +24,7 @@ export class NoteView extends EventTarget implements Choice {
 	}
 
 	#buildChoice(number: number): HTMLButtonElement {
-		const buttonChoice = Markup.button("choice", null);
+		const buttonChoice = Markup.button("flex with-gap", null);
 		buttonChoice.title = "Use the note as the answer";
 		buttonChoice.ariaLabel = `Use the note as the answer to question ${number}`;
 		buttonChoice.ariaPressed = "false";
@@ -34,7 +34,7 @@ export class NoteView extends EventTarget implements Choice {
 	}
 
 	#buildNote(number: number): HTMLTextAreaElement {
-		const textareaNote = Markup.create("textarea", "note", null);
+		const textareaNote = Markup.create("textarea", "note depth rounded with-padding", null);
 		textareaNote.rows = 1;
 		textareaNote.placeholder = "Add a note";
 		textareaNote.ariaLabel = `Note for question ${number}`;
@@ -77,7 +77,7 @@ export class NoteView extends EventTarget implements Choice {
 	}
 
 	get blank(): boolean {
-		return this.title === String.empty;
+		return String.isWhitespace(this.value);
 	}
 
 	get meant(): boolean {
@@ -92,10 +92,6 @@ export class NoteView extends EventTarget implements Choice {
 		this.#textareaNote.value = value;
 	}
 
-	get chosen(): boolean {
-		return this.#buttonChoice.ariaPressed === "true";
-	}
-
 	set chosen(value: boolean) {
 		this.#buttonChoice.ariaPressed = String(value);
 		this.#meant = value;
@@ -103,7 +99,9 @@ export class NoteView extends EventTarget implements Choice {
 
 	set locked(value: boolean) {
 		this.#element.ariaReadOnly = String(value);
-		this.#textareaNote.readOnly = value;
+		const textarea = this.#textareaNote;
+		textarea.readOnly = value;
+		for (const control of [this.#buttonChoice, textarea]) control.tabIndex = value ? -1 : 0;
 	}
 
 	expect(): void {
