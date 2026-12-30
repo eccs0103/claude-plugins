@@ -77,6 +77,7 @@ body {
 }
 
 main,
+.round::details-content,
 .group {
 	display: grid;
 	gap: var(--gap-card);
@@ -117,6 +118,7 @@ main {
 }
 
 .rail .links,
+.rail .part::details-content,
 div.part {
 	display: grid;
 	gap: var(--size-gap);
@@ -170,12 +172,12 @@ div.part {
 	border-bottom: var(--border-card);
 }
 
-.group:not(:has(~ .group:not([hidden], .solved))) > :last-child {
+.group:not(:has(~ .group:not([hidden]))) > :last-child {
 	border-bottom: 0;
 }
 
 /* The saved answers come a moment after the page, so the questions wait for them, but never longer than this */
-[data-waiting] :is(.group, .rail) {
+[data-waiting] :is(.round, .rail) {
 	animation: waiting var(--time-waiting);
 }
 
@@ -186,7 +188,7 @@ div.part {
 	}
 }
 
-/* The line that folds one round of solved questions */
+/* A round is the largest group: it holds topics, and topics hold questions, so its title is the largest text and its line the thickest */
 summary {
 	display: flex;
 	gap: var(--size-gap);
@@ -203,24 +205,17 @@ button.fold::before {
 	transition: rotate var(--time-duration);
 }
 
-summary::after {
-	content: "";
-	flex: 1;
-	border-top: var(--size-small-separator) solid var(--color-light-negative);
-}
-
 details:not([open]) > summary::before,
 .fold[aria-expanded="false"]::before {
 	rotate: -90deg;
 }
 
-.solved > summary {
-	padding-block: var(--size-gap);
+.round > summary {
+	padding: var(--size-large-gap) var(--padding-inline);
 }
 
-.solved::details-content {
-	display: grid;
-	gap: var(--gap-card);
+.round:not([hidden]) ~ .round {
+	border-top: var(--size-large-separator) solid var(--color-light-negative);
 }
 
 .card > .head {
@@ -462,8 +457,13 @@ details:not([open]) > summary::before,
 		align-self: start;
 	}
 
-	.part[open]::details-content {
+	details.part ~ details.part {
 		padding-top: var(--size-gap);
+		border-top: var(--size-separator) solid var(--color-light-negative);
+	}
+
+	.part[open]:has(> summary:not([hidden]))::details-content {
+		padding: var(--size-gap) 0 0 calc(var(--size-arrow) + var(--size-gap));
 	}
 }
 
@@ -757,11 +757,17 @@ details:not([open]) > summary::before,
 	}
 
 	.rail .links,
+	.rail .part::details-content,
 	div.part,
 	.part[open] {
 		display: flex;
 		align-items: center;
 		gap: var(--size-large-gap);
+	}
+
+	details.part ~ details.part {
+		padding-left: var(--size-large-gap);
+		border-left: var(--size-separator) solid var(--color-light-negative);
 	}
 
 	.grid {

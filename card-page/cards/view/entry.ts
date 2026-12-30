@@ -29,6 +29,10 @@ export class Entry extends EventTarget {
 		return null;
 	}
 
+	get solved(): boolean {
+		return true;
+	}
+
 	// The time when Claude read the answer, one for all answers read together. A decision made elsewhere has none, and counts as the oldest.
 	get seen(): number | null {
 		return null;

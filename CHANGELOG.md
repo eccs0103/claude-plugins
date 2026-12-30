@@ -1,3 +1,8 @@
+## 4.5.0 (30.12.2026)
+- **policy** `safe-agent`: added *You are not alone on this PC*. Other agents, long jobs and the user work at the same time: an agent stops, deletes, reverts or commits only its own things, keeps changes it did not make, and repeats a strange result before calling it a bug.
+- **tools** `showing-examples`: a round is now the largest group on the example page: a large title that holds topics, which hold questions, in the page and in the list. Before, it was a line of small grey text, and the list showed no topics inside it.
+- **tools** `showing-examples`: the open questions are a round too, first and open. Its title shows only when an older round exists.
+
 ## 4.4.0 (30.12.2026)
 - **tools** `showing-examples`: the example page colours code in every language [Shiki](https://shiki.style/languages) knows. Before, only five were built in.
 - **tools** `showing-examples`: `language` is required on every `code` and `output` row, and must be the language of the file in `detail`. The page check refuses a row without it; text with no language, such as a console or a file tree, takes `plaintext`.

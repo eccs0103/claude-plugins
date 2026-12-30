@@ -5783,6 +5783,9 @@ var Entry = class Entry extends EventTarget {
 	get letter() {
 		return null;
 	}
+	get solved() {
+		return true;
+	}
 	get seen() {
 		return null;
 	}
@@ -6217,19 +6220,31 @@ var CardView = class extends Entry {
 	}
 };
 // cards/view/deck-view.ts
-var SectionView = class {
+var TopicEntries = class {
+	name;
+	entries;
+	constructor(name, entries) {
+		this.name = name;
+		this.entries = entries;
+	}
+};
+var TopicView = class {
 	#entries = [];
+	#candidates;
 	#element;
 	#rail;
-	constructor(element, rail) {
-		this.#element = element;
-		this.#rail = rail;
+	constructor({ name, entries }) {
+		this.#candidates = entries;
+		const sectionGroup = Markup.create("section", "group", null);
+		sectionGroup.ariaLabel = name;
+		this.#element = sectionGroup;
+		const divRail = Markup.create("div", "part", null);
+		if (name !== null) divRail.append(Markup.create("div", "topic description", name));
+		this.#rail = divRail;
 	}
-	get entries() {
-		return this.#entries;
-	}
-	set entries(entries) {
+	arrange(holds) {
 		const section = this.#element;
+		const entries = this.#candidates.filter(holds);
 		for (const { element } of this.#entries) if (element.parentElement === section && !entries.some((entry) => entry.element === element)) element.remove();
 		let next = null;
 		for (const { element } of entries.toReversed()) {
@@ -6237,7 +6252,11 @@ var SectionView = class {
 			next = element;
 		}
 		section.hidden = entries.length === 0;
+		this.#rail.hidden = entries.length === 0;
 		this.#entries = entries;
+	}
+	get entries() {
+		return this.#entries;
 	}
 	get element() {
 		return this.#element;
@@ -6246,54 +6265,94 @@ var SectionView = class {
 		return this.#rail;
 	}
 };
-var TopicView = class extends SectionView {
-	constructor(name) {
-		const sectionGroup = Markup.create("section", "group", null);
-		sectionGroup.ariaLabel = name;
-		const divRail = Markup.create("div", "part", null);
-		divRail.append(Markup.create("div", "topic description", name));
-		super(sectionGroup, divRail);
+var RoundView = class RoundView {
+	#titles;
+	#topics;
+	#holds;
+	#element;
+	#rail;
+	constructor(topics, holds) {
+		const views = topics.map((topic) => new TopicView(topic));
+		const titles = [Markup.create("h2", null, null), Markup.create("h3", null, null)];
+		const [h2Round, h3Rail] = titles;
+		const detailsRound = RoundView.#fold("round", h2Round, views.map((view) => view.element));
+		const detailsRail = RoundView.#fold("part", h3Rail, views.map((view) => view.rail));
+		detailsRound.addEventListener("toggle", (event) => detailsRail.open = detailsRound.open);
+		detailsRail.addEventListener("toggle", (event) => detailsRound.open = detailsRail.open);
+		this.#titles = titles;
+		this.#topics = views;
+		this.#holds = holds;
+		this.#element = detailsRound;
+		this.#rail = detailsRail;
 	}
-};
-var RoundView = class RoundView extends SectionView {
-	constructor(number) {
-		const name = `Round ${number}`;
-		const detailsGroup = RoundView.#fold("group solved", name);
-		const detailsRail = RoundView.#fold("part", name);
-		detailsGroup.addEventListener("toggle", (event) => detailsRail.open = detailsGroup.open);
-		detailsRail.addEventListener("toggle", (event) => detailsGroup.open = detailsRail.open);
-		super(detailsGroup, detailsRail);
-	}
-	static #fold(classes, name) {
+	static #fold(classes, title, parts) {
 		const detailsFold = Markup.create("details", classes, null);
-		detailsFold.append(Markup.create("summary", "description font-smaller-2", name));
+		const summary = Markup.create("summary", null, null);
+		summary.append(title);
+		detailsFold.append(summary, ...parts);
 		return detailsFold;
+	}
+	arrange() {
+		for (const topic of this.#topics) topic.arrange(this.#holds);
+		this.#element.hidden = this.empty;
+	}
+	get topics() {
+		return this.#topics;
+	}
+	get empty() {
+		return this.#topics.every((topic) => topic.entries.length === 0);
+	}
+	get element() {
+		return this.#element;
+	}
+	get rail() {
+		return this.#rail;
+	}
+	set open(value) {
+		this.#element.open = value;
+		this.#rail.open = value;
+	}
+	set number(value) {
+		for (const title of this.#titles) title.textContent = `Round ${value}`;
+	}
+	set titled(value) {
+		for (const { parentElement } of this.#titles) parentElement?.toggleAttribute("hidden", !value);
 	}
 };
 var DeckView = class extends EventTarget {
+	#main;
 	#cards;
 	#topics;
-	#decisions;
-	#rounds = /* @__PURE__ */ new Map();
+	#current;
+	#past = [];
 	constructor(main, { topics, solved }, settings) {
 		super();
-		const sections = /* @__PURE__ */ new Map();
-		for (const { name, cards } of topics) sections.set(new TopicView(name), cards.map((card) => new CardView(card, settings)));
-		const cards = Array.from(sections.values()).flat();
+		this.#main = main;
+		const cards = [];
+		const groups = [];
+		for (const topic of topics) {
+			const views = topic.cards.map((card) => new CardView(card, settings));
+			cards.push(...views);
+			groups.push(new TopicEntries(topic.name, views));
+		}
+		groups.push(new TopicEntries(null, solved.map((decision) => new DecisionView(decision))));
 		for (const card of cards) card.addEventListener("reopen", (event) => this.#reopen(card));
 		this.#cards = cards;
-		this.#topics = sections;
-		this.#decisions = solved.map((decision) => new DecisionView(decision));
-		this.addEventListener("arrange", (event) => main.append(...this.sections.map((section) => section.element).filter((element) => !element.isConnected)));
+		this.#topics = groups;
+		this.#current = new RoundView(groups, (entry) => !entry.solved);
+		this.#current.open = true;
 		this.#arrange();
 	}
 	#arrange() {
-		for (const [topic, cards] of this.#topics) topic.entries = cards.filter((card) => !card.solved);
-		const { solved } = this;
-		for (const [seen, round] of this.#rounds) round.entries = solved.filter((entry) => entry.seen === seen);
+		const current = this.#current;
+		const past = this.#past;
+		for (const round of [current, ...past]) round.arrange();
+		current.titled = past.some((round) => !round.empty);
+		this.#main.append(...this.rounds.map((round) => round.element).filter((element) => !element.isConnected));
 		this.dispatchEvent(new Event("arrange"));
 	}
 	#reopen(card) {
+		this.#current.open = true;
 		this.#arrange();
 		card.element.scrollIntoView({
 			block: "start",
@@ -6303,11 +6362,8 @@ var DeckView = class extends EventTarget {
 	get cards() {
 		return this.#cards;
 	}
-	get solved() {
-		return [...this.#decisions, ...this.#cards.filter((card) => card.solved)].toSorted((entry, entry2) => entry.number - entry2.number);
-	}
-	get sections() {
-		return [...this.#topics.keys(), ...Array.from(this.#rounds.values()).reverse()];
+	get rounds() {
+		return [this.#current, ...this.#past];
 	}
 	get open() {
 		return this.#cards.filter((card) => !card.solved);
@@ -6317,10 +6373,10 @@ var DeckView = class extends EventTarget {
 	}
 	settle() {
 		for (const card of this.#cards) card.settle();
-		const times = Array.from(new Set(this.solved.map((entry) => entry.seen))).sort((seen, seen2) => (seen ?? -1e400) - (seen2 ?? -1e400));
-		const rounds = /* @__PURE__ */ new Map();
-		for (const seen of times) rounds.set(seen, new RoundView(rounds.size + 1));
-		this.#rounds = rounds;
+		const solved = this.#topics.flatMap((topic) => topic.entries).filter((entry) => entry.solved);
+		const times = Array.from(new Set(solved.map((entry) => entry.seen))).sort((seen, seen2) => (seen ?? -1e400) - (seen2 ?? -1e400));
+		this.#past = times.map((seen) => new RoundView(this.#topics, (entry) => entry.solved && entry.seen === seen)).reverse();
+		for (const [index, round] of this.rounds.toReversed().entries()) round.number = index + 1;
 		this.#arrange();
 	}
 	static report(main, mistakes) {
@@ -6365,13 +6421,10 @@ var Rail = class Rail {
 		settings.addEventListener("change", (event) => this.#watch());
 		this.#fill(divLinks, deck);
 	}
-	#fill(divLinks, { sections }) {
+	#fill(divLinks, { rounds }) {
 		const previous = this.#links;
 		const links = /* @__PURE__ */ new Map();
-		const items = [];
-		for (const section of sections) {
-			const { entries, rail } = section;
-			if (entries.length === 0) continue;
+		for (const { entries, rail } of rounds.flatMap((round) => round.topics)) {
 			const divItems = Markup.create("div", "items", null);
 			for (const entry of entries) {
 				const { element } = entry;
@@ -6381,9 +6434,8 @@ var Rail = class Rail {
 			}
 			rail.querySelector(".items")?.remove();
 			rail.append(divItems);
-			items.push(rail);
 		}
-		divLinks.replaceChildren(...items);
+		divLinks.replaceChildren(...rounds.filter((round) => !round.empty).map((round) => round.rail));
 		this.#links = links;
 		this.#watch();
 	}
@@ -7350,6 +7402,7 @@ body {
 }
 
 main,
+.round::details-content,
 .group {
 	display: grid;
 	gap: var(--gap-card);
@@ -7390,6 +7443,7 @@ main {
 }
 
 .rail .links,
+.rail .part::details-content,
 div.part {
 	display: grid;
 	gap: var(--size-gap);
@@ -7443,12 +7497,12 @@ div.part {
 	border-bottom: var(--border-card);
 }
 
-.group:not(:has(~ .group:not([hidden], .solved))) > :last-child {
+.group:not(:has(~ .group:not([hidden]))) > :last-child {
 	border-bottom: 0;
 }
 
 /* The saved answers come a moment after the page, so the questions wait for them, but never longer than this */
-[data-waiting] :is(.group, .rail) {
+[data-waiting] :is(.round, .rail) {
 	animation: waiting var(--time-waiting);
 }
 
@@ -7459,7 +7513,7 @@ div.part {
 	}
 }
 
-/* The line that folds one round of solved questions */
+/* A round is the largest group: it holds topics, and topics hold questions, so its title is the largest text and its line the thickest */
 summary {
 	display: flex;
 	gap: var(--size-gap);
@@ -7476,24 +7530,17 @@ button.fold::before {
 	transition: rotate var(--time-duration);
 }
 
-summary::after {
-	content: "";
-	flex: 1;
-	border-top: var(--size-small-separator) solid var(--color-light-negative);
-}
-
 details:not([open]) > summary::before,
 .fold[aria-expanded="false"]::before {
 	rotate: -90deg;
 }
 
-.solved > summary {
-	padding-block: var(--size-gap);
+.round > summary {
+	padding: var(--size-large-gap) var(--padding-inline);
 }
 
-.solved::details-content {
-	display: grid;
-	gap: var(--gap-card);
+.round:not([hidden]) ~ .round {
+	border-top: var(--size-large-separator) solid var(--color-light-negative);
 }
 
 .card > .head {
@@ -7735,8 +7782,13 @@ details:not([open]) > summary::before,
 		align-self: start;
 	}
 
-	.part[open]::details-content {
+	details.part ~ details.part {
 		padding-top: var(--size-gap);
+		border-top: var(--size-separator) solid var(--color-light-negative);
+	}
+
+	.part[open]:has(> summary:not([hidden]))::details-content {
+		padding: var(--size-gap) 0 0 calc(var(--size-arrow) + var(--size-gap));
 	}
 }
 
@@ -8030,11 +8082,17 @@ details:not([open]) > summary::before,
 	}
 
 	.rail .links,
+	.rail .part::details-content,
 	div.part,
 	.part[open] {
 		display: flex;
 		align-items: center;
 		gap: var(--size-large-gap);
+	}
+
+	details.part ~ details.part {
+		padding-left: var(--size-large-gap);
+		border-left: var(--size-separator) solid var(--color-light-negative);
 	}
 
 	.grid {

@@ -7,6 +7,14 @@ description: Use before any git write, any MCP call that creates, updates, delet
 
 The user's machine, repositories and accounts change only when the user asks for that exact change. Everything else is read-only.
 
+## You are not alone on this PC
+
+Other agents, long jobs and the user work on this PC at the same time as you, often in the same project, browser and accounts. Whatever you did not make or start in this session belongs to one of them, also when it looks broken, unused or left over.
+
+- **Stop, close, delete, revert or commit only your own**, by its exact process id, tab or path. Never clean up by name or pattern (every `node`, every temporary folder). A busy port, a locked file or a full GPU is someone's work: wait, or tell the user.
+- **Something changed without you** (a file, a commit, a branch, a running server): it is their work in progress. Read it again right before you edit, keep it, and build on it.
+- **A strange result can be theirs:** a failing build can come from their half-written edit, a slow measurement from their load. Look at what else changed or runs, and repeat it before you call it a bug or a number.
+
 ## Git is read-only
 
 **Reading git is free:** `status`, `log`, `diff`, `show`, `blame`, `ls-files`, `config --get`, and any other command that changes nothing.

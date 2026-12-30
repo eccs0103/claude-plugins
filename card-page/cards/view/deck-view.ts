@@ -7,24 +7,41 @@ import { CardView } from "./card-view.js";
 import { DecisionView, type Entry } from "./entry.js";
 import { Markup } from "./markup.js";
 
-//#region Section view
-class SectionView {
+//#region Topic view
+interface EntryFilter {
+	(entry: Entry): boolean;
+}
+
+class TopicEntries {
+	name: string | null;
+	entries: readonly Entry[];
+
+	constructor(name: string | null, entries: readonly Entry[]) {
+		this.name = name;
+		this.entries = entries;
+	}
+}
+
+class TopicView {
 	#entries: readonly Entry[] = [];
+	#candidates: readonly Entry[];
 	#element: HTMLElement;
 	#rail: HTMLElement;
 
-	constructor(element: HTMLElement, rail: HTMLElement) {
-		this.#element = element;
-		this.#rail = rail;
-	}
-
-	get entries(): readonly Entry[] {
-		return this.#entries;
+	constructor({ name, entries }: TopicEntries) {
+		this.#candidates = entries;
+		const sectionGroup = Markup.create("section", "group", null);
+		sectionGroup.ariaLabel = name;
+		this.#element = sectionGroup;
+		const divRail = Markup.create("div", "part", null);
+		if (name !== null) divRail.append(Markup.create("div", "topic description", name));
+		this.#rail = divRail;
 	}
 
 	// Only an entry out of its place moves: a moved one loses its scroll position.
-	set entries(entries: readonly Entry[]) {
+	arrange(holds: EntryFilter): void {
 		const section = this.#element;
+		const entries = this.#candidates.filter(holds);
 		for (const { element } of this.#entries) {
 			if (element.parentElement === section && !entries.some(entry => entry.element === element)) element.remove();
 		}
@@ -34,7 +51,12 @@ class SectionView {
 			next = element;
 		}
 		section.hidden = entries.length === 0;
+		this.#rail.hidden = entries.length === 0;
 		this.#entries = entries;
+	}
+
+	get entries(): readonly Entry[] {
+		return this.#entries;
 	}
 
 	get element(): HTMLElement {
@@ -47,65 +69,112 @@ class SectionView {
 }
 //#endregion
 
-//#region Topic view
-class TopicView extends SectionView {
-	constructor(name: string) {
-		const sectionGroup = Markup.create("section", "group", null);
-		sectionGroup.ariaLabel = name;
-		const divRail = Markup.create("div", "part", null);
-		divRail.append(Markup.create("div", "topic description", name));
-		super(sectionGroup, divRail);
-	}
-}
-//#endregion
-
 //#region Round view
-class RoundView extends SectionView {
-	constructor(number: number) {
-		const name = `Round ${number}`;
-		const detailsGroup = RoundView.#fold("group solved", name);
-		const detailsRail = RoundView.#fold("part", name);
-		detailsGroup.addEventListener("toggle", event => detailsRail.open = detailsGroup.open);
-		detailsRail.addEventListener("toggle", event => detailsGroup.open = detailsRail.open);
-		super(detailsGroup, detailsRail);
+class RoundView {
+	#titles: readonly HTMLElement[];
+	#topics: readonly TopicView[];
+	#holds: EntryFilter;
+	#element: HTMLDetailsElement;
+	#rail: HTMLDetailsElement;
+
+	constructor(topics: readonly TopicEntries[], holds: EntryFilter) {
+		const views = topics.map(topic => new TopicView(topic));
+		const titles = [Markup.create("h2", null, null), Markup.create("h3", null, null)];
+		const [h2Round, h3Rail] = titles;
+		const detailsRound = RoundView.#fold("round", h2Round, views.map(view => view.element));
+		const detailsRail = RoundView.#fold("part", h3Rail, views.map(view => view.rail));
+		detailsRound.addEventListener("toggle", event => detailsRail.open = detailsRound.open);
+		detailsRail.addEventListener("toggle", event => detailsRound.open = detailsRail.open);
+		this.#titles = titles;
+		this.#topics = views;
+		this.#holds = holds;
+		this.#element = detailsRound;
+		this.#rail = detailsRail;
 	}
 
-	static #fold(classes: string, name: string): HTMLDetailsElement {
+	static #fold(classes: string, title: HTMLElement, parts: readonly HTMLElement[]): HTMLDetailsElement {
 		const detailsFold = Markup.create("details", classes, null);
-		detailsFold.append(Markup.create("summary", "description font-smaller-2", name));
+		const summary = Markup.create("summary", null, null);
+		summary.append(title);
+		detailsFold.append(summary, ...parts);
 		return detailsFold;
+	}
+
+	arrange(): void {
+		for (const topic of this.#topics) topic.arrange(this.#holds);
+		this.#element.hidden = this.empty;
+	}
+
+	get topics(): readonly TopicView[] {
+		return this.#topics;
+	}
+
+	get empty(): boolean {
+		return this.#topics.every(topic => topic.entries.length === 0);
+	}
+
+	get element(): HTMLElement {
+		return this.#element;
+	}
+
+	get rail(): HTMLElement {
+		return this.#rail;
+	}
+
+	set open(value: boolean) {
+		this.#element.open = value;
+		this.#rail.open = value;
+	}
+
+	set number(value: number) {
+		for (const title of this.#titles) title.textContent = `Round ${value}`;
+	}
+
+	set titled(value: boolean) {
+		for (const { parentElement } of this.#titles) parentElement?.toggleAttribute("hidden", !value);
 	}
 }
 //#endregion
 
 //#region Deck view
 export class DeckView extends EventTarget {
+	#main: HTMLElement;
 	#cards: readonly CardView[];
-	#topics: ReadonlyMap<TopicView, readonly CardView[]>;
-	#decisions: readonly DecisionView[];
-	#rounds: ReadonlyMap<number | null, RoundView> = new Map();
+	#topics: readonly TopicEntries[];
+	#current: RoundView;
+	#past: readonly RoundView[] = [];
 
 	constructor(main: HTMLElement, { topics, solved }: Deck, settings: SettingsService) {
 		super();
-		const sections = new Map<TopicView, readonly CardView[]>();
-		for (const { name, cards } of topics) sections.set(new TopicView(name), cards.map(card => new CardView(card, settings)));
-		const cards = Array.from(sections.values()).flat();
+		this.#main = main;
+		const cards: CardView[] = [];
+		const groups: TopicEntries[] = [];
+		for (const topic of topics) {
+			const views = topic.cards.map(card => new CardView(card, settings));
+			cards.push(...views);
+			groups.push(new TopicEntries(topic.name, views));
+		}
+		groups.push(new TopicEntries(null, solved.map(decision => new DecisionView(decision))));
 		for (const card of cards) card.addEventListener("reopen", event => this.#reopen(card));
 		this.#cards = cards;
-		this.#topics = sections;
-		this.#decisions = solved.map(decision => new DecisionView(decision));
-		this.addEventListener("arrange", event => main.append(...this.sections.map(section => section.element).filter(element => !element.isConnected)));
+		this.#topics = groups;
+		this.#current = new RoundView(groups, entry => !entry.solved);
+		this.#current.open = true;
 		this.#arrange();
 	}
 
+	// The open questions need the name of their round only beside an older one.
 	#arrange(): void {
-		for (const [topic, cards] of this.#topics) topic.entries = cards.filter(card => !card.solved);
-		const { solved } = this;
-		for (const [seen, round] of this.#rounds) round.entries = solved.filter(entry => entry.seen === seen);
+		const current = this.#current;
+		const past = this.#past;
+		for (const round of [current, ...past]) round.arrange();
+		current.titled = past.some(round => !round.empty);
+		this.#main.append(...this.rounds.map(round => round.element).filter(element => !element.isConnected));
 		this.dispatchEvent(new Event("arrange"));
 	}
 
 	#reopen(card: CardView): void {
+		this.#current.open = true;
 		this.#arrange();
 		card.element.scrollIntoView({ block: "start", behavior: "instant" });
 	}
@@ -114,13 +183,8 @@ export class DeckView extends EventTarget {
 		return this.#cards;
 	}
 
-	get solved(): readonly Entry[] {
-		const solved: readonly Entry[] = [...this.#decisions, ...this.#cards.filter(card => card.solved)];
-		return solved.toSorted((entry, entry2) => entry.number - entry2.number);
-	}
-
-	get sections(): readonly SectionView[] {
-		return [...this.#topics.keys(), ...Array.from(this.#rounds.values()).reverse()];
+	get rounds(): readonly RoundView[] {
+		return [this.#current, ...this.#past];
 	}
 
 	get open(): readonly CardView[] {
@@ -134,10 +198,10 @@ export class DeckView extends EventTarget {
 	// Runs once, when the page opens, so no question moves under the reader's eyes.
 	settle(): void {
 		for (const card of this.#cards) card.settle();
-		const times = Array.from(new Set(this.solved.map(entry => entry.seen))).sort((seen, seen2) => (seen ?? -Infinity) - (seen2 ?? -Infinity));
-		const rounds = new Map<number | null, RoundView>();
-		for (const seen of times) rounds.set(seen, new RoundView(rounds.size + 1));
-		this.#rounds = rounds;
+		const solved = this.#topics.flatMap(topic => topic.entries).filter(entry => entry.solved);
+		const times = Array.from(new Set(solved.map(entry => entry.seen))).sort((seen, seen2) => (seen ?? -Infinity) - (seen2 ?? -Infinity));
+		this.#past = times.map(seen => new RoundView(this.#topics, entry => entry.solved && entry.seen === seen)).reverse();
+		for (const [index, round] of this.rounds.toReversed().entries()) round.number = index + 1;
 		this.#arrange();
 	}
 

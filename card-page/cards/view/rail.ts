@@ -21,13 +21,10 @@ export class Rail {
 		this.#fill(divLinks, deck);
 	}
 
-	#fill(divLinks: HTMLElement, { sections }: DeckView): void {
+	#fill(divLinks: HTMLElement, { rounds }: DeckView): void {
 		const previous = this.#links;
 		const links = new Map<Element, HTMLAnchorElement>();
-		const items: HTMLElement[] = [];
-		for (const section of sections) {
-			const { entries, rail } = section;
-			if (entries.length === 0) continue;
+		for (const { entries, rail } of rounds.flatMap(round => round.topics)) {
 			const divItems = Markup.create("div", "items", null);
 			for (const entry of entries) {
 				const { element } = entry;
@@ -37,9 +34,8 @@ export class Rail {
 			}
 			rail.querySelector(".items")?.remove();
 			rail.append(divItems);
-			items.push(rail);
 		}
-		divLinks.replaceChildren(...items);
+		divLinks.replaceChildren(...rounds.filter(round => !round.empty).map(round => round.rail));
 		this.#links = links;
 		this.#watch();
 	}
