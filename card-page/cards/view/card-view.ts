@@ -8,11 +8,9 @@ import { Power, type Settings } from "../models/settings.js";
 import { type MonacoService } from "../services/monaco-service.js";
 import { type SettingsService } from "../services/settings-service.js";
 import { RowView } from "./cell-view.js";
-import { type Choice } from "./choice.js";
+import { type Choice, HeadView, NoteView } from "./choice.js";
 import { Entry } from "./entry.js";
-import { HeadView } from "./head-view.js";
 import { Markup } from "./markup.js";
-import { NoteView } from "./note-view.js";
 
 //#region Card view
 export class CardView extends Entry {
@@ -37,7 +35,7 @@ export class CardView extends Entry {
 
 	constructor(card: Card, { content }: SettingsService) {
 		const { number, problem, about, letters } = card;
-		super(Markup.create("section", "card", null), "card", number);
+		super(Markup.create("section", "card layer", null), "card", number);
 		this.#heads = Array.from(card.solutions).map(([letter, solution]) => new HeadView(letter, solution));
 		this.#rows = card.rows.map(row => new RowView(row, letters));
 		this.#switches = this.#buildSwitches();
@@ -70,7 +68,7 @@ export class CardView extends Entry {
 
 	#buildFold(number: number, about: string | null): HTMLButtonElement {
 		const buttonFold = Markup.button("fold", null);
-		buttonFold.append(Markup.create("span", "num", `${number}.`), this.#spanProblem, Markup.create("span", "about description font-smaller-2", about), this.#spanPicked);
+		buttonFold.append(Markup.create("span", "arrow icon in-line", null), Markup.create("span", "num", `${number}.`), this.#spanProblem, Markup.create("span", "about description font-smaller-2", about), this.#spanPicked);
 		Markup.explain(buttonFold, [about]);
 		buttonFold.addEventListener("click", event => this.#fold(!this.#folded));
 		return buttonFold;
@@ -126,7 +124,7 @@ export class CardView extends Entry {
 		divTools.append(divSwitch, divActions);
 		const divTop = Markup.create("div", "top", null);
 		divTop.append(this.#buttonFold, divTools);
-		const headerCard = Markup.create("header", "head", null);
+		const headerCard = Markup.create("header", "head layer", null);
 		headerCard.append(divTop, this.#note.element, this.#divHeads);
 		this.element.append(headerCard, this.#divRows);
 	}
@@ -175,12 +173,13 @@ export class CardView extends Entry {
 	}
 
 	restore(state: CardState): void {
-		const { note, noted, answer, shown, folded, seen, spent } = state;
-		if (!spent) {
+		const { note, noted, answer, shown, folded, seen } = state;
+		const columns = this.#columns;
+		if (!state.spent(columns)) {
 			this.#note.value = note;
 			this.#noted = noted ?? !String.isEmpty(note);
 		}
-		if (state.fits(this.#columns)) {
+		if (state.fits(columns)) {
 			const choice = this.#choices.find(choice => choice.text === answer);
 			if (choice !== undefined) this.#choose(choice);
 			if (shown.length > 0) this.#picks = new Set(shown);
@@ -192,7 +191,17 @@ export class CardView extends Entry {
 	}
 
 	confirm(state: CardState): void {
-		if (state.confirms(this.state)) this.#seen = state.seen;
+		if (!state.confirms(this.state)) return;
+		this.#seen = state.seen;
+		this.dispatchEvent(new Event("read"));
+	}
+
+	// The page opens or closes the card, not the reader, so nothing is saved.
+	present(folded: boolean): void {
+		if (folded === this.#folded) return;
+		this.#lay(folded);
+		this.#render();
+		this.dispatchEvent(new Event("present"));
 	}
 
 	settle(): void {
@@ -223,7 +232,12 @@ export class CardView extends Entry {
 	#change(name: string): void {
 		this.#touched = true;
 		this.#seen = null;
+		this.#sign();
 		this.dispatchEvent(new Event(name));
+	}
+
+	#sign(): void {
+		this.element.toggleAttribute("data-written", !this.#note.blank);
 	}
 
 	#press(settings: Settings, choice: Choice): void {
@@ -256,10 +270,14 @@ export class CardView extends Entry {
 	}
 
 	// A closed card already shows a note that is its answer, so the field closes with it.
-	#fold(folded: boolean): void {
+	#lay(folded: boolean): void {
 		const note = this.#note;
 		this.#folded = folded;
 		if (folded && (note.blank || note === this.#chosen)) this.#noted = false;
+	}
+
+	#fold(folded: boolean): void {
+		this.#lay(folded);
 		this.#show();
 	}
 
@@ -298,6 +316,7 @@ export class CardView extends Entry {
 		const { element, shown } = this;
 		const folded = this.#folded;
 		const noted = this.#noted;
+		this.#sign();
 		element.toggleAttribute("data-noted", noted);
 		element.style.setProperty("--shown", String(this.#picks.size));
 		this.#buttonFold.ariaExpanded = String(!folded);

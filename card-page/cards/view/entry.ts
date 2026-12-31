@@ -45,14 +45,14 @@ export class DecisionView extends Entry {
 	#letter: string | null;
 
 	constructor({ number, problem, letter, answer }: Decision) {
-		const sectionCard = Markup.create("section", "card", null);
+		const sectionCard = Markup.create("section", "card layer", null);
 		super(sectionCard, "solved", number);
 		this.#letter = letter;
 		const spanPicked = Markup.create("span", "picked", null);
 		spanPicked.append(...Markup.answer(letter ?? String.empty, answer));
 		const divFold = Markup.create("div", "fold", null);
 		divFold.append(Markup.create("span", "num", `${number}.`), Markup.create("span", "problem", problem), spanPicked);
-		const headerCard = Markup.create("header", "head", null);
+		const headerCard = Markup.create("header", "head layer", null);
 		headerCard.append(divFold);
 		sectionCard.append(headerCard);
 	}

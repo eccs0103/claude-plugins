@@ -3971,7 +3971,7 @@ function _decoratorStart(base, target, elements) {
 	return array;
 }
 // cards/models/settings.ts
-var _superclass, _look_dec, _describe_dec, _fold_dec, _wrap_dec, _superclass2, _settings_dec, _superclass3, _text_dec;
+var _superclass, _look_dec, _describe_dec, _open_dec, _fold_dec, _wrap_dec, _superclass2, _settings_dec, _superclass3, _text_dec;
 var _init, _init2, _init3;
 var Look = /* @__PURE__ */ function(Look) {
 	Look["line"] = "line";
@@ -3989,29 +3989,39 @@ var Power = /* @__PURE__ */ function(Power) {
 	Power["off"] = "off";
 	return Power;
 }({});
-var _Settings = class Settings extends (_superclass = Model, _look_dec = [[void 0, Field(Enum.Of(Look), { name: "look" })]], _describe_dec = [[void 0, Field(Enum.Of(Visibility), { name: "describe" })]], _fold_dec = [[void 0, Field(Enum.Of(Power), { name: "fold" })]], _wrap_dec = [[void 0, Field(Enum.Of(Power), { name: "wrap" })]], _superclass) {
+var Opening = /* @__PURE__ */ function(Opening) {
+	Opening["all"] = "all";
+	Opening["one"] = "one";
+	Opening["none"] = "none";
+	return Opening;
+}({});
+var _Settings = class Settings extends (_superclass = Model, _look_dec = [[void 0, Field(Enum.Of(Look), { name: "look" })]], _describe_dec = [[void 0, Field(Enum.Of(Visibility), { name: "describe" })]], _open_dec = [[void 0, Field(Enum.Of(Opening), { name: "open" })]], _fold_dec = [[void 0, Field(Enum.Of(Power), { name: "fold" })]], _wrap_dec = [[void 0, Field(Enum.Of(Power), { name: "wrap" })]], _superclass) {
 	constructor() {
 		super();
 		_defineProperty(this, "look", _runInitializers(_init, 8, this));
 		_runInitializers(_init, 11, this);
 		_defineProperty(this, "describe", _runInitializers(_init, 12, this));
 		_runInitializers(_init, 15, this);
-		_defineProperty(this, "fold", _runInitializers(_init, 16, this));
+		_defineProperty(this, "open", _runInitializers(_init, 16, this));
 		_runInitializers(_init, 19, this);
-		_defineProperty(this, "wrap", _runInitializers(_init, 20, this));
+		_defineProperty(this, "fold", _runInitializers(_init, 20, this));
 		_runInitializers(_init, 23, this);
+		_defineProperty(this, "wrap", _runInitializers(_init, 24, this));
+		_runInitializers(_init, 27, this);
 		this.look = "line";
 		this.describe = "show";
+		this.open = "all";
 		this.fold = "on";
 		this.wrap = "off";
 	}
-	equals({ look, describe, fold, wrap }) {
-		return this.look === look && this.describe === describe && this.fold === fold && this.wrap === wrap;
+	equals({ look, describe, open, fold, wrap }) {
+		return this.look === look && this.describe === describe && this.open === open && this.fold === fold && this.wrap === wrap;
 	}
 };
 _init = _decoratorStart(_superclass);
 _decorateElement(_init, 5, "look", _look_dec, _Settings);
 _decorateElement(_init, 5, "describe", _describe_dec, _Settings);
+_decorateElement(_init, 5, "open", _open_dec, _Settings);
 _decorateElement(_init, 5, "fold", _fold_dec, _Settings);
 _decorateElement(_init, 5, "wrap", _wrap_dec, _Settings);
 _decoratorMetadata(_init, _Settings);

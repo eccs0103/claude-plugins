@@ -35,7 +35,7 @@ export class Rail {
 			rail.querySelector(".items")?.remove();
 			rail.append(divItems);
 		}
-		divLinks.replaceChildren(...rounds.filter(round => !round.empty).map(round => round.rail));
+		divLinks.replaceChildren(...rounds.filter(round => !round.empty).flatMap(round => [round.button, round.rail]));
 		this.#links = links;
 		this.#watch();
 	}

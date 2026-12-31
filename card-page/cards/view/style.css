@@ -1,21 +1,14 @@
 * {
-	text-overflow: clip;
 	scroll-behavior: auto;
 }
 
-:is(summary, a):hover {
+a:hover {
 	opacity: 0.8;
 	transition: var(--time-duration);
 }
 
-:is(summary, a):active {
+a:active {
 	opacity: 0.6;
-}
-
-dialog {
-	width: clamp(calc(10 * var(--size-standart)), 40vw, calc(20 * var(--size-standart)));
-	min-width: 0;
-	max-width: calc(100vw - 2 * var(--size-large-gap));
 }
 
 dialog#reopen footer {
@@ -28,19 +21,16 @@ form > .section {
 
 /* Page: a look changes only the tokens of :root; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
 :root {
-	--size-column: calc(10 * var(--size-standart));
+	--size-column: 50ch;
 	--size-rail: 9em;
 	--size-label: 9em;
 	--size-arrow: 1em;
-	--size-number: 1.5em;
-	--size-gear: 1.5em;
+	--size-number: 3ch;
 	--size-hairline: 1px;
 	--size-code: 12px;
-	--size-code-line: 16px;
 	--size-diagram: 9px;
 	--size-bar: 0px;
 	scroll-padding-top: var(--size-bar);
-	scrollbar-color: var(--color-light-negative) transparent;
 	--color-page: var(--color-main);
 	--size-radius: 0;
 	--border-card: var(--size-separator) solid var(--color-heavy-main);
@@ -51,6 +41,8 @@ form > .section {
 	--border-row: 0;
 	--gap-row: var(--size-gap);
 	--time-waiting: 2s;
+	--share-verdict: 20%;
+	--share-fade: 50%;
 }
 
 :root[data-look="panel"] {
@@ -77,7 +69,7 @@ body {
 }
 
 main,
-.round::details-content,
+.round,
 .group {
 	display: grid;
 	gap: var(--gap-card);
@@ -114,19 +106,16 @@ main {
 .rail,
 .card {
 	border-radius: var(--size-radius);
-	background-color: var(--color-main);
 }
 
 .rail .links,
-.rail .part::details-content,
-div.part {
+.part {
 	display: grid;
 	gap: var(--size-gap);
 }
 
 .rail .links {
 	overflow-y: auto;
-	scrollbar-width: thin;
 }
 
 .rail .items {
@@ -147,8 +136,6 @@ div.part {
 	--url: url(../../assets/icons/gear.svg);
 	display: block;
 	margin-inline: auto;
-	width: var(--size-gear);
-	height: var(--size-gear);
 }
 
 .answer {
@@ -162,8 +149,76 @@ div.part {
 	--url: url(../../assets/icons/copy.svg);
 }
 
-#unsaved {
-	color: var(--color-error);
+/* Copy is only for a page that cannot save */
+.rail:not([data-unsaved]) > .answer {
+	display: none;
+}
+
+.progress {
+	--color-step: var(--color-highlight);
+	display: flex;
+	gap: var(--size-gap);
+	align-items: center;
+	color: var(--color-light-negative);
+}
+
+[data-unsaved] > .progress {
+	--color-step: var(--color-error);
+}
+
+.progress[data-answered] > .tick {
+	color: var(--color-step);
+}
+
+.tick {
+	--url: url(../../assets/icons/check.svg);
+}
+
+[data-read] > .tick {
+	--url: url(../../assets/icons/check-double.svg);
+}
+
+.bar {
+	display: flex;
+	flex: 1;
+	gap: min(var(--size-small-separator), 20% / var(--steps, 1));
+	min-width: var(--size-large-standart);
+}
+
+.step {
+	flex: 1;
+	height: var(--size-small-gap);
+	border-radius: var(--size-small-gap);
+	background-color: var(--color-light-negative);
+}
+
+.step[data-answered] {
+	background-color: var(--color-step);
+}
+
+/* Only a screen reader needs the words of the bar */
+.unseen {
+	position: absolute;
+	width: var(--size-hairline);
+	height: var(--size-hairline);
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.turn {
+	padding: 0;
+	text-align: left;
+	font-weight: 600;
+	white-space: nowrap;
+	color: var(--color-highlight);
+}
+
+.turn[data-finished] {
+	color: inherit;
+}
+
+.turn[aria-pressed="false"] {
+	color: var(--color-light-negative);
 }
 
 .card {
@@ -172,7 +227,7 @@ div.part {
 	border-bottom: var(--border-card);
 }
 
-.group:not(:has(~ .group:not([hidden]))) > :last-child {
+.group[data-last] > :last-child {
 	border-bottom: 0;
 }
 
@@ -188,33 +243,18 @@ div.part {
 	}
 }
 
-/* A round is the largest group: it holds topics, and topics hold questions, so its title is the largest text and its line the thickest */
-summary {
-	display: flex;
-	gap: var(--size-gap);
-	align-items: center;
-	white-space: nowrap;
-	cursor: pointer;
-}
-
-summary::before,
-button.fold::before {
-	content: "\eab4";
-	font: var(--size-arrow)/1 codicon;
-	align-self: center;
+.fold > .arrow {
+	--url: url(../../assets/icons/chevron-down.svg);
 	transition: rotate var(--time-duration);
 }
 
-details:not([open]) > summary::before,
-.fold[aria-expanded="false"]::before {
+.fold[aria-expanded="false"] > .arrow {
 	rotate: -90deg;
 }
 
-.round > summary {
-	padding: var(--size-large-gap) var(--padding-inline);
-}
-
+/* A round is the largest group: it holds topics, and topics hold questions, so its line is the thickest */
 .round:not([hidden]) ~ .round {
+	padding-top: var(--gap-card);
 	border-top: var(--size-large-separator) solid var(--color-light-negative);
 }
 
@@ -225,7 +265,6 @@ details:not([open]) > summary::before,
 	margin-inline: calc(-1 * var(--size-large-gap));
 	padding: var(--padding-block) var(--size-large-gap) 0;
 	border-radius: var(--size-radius) var(--size-radius) 0 0;
-	background-color: var(--color-main);
 	container-type: scroll-state;
 }
 
@@ -233,7 +272,7 @@ details:not([open]) > summary::before,
 .grid > .base::after {
 	position: absolute;
 	pointer-events: none;
-	--color-fade: color-mix(in srgb, var(--color-shadow) 50%, transparent);
+	--color-fade: color-mix(in srgb, var(--color-shadow) var(--share-fade), transparent);
 }
 
 .card > .head::after {
@@ -291,6 +330,10 @@ details:not([open]) > summary::before,
 	font-variant-numeric: tabular-nums;
 }
 
+.round[data-finished] :is(.num, .problem, .picked, .h) {
+	color: var(--color-light-negative);
+}
+
 .picked {
 	display: flex;
 	gap: var(--size-gap);
@@ -337,7 +380,7 @@ details:not([open]) > summary::before,
 	--url: url(../../assets/icons/arrow-rotate-left.svg);
 }
 
-.card:has(.note:not(:placeholder-shown)) .annotate > .icon {
+.card[data-written] .annotate > .icon {
 	--url: url(../../assets/icons/note-sticky.svg);
 }
 
@@ -375,7 +418,6 @@ details:not([open]) > summary::before,
 	grid-template-columns: var(--size-label) repeat(var(--shown), minmax(var(--column), 1fr));
 	row-gap: var(--gap-row);
 	overflow-x: auto;
-	scrollbar-width: thin;
 	scroll-padding-inline-start: calc(var(--pinned) + var(--column));
 }
 
@@ -442,7 +484,7 @@ details:not([open]) > summary::before,
 }
 
 @media (orientation: landscape) {
-	/* The copy button sets the width of the rail, and longer texts wrap */
+	/* Only the copy button may widen the rail, and longer texts wrap */
 	.rail > :not(.answer) {
 		contain: inline-size;
 	}
@@ -457,13 +499,8 @@ details:not([open]) > summary::before,
 		align-self: start;
 	}
 
-	details.part ~ details.part {
-		padding-top: var(--size-gap);
-		border-top: var(--size-separator) solid var(--color-light-negative);
-	}
-
-	.part[open]:has(> summary:not([hidden]))::details-content {
-		padding: var(--size-gap) 0 0 calc(var(--size-arrow) + var(--size-gap));
+	.turn:not([hidden]) + .part {
+		padding-left: var(--size-gap);
 	}
 }
 
@@ -558,7 +595,7 @@ details:not([open]) > summary::before,
 }
 
 .grid > :is(.w, .c) {
-	background-color: color-mix(in srgb, var(--color-verdict) 20%, var(--color-main));
+	background-color: color-mix(in srgb, var(--color-verdict) var(--share-verdict), var(--color-main));
 }
 
 :is(.w, .c) > .delta,
@@ -584,16 +621,25 @@ details:not([open]) > summary::before,
 	border-left: var(--size-hairline) solid transparent;
 	padding-block: var(--size-gap);
 	height: var(--size-content, auto);
-	min-height: var(--size-code-line);
+	min-height: 1lh;
+	content-visibility: auto;
+	contain-intrinsic-size: auto none auto calc(var(--lines) * 1lh);
 	overflow: hidden;
 	white-space: pre;
-	font: var(--size-code)/var(--size-code-line) Consolas, monospace;
+	font-size: var(--size-code);
+	/* VS Code's own line height on Windows */
+	line-height: round(1.35em, 1px);
 	background-color: #1e1e1e;
 	color: #dcdcdc;
 }
 
-.editor:not(:has(.monaco-editor)) {
-	padding-left: calc(3ch + var(--size-code-line));
+.editor:not([data-built]) {
+	padding-left: calc(3ch + 1lh);
+}
+
+.window {
+	height: min(100vh, var(--size-content, 100vh));
+	translate: 0 var(--top, 0);
 }
 
 [data-wrap="on"] .editor {
@@ -716,15 +762,6 @@ details:not([open]) > summary::before,
 		flex-basis: calc(10 * var(--size-standart));
 	}
 
-	#unsaved {
-		position: fixed;
-		left: var(--size-large-gap);
-		bottom: var(--size-large-gap);
-		padding: var(--size-gap);
-		border-radius: var(--size-gap);
-		background-color: var(--color-heavy-main);
-	}
-
 	.side {
 		top: 0;
 		z-index: 5;
@@ -741,10 +778,12 @@ details:not([open]) > summary::before,
 
 	.rail {
 		flex: 1;
+		gap: var(--size-large-gap);
 		min-width: 0;
 		padding: 0;
 	}
 
+	.progress,
 	.answer {
 		order: 1;
 	}
@@ -757,17 +796,10 @@ details:not([open]) > summary::before,
 	}
 
 	.rail .links,
-	.rail .part::details-content,
-	div.part,
-	.part[open] {
+	.part {
 		display: flex;
 		align-items: center;
 		gap: var(--size-large-gap);
-	}
-
-	details.part ~ details.part {
-		padding-left: var(--size-large-gap);
-		border-left: var(--size-separator) solid var(--color-light-negative);
 	}
 
 	.grid {

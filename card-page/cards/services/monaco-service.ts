@@ -81,19 +81,21 @@ class PaneSize {
 
 	constructor({ clientWidth, clientHeight }: HTMLElement) {
 		this.width = clientWidth;
-		this.height = clientHeight;
+		this.height = Math.min(innerHeight, clientHeight);
 	}
 }
 
 // Read before any editor of the row is built: each new editor makes the next read lay out the whole page again.
 export class PaneOptions {
+	value: string;
 	language: string;
 	dimension: PaneSize;
 	fontSize: number;
 	lineDecorationsWidth: number;
 
-	constructor(divEditor: HTMLElement, language: string) {
+	constructor(divEditor: HTMLElement, value: string, language: string) {
 		const { fontSize, lineHeight } = getComputedStyle(divEditor);
+		this.value = value;
 		this.language = language;
 		this.dimension = new PaneSize(divEditor);
 		this.fontSize = parseFloat(fontSize);
@@ -158,8 +160,7 @@ export class MonacoService {
 		const file = `${id}.tmLanguage.json`;
 		try {
 			const response = await fetch(file);
-			if (!response.ok) throw new ReferenceError(`'${file}' answered ${response.status}`);
-			const grammar = Grammar.import(await response.json(), file);
+			const grammar = Grammar.import(await response.ensure().json(), file);
 			grammar.name = id;
 			const language: LanguageInput = Grammar.export(grammar);
 			// Shiki stops for every language when it refuses one grammar, so a published one is tried alone first.
@@ -203,10 +204,9 @@ export class MonacoService {
 		return this.#mistakes;
 	}
 
-	open(divEditor: HTMLDivElement, value: string, options: PaneOptions): editor.IStandaloneCodeEditor {
+	open(divWindow: HTMLDivElement, options: PaneOptions): editor.IStandaloneCodeEditor {
 		const { editor: library } = this.#library;
-		divEditor.replaceChildren();
-		const editor = library.create(divEditor, { ...options, value, theme: MonacoService.#theme, readOnly: true, domReadOnly: true, tabIndex: -1, matchBrackets: "never", occurrencesHighlight: "off", selectionHighlight: false, emptySelectionClipboard: false, minimap: { enabled: false }, scrollBeyondLastLine: false, lineNumbersMinChars: 3, folding: false, glyphMargin: false, renderLineHighlight: "none", overviewRulerLanes: 0, overviewRulerBorder: false, hideCursorInOverviewRuler: true, contextmenu: false, automaticLayout: true, stickyScroll: { enabled: false }, scrollbar: { vertical: "hidden", horizontal: "auto", alwaysConsumeMouseWheel: false } });
+		const editor = library.create(divWindow, { ...options, theme: MonacoService.#theme, readOnly: true, domReadOnly: true, tabIndex: -1, matchBrackets: "never", occurrencesHighlight: "off", selectionHighlight: false, emptySelectionClipboard: false, minimap: { enabled: false }, scrollBeyondLastLine: false, lineNumbersMinChars: 3, folding: false, glyphMargin: false, renderLineHighlight: "none", overviewRulerLanes: 0, overviewRulerBorder: false, hideCursorInOverviewRuler: true, contextmenu: false, automaticLayout: true, stickyScroll: { enabled: false }, scrollbar: { vertical: "hidden", horizontal: "auto", handleMouseWheel: false } });
 		const model = editor.getModel();
 		// Monaco colours a new editor only in idle time, seconds late when many open together; asking for the last line colours all of it now.
 		if (model !== null) library.colorizeModelLine(model, model.getLineCount());

@@ -20,9 +20,16 @@ export enum Power {
 	off = "off",
 }
 
+export enum Opening {
+	all = "all",
+	one = "one",
+	none = "none",
+}
+
 export interface SettingsScheme {
 	look: string;
 	describe: string;
+	open: string;
 	fold: string;
 	wrap: string;
 }
@@ -34,6 +41,9 @@ export class Settings extends Model {
 	@Field(Enum.Of(Visibility), { name: "describe" })
 	describe: Visibility;
 
+	@Field(Enum.Of(Opening), { name: "open" })
+	open: Opening;
+
 	@Field(Enum.Of(Power), { name: "fold" })
 	fold: Power;
 
@@ -44,12 +54,13 @@ export class Settings extends Model {
 		super();
 		this.look = Look.line;
 		this.describe = Visibility.show;
+		this.open = Opening.all;
 		this.fold = Power.on;
 		this.wrap = Power.off;
 	}
 
-	equals({ look, describe, fold, wrap }: Settings): boolean {
-		return this.look === look && this.describe === describe && this.fold === fold && this.wrap === wrap;
+	equals({ look, describe, open, fold, wrap }: Settings): boolean {
+		return this.look === look && this.describe === describe && this.open === open && this.fold === fold && this.wrap === wrap;
 	}
 }
 //#endregion

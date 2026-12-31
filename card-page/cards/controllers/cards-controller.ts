@@ -11,16 +11,15 @@ import { SharedSettings } from "../services/shared-settings.js";
 import { CopyButton } from "../view/copy-button.js";
 import { DeckView } from "../view/deck-view.js";
 import { HintView } from "../view/hint-view.js";
+import { Progress } from "../view/progress.js";
 import { Rail } from "../view/rail.js";
 import { ReopenDialog } from "../view/reopen-dialog.js";
 import { SettingsForm } from "../view/settings-form.js";
 
-const { head, body } = document;
+const { head, body, documentElement } = document;
 
 //#region Cards controller
 class CardsController extends Controller {
-	static #patience: number = 2000;
-
 	#read(main: HTMLElement): Deck | null {
 		try {
 			return Deck.parse(body.getElement(HTMLScriptElement, "script#cards").text);
@@ -39,12 +38,9 @@ class CardsController extends Controller {
 		}
 	}
 
-	async #remember(deck: DeckView): Promise<void> {
-		const memory = new Memory();
-		const divUnsaved = body.getElement(HTMLElement, "div#unsaved");
-		memory.addEventListener("change", event => divUnsaved.hidden = memory.saved);
+	async #remember(deck: DeckView, memory: Memory, { content }: SettingsService): Promise<void> {
 		await memory.connect(deck.cards);
-		deck.settle();
+		deck.settle(content);
 		body.removeAttribute("data-waiting");
 	}
 
@@ -52,13 +48,15 @@ class CardsController extends Controller {
 	async #prepare({ languages }: Deck, remembered: Promise<void>): Promise<MonacoService | null> {
 		if (languages.size === 0) return null;
 		const theme = Theme.parse(body.getElement(HTMLScriptElement, "script#theme").text);
-		const [monaco] = await Promise.all([MonacoService.load(theme, languages), Promise.race([remembered, Promise.asTimeout(CardsController.#patience)])]);
+		const patience = 1000 * parseFloat(getComputedStyle(documentElement).getPropertyValue("--time-waiting"));
+		const [monaco] = await Promise.all([MonacoService.load(theme, languages), Promise.race([remembered, Promise.asTimeout(patience)])]);
 		return monaco;
 	}
 
 	async #paint({ cards }: DeckView, settings: SettingsService, monaco: MonacoService): Promise<void> {
 		for (const card of cards) {
 			card.addEventListener("pick", event => card.paint(monaco, settings));
+			card.addEventListener("present", event => card.paint(monaco, settings));
 			settings.addEventListener("change", event => card.paint(monaco, settings));
 			if (card.shown.length === 0) continue;
 			card.paint(monaco, settings);
@@ -69,6 +67,7 @@ class CardsController extends Controller {
 	async run(): Promise<void> {
 		const main = body.getElement(HTMLElement, "main");
 		const settings = new SettingsService();
+		const memory = new Memory();
 		new SettingsForm(body.getElement(HTMLFormElement, "form[name=\"settings\"]"), settings);
 		const deck = this.#read(main);
 		if (deck === null) return;
@@ -77,8 +76,9 @@ class CardsController extends Controller {
 		if (HintView.supported) new HintView(body.getElement(HTMLElement, "p#hint"), settings);
 		new ReopenDialog(body.getElement(HTMLDialogElement, "dialog#reopen"), view.cards);
 		new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
+		new Progress(body.getElement(HTMLElement, "nav.rail"), view, memory);
 		new Rail(body.getElement(HTMLElement, "nav.rail div.links"), view, settings);
-		const remembered = this.#remember(view);
+		const remembered = this.#remember(view, memory, settings);
 		const shared = this.#share(settings);
 		const monaco = await this.#prepare(deck, remembered);
 		if (monaco !== null) {

@@ -3,7 +3,21 @@
 import "adaptive-extender/web";
 import { type BufferedCell } from "adaptive-extender/web";
 import { Settings } from "../models/settings.js";
-import { LegacyCell } from "./legacy-cell.js";
+
+//#region Legacy cell
+/**
+ * Moves a localStorage value from an old key to its two-part key. Call it before the new cell opens.
+ * @deprecated Migration only. Remove once no browser keeps the old key.
+ */
+class LegacyCell {
+	static migrate(source: string, target: string): void {
+		const text = localStorage.getItem(source);
+		if (text === null) return;
+		localStorage.setItem(target, text);
+		localStorage.removeItem(source);
+	}
+}
+//#endregion
 
 //#region Settings service
 export class SettingsService extends EventTarget {

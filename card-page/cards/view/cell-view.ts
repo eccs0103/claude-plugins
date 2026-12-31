@@ -56,7 +56,8 @@ export class CellView {
 
 	#buildStrip(): HTMLElement {
 		const divCell = Markup.create("div", "strip", null);
-		const divEditor = Markup.create("div", "editor", this.text);
+		const divEditor = Markup.create("div", "editor code", this.text);
+		divEditor.style.setProperty("--lines", String(this.text.split("\n").length));
 		divCell.append(divEditor);
 		this.#divEditor = divEditor;
 		return divCell;

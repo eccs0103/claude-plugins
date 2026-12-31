@@ -4631,8 +4631,8 @@ var _CardState = class CardState extends (_superclass$2 = Model, _answer_dec = [
 		this.columns = columns;
 		this.seen = seen;
 	}
-	get spent() {
-		return this.seen !== null && this.answer === null;
+	spent(columns) {
+		return this.seen !== null && (this.answer === null || !this.fits(columns));
 	}
 	confirms(state) {
 		return this.seen !== null && this.answer === state.answer && this.note === state.note;
@@ -4730,14 +4730,6 @@ var Memory = class Memory extends EventTarget {
 // cards/models/grammar.ts
 var _superclass$1, _name_dec, _content_dec, _include_dec, _match_dec, _begin_dec, _end_dec, _while_dec, _late_dec, _captures_dec, _beginCaptures_dec, _endCaptures_dec, _whileCaptures_dec, _patterns_dec, _repository_dec, _superclass2$1, _scope_dec, _selector_dec, _injections_dec, _languages_dec;
 var _init$1, _init2$1;
-var RuleList = class {
-	static import(source, name) {
-		return Array.Of(GrammarRule).import(source, name);
-	}
-	static export(rules) {
-		return rules.map((rule) => GrammarRule.export(rule));
-	}
-};
 var RuleRecord = class {
 	static import(source, name) {
 		const rules = Object.entries(Object.import(source, name)).filter(([, rule]) => rule instanceof Object);
@@ -4755,7 +4747,7 @@ var Flag = class {
 		return flag;
 	}
 };
-var _GrammarRule = class GrammarRule extends (_superclass$1 = Model, _name_dec = [[void 0, Field(Optional.Of(String), { name: "name" })]], _content_dec = [[void 0, Field(Optional.Of(String), { name: "contentName" })]], _include_dec = [[void 0, Field(Optional.Of(String), { name: "include" })]], _match_dec = [[void 0, Field(Optional.Of(String), { name: "match" })]], _begin_dec = [[void 0, Field(Optional.Of(String), { name: "begin" })]], _end_dec = [[void 0, Field(Optional.Of(String), { name: "end" })]], _while_dec = [[void 0, Field(Optional.Of(String), { name: "while" })]], _late_dec = [[void 0, Field(Optional.Of(Flag), { name: "applyEndPatternLast" })]], _captures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "captures" })]], _beginCaptures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "beginCaptures" })]], _endCaptures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "endCaptures" })]], _whileCaptures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "whileCaptures" })]], _patterns_dec = [[void 0, Field(Optional.Of(RuleList), { name: "patterns" })]], _repository_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "repository" })]], _superclass$1) {
+var _GrammarRule = class GrammarRule extends (_superclass$1 = Model, _name_dec = [[void 0, Field(Optional.Of(String), { name: "name" })]], _content_dec = [[void 0, Field(Optional.Of(String), { name: "contentName" })]], _include_dec = [[void 0, Field(Optional.Of(String), { name: "include" })]], _match_dec = [[void 0, Field(Optional.Of(String), { name: "match" })]], _begin_dec = [[void 0, Field(Optional.Of(String), { name: "begin" })]], _end_dec = [[void 0, Field(Optional.Of(String), { name: "end" })]], _while_dec = [[void 0, Field(Optional.Of(String), { name: "while" })]], _late_dec = [[void 0, Field(Optional.Of(Flag), { name: "applyEndPatternLast" })]], _captures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "captures" })]], _beginCaptures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "beginCaptures" })]], _endCaptures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "endCaptures" })]], _whileCaptures_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "whileCaptures" })]], _patterns_dec = [[void 0, Field(Optional.Of(Array.Of(Deferred((_) => _GrammarRule))), { name: "patterns" })]], _repository_dec = [[void 0, Field(Optional.Of(RuleRecord), { name: "repository" })]], _superclass$1) {
 	constructor(..._args) {
 		super(..._args);
 		_defineProperty(this, "name", _runInitializers(_init$1, 8, this));
@@ -4960,16 +4952,18 @@ var PaneSize = class {
 	height;
 	constructor({ clientWidth, clientHeight }) {
 		this.width = clientWidth;
-		this.height = clientHeight;
+		this.height = Math.min(innerHeight, clientHeight);
 	}
 };
 var PaneOptions = class {
+	value;
 	language;
 	dimension;
 	fontSize;
 	lineDecorationsWidth;
-	constructor(divEditor, language) {
+	constructor(divEditor, value, language) {
 		const { fontSize, lineHeight } = getComputedStyle(divEditor);
+		this.value = value;
 		this.language = language;
 		this.dimension = new PaneSize(divEditor);
 		this.fontSize = parseFloat(fontSize);
@@ -5037,8 +5031,7 @@ var MonacoService = class MonacoService {
 		const file = `${id}.tmLanguage.json`;
 		try {
 			const response = await fetch(file);
-			if (!response.ok) throw new ReferenceError(`'${file}' answered ${response.status}`);
-			const grammar = Grammar.import(await response.json(), file);
+			const grammar = Grammar.import(await response.ensure().json(), file);
 			grammar.name = id;
 			const language = Grammar.export(grammar);
 			const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([__vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/core@3.13.0/+esm"), [], import.meta.url), __vitePreload(() => import("https://cdn.jsdelivr.net/npm/@shikijs/engine-javascript@3.13.0/+esm"), [], import.meta.url)]);
@@ -5094,12 +5087,10 @@ var MonacoService = class MonacoService {
 	get mistakes() {
 		return this.#mistakes;
 	}
-	open(divEditor, value, options) {
+	open(divWindow, options) {
 		const { editor: library } = this.#library;
-		divEditor.replaceChildren();
-		const editor = library.create(divEditor, {
+		const editor = library.create(divWindow, {
 			...options,
-			value,
 			theme: MonacoService.#theme,
 			readOnly: true,
 			domReadOnly: true,
@@ -5123,7 +5114,7 @@ var MonacoService = class MonacoService {
 			scrollbar: {
 				vertical: "hidden",
 				horizontal: "auto",
-				alwaysConsumeMouseWheel: false
+				handleMouseWheel: false
 			}
 		});
 		const model = editor.getModel();
@@ -5139,7 +5130,7 @@ var MonacoService = class MonacoService {
 	}
 };
 // cards/models/settings.ts
-var _superclass, _look_dec, _describe_dec, _fold_dec, _wrap_dec, _superclass2, _settings_dec, _superclass3, _text_dec;
+var _superclass, _look_dec, _describe_dec, _open_dec, _fold_dec, _wrap_dec, _superclass2, _settings_dec, _superclass3, _text_dec;
 var _init, _init2, _init3;
 var Look = /* @__PURE__ */ function(Look) {
 	Look["line"] = "line";
@@ -5157,29 +5148,39 @@ var Power = /* @__PURE__ */ function(Power) {
 	Power["off"] = "off";
 	return Power;
 }({});
-var _Settings = class Settings extends (_superclass = Model, _look_dec = [[void 0, Field(Enum.Of(Look), { name: "look" })]], _describe_dec = [[void 0, Field(Enum.Of(Visibility), { name: "describe" })]], _fold_dec = [[void 0, Field(Enum.Of(Power), { name: "fold" })]], _wrap_dec = [[void 0, Field(Enum.Of(Power), { name: "wrap" })]], _superclass) {
+var Opening = /* @__PURE__ */ function(Opening) {
+	Opening["all"] = "all";
+	Opening["one"] = "one";
+	Opening["none"] = "none";
+	return Opening;
+}({});
+var _Settings = class Settings extends (_superclass = Model, _look_dec = [[void 0, Field(Enum.Of(Look), { name: "look" })]], _describe_dec = [[void 0, Field(Enum.Of(Visibility), { name: "describe" })]], _open_dec = [[void 0, Field(Enum.Of(Opening), { name: "open" })]], _fold_dec = [[void 0, Field(Enum.Of(Power), { name: "fold" })]], _wrap_dec = [[void 0, Field(Enum.Of(Power), { name: "wrap" })]], _superclass) {
 	constructor() {
 		super();
 		_defineProperty(this, "look", _runInitializers(_init, 8, this));
 		_runInitializers(_init, 11, this);
 		_defineProperty(this, "describe", _runInitializers(_init, 12, this));
 		_runInitializers(_init, 15, this);
-		_defineProperty(this, "fold", _runInitializers(_init, 16, this));
+		_defineProperty(this, "open", _runInitializers(_init, 16, this));
 		_runInitializers(_init, 19, this);
-		_defineProperty(this, "wrap", _runInitializers(_init, 20, this));
+		_defineProperty(this, "fold", _runInitializers(_init, 20, this));
 		_runInitializers(_init, 23, this);
+		_defineProperty(this, "wrap", _runInitializers(_init, 24, this));
+		_runInitializers(_init, 27, this);
 		this.look = "line";
 		this.describe = "show";
+		this.open = "all";
 		this.fold = "on";
 		this.wrap = "off";
 	}
-	equals({ look, describe, fold, wrap }) {
-		return this.look === look && this.describe === describe && this.fold === fold && this.wrap === wrap;
+	equals({ look, describe, open, fold, wrap }) {
+		return this.look === look && this.describe === describe && this.open === open && this.fold === fold && this.wrap === wrap;
 	}
 };
 _init = _decoratorStart(_superclass);
 _decorateElement(_init, 5, "look", _look_dec, _Settings);
 _decorateElement(_init, 5, "describe", _describe_dec, _Settings);
+_decorateElement(_init, 5, "open", _open_dec, _Settings);
 _decorateElement(_init, 5, "fold", _fold_dec, _Settings);
 _decorateElement(_init, 5, "wrap", _wrap_dec, _Settings);
 _decoratorMetadata(_init, _Settings);
@@ -5208,7 +5209,7 @@ var FailureMessage = class extends (_superclass3 = Model, _text_dec = [[void 0, 
 _init3 = _decoratorStart(_superclass3);
 _decorateElement(_init3, 5, "text", _text_dec, FailureMessage);
 _decoratorMetadata(_init3, FailureMessage);
-// cards/services/legacy-cell.ts
+// cards/services/settings-service.ts
 /**
 * Moves a localStorage value from an old key to its two-part key. Call it before the new cell opens.
 * @deprecated Migration only. Remove once no browser keeps the old key.
@@ -5221,7 +5222,6 @@ var LegacyCell = class {
 		localStorage.removeItem(source);
 	}
 };
-// cards/services/settings-service.ts
 var SettingsService = class SettingsService extends EventTarget {
 	static #legacy = "settings";
 	static #key = "Card page\\Settings";
@@ -5407,30 +5407,82 @@ var Markup = class Markup {
 var Pane = class {
 	#lines;
 	#editor;
+	#divEditor;
 	#marks;
 	#zones = [];
 	#changes = /* @__PURE__ */ new Map();
-	constructor(editor, text) {
-		const divEditor = editor.getContainerDomNode();
-		this.#lines = text.split(/\r\n|\r|\n/);
+	#closing = new AbortController();
+	#top = 0;
+	#sliding = false;
+	constructor(monaco, divEditor, options) {
+		const divWindow = Markup.create("div", "window", null);
+		divEditor.replaceChildren(divWindow);
+		const editor = monaco.open(divWindow, options);
+		const { signal } = this.#closing;
+		this.#lines = options.value.split(/\r\n|\r|\n/);
 		this.#editor = editor;
+		this.#divEditor = divEditor;
 		this.#marks = editor.createDecorationsCollection();
-		editor.onDidContentSizeChange((event) => this.#resize(divEditor));
-		this.#resize(divEditor);
-		editor.onMouseUp((event) => this.#release(divEditor));
-		divEditor.addEventListener("keydown", (event) => this.#hush(event), { capture: true });
+		divEditor.toggleAttribute("data-built", true);
+		editor.onDidContentSizeChange((event) => this.#resize());
+		editor.onDidLayoutChange((event) => this.#slide());
+		editor.onDidScrollChange((event) => this.#push(event));
+		this.#resize();
+		editor.onMouseUp((event) => this.#release(divWindow));
+		divWindow.addEventListener("keydown", (event) => this.#hush(event), { capture: true });
+		divWindow.addEventListener("wheel", (event) => this.#shift(event));
+		addEventListener("scroll", (event) => this.#slide(), {
+			signal,
+			passive: true
+		});
 	}
 	#hush(event) {
 		if ((event.ctrlKey || event.metaKey) && (event.code === "KeyA" || event.code === "KeyC")) return;
 		event.stopPropagation();
 	}
-	#release(divEditor) {
+	#release(divWindow) {
 		if (this.#editor.getSelection()?.isEmpty() !== true) return;
 		const { activeElement } = document;
-		if (activeElement instanceof HTMLElement && divEditor.contains(activeElement)) activeElement.blur();
+		if (activeElement instanceof HTMLElement && divWindow.contains(activeElement)) activeElement.blur();
 	}
-	#resize(divEditor) {
-		divEditor.style.setProperty("--size-content", `${this.#editor.getContentHeight()}px`);
+	#shift(event) {
+		const { deltaX, deltaY } = event;
+		if (Math.abs(deltaX) <= Math.abs(deltaY)) return;
+		const editor = this.#editor;
+		const previous = editor.getScrollLeft();
+		editor.setScrollLeft(previous + deltaX);
+		if (editor.getScrollLeft() !== previous) event.preventDefault();
+	}
+	#resize() {
+		this.#divEditor.style.setProperty("--size-content", `${this.#editor.getContentHeight()}px`);
+		this.#slide();
+	}
+	#slide() {
+		const editor = this.#editor;
+		const divEditor = this.#divEditor;
+		const spare = editor.getContentHeight() - editor.getLayoutInfo().height;
+		const top = Math.trunc(Math.max(0, Math.min(spare, -divEditor.getBoundingClientRect().top)));
+		if (top === this.#top && top === editor.getScrollTop()) return;
+		divEditor.style.setProperty("--top", `${top}px`);
+		this.#sliding = true;
+		editor.setScrollTop(top);
+		this.#sliding = false;
+		this.#top = top;
+	}
+	#push({ scrollTop, scrollTopChanged, scrollHeightChanged }) {
+		if (this.#sliding || !scrollTopChanged || scrollHeightChanged) return;
+		scrollBy({
+			top: scrollTop - this.#top,
+			behavior: "instant"
+		});
+		this.#slide();
+	}
+	close(text) {
+		const divEditor = this.#divEditor;
+		this.#closing.abort();
+		this.#editor.dispose();
+		divEditor.toggleAttribute("data-built", false);
+		divEditor.textContent = text;
 	}
 	get editor() {
 		return this.#editor;
@@ -5578,22 +5630,34 @@ var Strip = class Strip {
 	#offset = 0;
 	#busy = false;
 	#painted = null;
+	#near = /* @__PURE__ */ new Set();
+	#draw = null;
 	constructor(language, cells) {
 		this.#language = language ?? "plaintext";
 		this.#cells = cells;
+		for (const { editor } of cells) editor?.addEventListener("contentvisibilityautostatechange", (event) => this.#move(editor, event));
+	}
+	#move(editor, event) {
+		if (!(event instanceof ContentVisibilityAutoStateChangeEvent)) return;
+		const near = this.#near;
+		near.toggle(editor, !event.skipped);
+		if (near.size > 0) return this.#draw?.();
+		const panes = this.#panes;
+		for (const [cell, pane] of panes) pane.close(cell.text);
+		panes.clear();
+		this.#painted = null;
 	}
 	#open(monaco, cells) {
 		const panes = this.#panes;
-		const language = this.#language;
 		const measures = /* @__PURE__ */ new Map();
 		for (const cell of cells) {
-			const { editor } = cell;
-			if (editor !== null && !panes.has(cell)) measures.set(cell, new PaneOptions(editor, language));
+			const { editor, text } = cell;
+			if (editor !== null && !panes.has(cell)) measures.set(cell, new PaneOptions(editor, text, this.#language));
 		}
 		for (const [cell, options] of measures) {
-			const { editor, text } = cell;
+			const { editor } = cell;
 			if (editor === null) continue;
-			const pane = new Pane(monaco.open(editor, text, options), text);
+			const pane = new Pane(monaco, editor, options);
 			panes.set(cell, pane);
 			this.#link(pane);
 		}
@@ -5611,7 +5675,11 @@ var Strip = class Strip {
 		for (const { editor } of this.#panes.values()) editor.setScrollLeft(this.#offset);
 		this.#busy = false;
 	}
-	paint(monaco, { wrap }, shown) {
+	paint(monaco, settings, shown) {
+		this.#draw = this.#render.bind(this, monaco, settings, shown);
+		if (this.#near.size > 0) this.#draw();
+	}
+	#render(monaco, { wrap }, shown) {
 		const wrapped = wrap === Power.on;
 		const painted = `${wrapped} ${shown.join()}`;
 		if (painted === this.#painted) return;
@@ -5631,6 +5699,7 @@ var Strip = class Strip {
 		const all = [new Side(base, []), ...sides];
 		if (!wrapped) Strip.#align(all);
 		for (const side of all) side.fill();
+		for (const { editor } of panes) editor.render(true);
 		this.#painted = painted;
 	}
 	static #align(sides) {
@@ -5698,7 +5767,8 @@ var CellView = class {
 	}
 	#buildStrip() {
 		const divCell = Markup.create("div", "strip", null);
-		const divEditor = Markup.create("div", "editor", this.text);
+		const divEditor = Markup.create("div", "editor code", this.text);
+		divEditor.style.setProperty("--lines", String(this.text.split("\n").length));
 		divCell.append(divEditor);
 		this.#divEditor = divEditor;
 		return divCell;
@@ -5763,52 +5833,7 @@ var RowView = class {
 		return this.#divLabel;
 	}
 };
-// cards/view/entry.ts
-var Entry = class Entry extends EventTarget {
-	#element;
-	#number;
-	constructor(element, name, number) {
-		super();
-		if (new.target === Entry) throw new TypeError("Unable to create an instance of an abstract class");
-		element.id = `${name}-${number}`;
-		this.#element = element;
-		this.#number = number;
-	}
-	get element() {
-		return this.#element;
-	}
-	get number() {
-		return this.#number;
-	}
-	get letter() {
-		return null;
-	}
-	get solved() {
-		return true;
-	}
-	get seen() {
-		return null;
-	}
-};
-var DecisionView = class extends Entry {
-	#letter;
-	constructor({ number, problem, letter, answer }) {
-		const sectionCard = Markup.create("section", "card", null);
-		super(sectionCard, "solved", number);
-		this.#letter = letter;
-		const spanPicked = Markup.create("span", "picked", null);
-		spanPicked.append(...Markup.answer(letter ?? String.empty, answer));
-		const divFold = Markup.create("div", "fold", null);
-		divFold.append(Markup.create("span", "num", `${number}.`), Markup.create("span", "problem", problem), spanPicked);
-		const headerCard = Markup.create("header", "head", null);
-		headerCard.append(divFold);
-		sectionCard.append(headerCard);
-	}
-	get letter() {
-		return this.#letter;
-	}
-};
-// cards/view/head-view.ts
+// cards/view/choice.ts
 var HeadView = class extends EventTarget {
 	#letter;
 	#title;
@@ -5861,7 +5886,6 @@ var HeadView = class extends EventTarget {
 		button.tabIndex = value ? -1 : 0;
 	}
 };
-// cards/view/note-view.ts
 var NoteView = class extends EventTarget {
 	#element;
 	#buttonChoice;
@@ -5951,6 +5975,51 @@ var NoteView = class extends EventTarget {
 		this.#textareaNote.focus({ preventScroll: true });
 	}
 };
+// cards/view/entry.ts
+var Entry = class Entry extends EventTarget {
+	#element;
+	#number;
+	constructor(element, name, number) {
+		super();
+		if (new.target === Entry) throw new TypeError("Unable to create an instance of an abstract class");
+		element.id = `${name}-${number}`;
+		this.#element = element;
+		this.#number = number;
+	}
+	get element() {
+		return this.#element;
+	}
+	get number() {
+		return this.#number;
+	}
+	get letter() {
+		return null;
+	}
+	get solved() {
+		return true;
+	}
+	get seen() {
+		return null;
+	}
+};
+var DecisionView = class extends Entry {
+	#letter;
+	constructor({ number, problem, letter, answer }) {
+		const sectionCard = Markup.create("section", "card layer", null);
+		super(sectionCard, "solved", number);
+		this.#letter = letter;
+		const spanPicked = Markup.create("span", "picked", null);
+		spanPicked.append(...Markup.answer(letter ?? String.empty, answer));
+		const divFold = Markup.create("div", "fold", null);
+		divFold.append(Markup.create("span", "num", `${number}.`), Markup.create("span", "problem", problem), spanPicked);
+		const headerCard = Markup.create("header", "head layer", null);
+		headerCard.append(divFold);
+		sectionCard.append(headerCard);
+	}
+	get letter() {
+		return this.#letter;
+	}
+};
 // cards/view/card-view.ts
 var CardView = class extends Entry {
 	#heads;
@@ -5973,7 +6042,7 @@ var CardView = class extends Entry {
 	#chosen = null;
 	constructor(card, { content }) {
 		const { number, problem, about, letters } = card;
-		super(Markup.create("section", "card", null), "card", number);
+		super(Markup.create("section", "card layer", null), "card", number);
 		this.#heads = Array.from(card.solutions).map(([letter, solution]) => new HeadView(letter, solution));
 		this.#rows = card.rows.map((row) => new RowView(row, letters));
 		this.#switches = this.#buildSwitches();
@@ -6004,7 +6073,7 @@ var CardView = class extends Entry {
 	}
 	#buildFold(number, about) {
 		const buttonFold = Markup.button("fold", null);
-		buttonFold.append(Markup.create("span", "num", `${number}.`), this.#spanProblem, Markup.create("span", "about description font-smaller-2", about), this.#spanPicked);
+		buttonFold.append(Markup.create("span", "arrow icon in-line", null), Markup.create("span", "num", `${number}.`), this.#spanProblem, Markup.create("span", "about description font-smaller-2", about), this.#spanPicked);
 		Markup.explain(buttonFold, [about]);
 		buttonFold.addEventListener("click", (event) => this.#fold(!this.#folded));
 		return buttonFold;
@@ -6053,7 +6122,7 @@ var CardView = class extends Entry {
 		divTools.append(divSwitch, divActions);
 		const divTop = Markup.create("div", "top", null);
 		divTop.append(this.#buttonFold, divTools);
-		const headerCard = Markup.create("header", "head", null);
+		const headerCard = Markup.create("header", "head layer", null);
 		headerCard.append(divTop, this.#note.element, this.#divHeads);
 		this.element.append(headerCard, this.#divRows);
 	}
@@ -6091,12 +6160,13 @@ var CardView = class extends Entry {
 		return new CardState(this.#chosen?.text ?? null, this.#picked, this.#folded, this.#note.value, this.#noted, this.#columns, this.#seen);
 	}
 	restore(state) {
-		const { note, noted, answer, shown, folded, seen, spent } = state;
-		if (!spent) {
+		const { note, noted, answer, shown, folded, seen } = state;
+		const columns = this.#columns;
+		if (!state.spent(columns)) {
 			this.#note.value = note;
 			this.#noted = noted ?? !String.isEmpty(note);
 		}
-		if (state.fits(this.#columns)) {
+		if (state.fits(columns)) {
 			const choice = this.#choices.find((choice) => choice.text === answer);
 			if (choice !== void 0) this.#choose(choice);
 			if (shown.length > 0) this.#picks = new Set(shown);
@@ -6107,7 +6177,15 @@ var CardView = class extends Entry {
 		this.dispatchEvent(new Event("pick"));
 	}
 	confirm(state) {
-		if (state.confirms(this.state)) this.#seen = state.seen;
+		if (!state.confirms(this.state)) return;
+		this.#seen = state.seen;
+		this.dispatchEvent(new Event("read"));
+	}
+	present(folded) {
+		if (folded === this.#folded) return;
+		this.#lay(folded);
+		this.#render();
+		this.dispatchEvent(new Event("present"));
 	}
 	settle() {
 		if (this.#seen === null || this.#chosen === null) return;
@@ -6134,7 +6212,11 @@ var CardView = class extends Entry {
 	#change(name) {
 		this.#touched = true;
 		this.#seen = null;
+		this.#sign();
 		this.dispatchEvent(new Event(name));
+	}
+	#sign() {
+		this.element.toggleAttribute("data-written", !this.#note.blank);
 	}
 	#press(settings, choice) {
 		if (this.#settled) return;
@@ -6160,10 +6242,13 @@ var CardView = class extends Entry {
 		this.#spanPicked.replaceChildren(...choice === null ? [] : Markup.answer(choice.name, choice.title));
 		this.#change("answer");
 	}
-	#fold(folded) {
+	#lay(folded) {
 		const note = this.#note;
 		this.#folded = folded;
 		if (folded && (note.blank || note === this.#chosen)) this.#noted = false;
+	}
+	#fold(folded) {
+		this.#lay(folded);
 		this.#show();
 	}
 	#annotate() {
@@ -6196,6 +6281,7 @@ var CardView = class extends Entry {
 		const { element, shown } = this;
 		const folded = this.#folded;
 		const noted = this.#noted;
+		this.#sign();
 		element.toggleAttribute("data-noted", noted);
 		element.style.setProperty("--shown", String(this.#picks.size));
 		this.#buttonFold.ariaExpanded = String(!folded);
@@ -6265,36 +6351,46 @@ var TopicView = class {
 		return this.#rail;
 	}
 };
-var RoundView = class RoundView {
-	#titles;
+var RoundView = class {
 	#topics;
 	#holds;
 	#element;
 	#rail;
-	constructor(topics, holds) {
+	#button;
+	constructor(topics, holds, finished) {
 		const views = topics.map((topic) => new TopicView(topic));
-		const titles = [Markup.create("h2", null, null), Markup.create("h3", null, null)];
-		const [h2Round, h3Rail] = titles;
-		const detailsRound = RoundView.#fold("round", h2Round, views.map((view) => view.element));
-		const detailsRail = RoundView.#fold("part", h3Rail, views.map((view) => view.rail));
-		detailsRound.addEventListener("toggle", (event) => detailsRail.open = detailsRound.open);
-		detailsRail.addEventListener("toggle", (event) => detailsRound.open = detailsRail.open);
-		this.#titles = titles;
+		const sectionRound = Markup.create("section", "round", null);
+		sectionRound.append(...views.map((view) => view.element));
+		sectionRound.toggleAttribute("data-finished", finished);
+		const divRail = Markup.create("div", "part", null);
+		divRail.append(...views.map((view) => view.rail));
+		const buttonTurn = Markup.button("turn", null);
+		buttonTurn.toggleAttribute("data-finished", finished);
+		buttonTurn.addEventListener("click", (event) => this.#press());
 		this.#topics = views;
 		this.#holds = holds;
-		this.#element = detailsRound;
-		this.#rail = detailsRail;
+		this.#element = sectionRound;
+		this.#rail = divRail;
+		this.#button = buttonTurn;
+		this.open = !finished;
 	}
-	static #fold(classes, title, parts) {
-		const detailsFold = Markup.create("details", classes, null);
-		const summary = Markup.create("summary", null, null);
-		summary.append(title);
-		detailsFold.append(summary, ...parts);
-		return detailsFold;
+	#press() {
+		const open = this.#button.ariaPressed !== "true";
+		this.open = open;
+		const entry = this.#topics.flatMap((topic) => topic.entries).at(0);
+		if (open && entry !== void 0) Markup.reveal(entry.element, "nearest");
+	}
+	#show() {
+		const hidden = this.empty || this.#button.ariaPressed !== "true";
+		this.#element.hidden = hidden;
+		this.#rail.hidden = hidden;
 	}
 	arrange() {
-		for (const topic of this.#topics) topic.arrange(this.#holds);
-		this.#element.hidden = this.empty;
+		const topics = this.#topics;
+		for (const topic of topics) topic.arrange(this.#holds);
+		const last = topics.findLast((topic) => topic.entries.length > 0);
+		for (const topic of topics) topic.element.toggleAttribute("data-last", topic === last);
+		this.#show();
 	}
 	get topics() {
 		return this.#topics;
@@ -6308,15 +6404,48 @@ var RoundView = class RoundView {
 	get rail() {
 		return this.#rail;
 	}
+	get button() {
+		return this.#button;
+	}
 	set open(value) {
-		this.#element.open = value;
-		this.#rail.open = value;
+		this.#button.ariaPressed = String(value);
+		this.#show();
 	}
 	set number(value) {
-		for (const title of this.#titles) title.textContent = `Round ${value}`;
+		const name = `Round ${value}`;
+		this.#button.textContent = name;
+		this.#element.ariaLabel = name;
 	}
 	set titled(value) {
-		for (const { parentElement } of this.#titles) parentElement?.toggleAttribute("hidden", !value);
+		this.#button.hidden = !value;
+	}
+};
+var Folding = class {
+	#opening = null;
+	constructor(deck, settings) {
+		settings.addEventListener("change", (event) => this.#change(deck, settings.content));
+		for (const card of deck.cards) card.addEventListener("pick", (event) => this.#yield(deck, card));
+	}
+	#change(deck, { open }) {
+		const opening = this.#opening;
+		if (opening === null || opening === open) return;
+		this.#opening = open;
+		this.#present(deck, open);
+	}
+	#present({ open }, opening) {
+		const waiting = open.filter((card) => card.letter === null);
+		const shown = new Set(opening === Opening.all ? waiting : waiting.slice(0, opening === Opening.one ? 1 : 0));
+		for (const card of open) card.present(!shown.has(card));
+	}
+	#yield({ cards }, card) {
+		if (this.#opening !== Opening.one || card.shown.length === 0) return;
+		Markup.hold(card.element, () => {
+			for (const other of cards) if (other !== card) other.present(true);
+		});
+	}
+	settle(deck, opening) {
+		this.#opening = opening;
+		if (opening !== Opening.all) this.#present(deck, opening);
 	}
 };
 var DeckView = class extends EventTarget {
@@ -6324,6 +6453,7 @@ var DeckView = class extends EventTarget {
 	#cards;
 	#topics;
 	#current;
+	#folding;
 	#past = [];
 	constructor(main, { topics, solved }, settings) {
 		super();
@@ -6338,9 +6468,9 @@ var DeckView = class extends EventTarget {
 		groups.push(new TopicEntries(null, solved.map((decision) => new DecisionView(decision))));
 		for (const card of cards) card.addEventListener("reopen", (event) => this.#reopen(card));
 		this.#cards = cards;
+		this.#folding = new Folding(this, settings);
 		this.#topics = groups;
-		this.#current = new RoundView(groups, (entry) => !entry.solved);
-		this.#current.open = true;
+		this.#current = new RoundView(groups, (entry) => !entry.solved, false);
 		this.#arrange();
 	}
 	#arrange() {
@@ -6371,13 +6501,18 @@ var DeckView = class extends EventTarget {
 	get lines() {
 		return this.open.map((card) => card.line).filter((line) => line !== null);
 	}
-	settle() {
+	get read() {
+		const answered = this.open.filter((card) => card.line !== null);
+		return answered.length > 0 && answered.every((card) => card.seen !== null);
+	}
+	settle({ open }) {
 		for (const card of this.#cards) card.settle();
 		const solved = this.#topics.flatMap((topic) => topic.entries).filter((entry) => entry.solved);
 		const times = Array.from(new Set(solved.map((entry) => entry.seen))).sort((seen, seen2) => (seen ?? -1e400) - (seen2 ?? -1e400));
-		this.#past = times.map((seen) => new RoundView(this.#topics, (entry) => entry.solved && entry.seen === seen)).reverse();
+		this.#past = times.map((seen) => new RoundView(this.#topics, (entry) => entry.solved && entry.seen === seen, true)).reverse();
 		for (const [index, round] of this.rounds.toReversed().entries()) round.number = index + 1;
 		this.#arrange();
+		this.#folding.settle(this, open);
 	}
 	static report(main, mistakes) {
 		if (mistakes.length === 0) return;
@@ -6408,6 +6543,42 @@ var HintView = class {
 		else button.removeAttribute("interestfor");
 	}
 };
+// cards/view/progress.ts
+var Progress = class Progress {
+	static #events = Object.freeze([
+		"answer",
+		"input",
+		"read"
+	]);
+	constructor(rail, deck, memory) {
+		deck.addEventListener("arrange", (event) => this.#show(rail, deck, memory));
+		memory.addEventListener("change", (event) => this.#show(rail, deck, memory));
+		for (const card of deck.cards) for (const name of Progress.#events) card.addEventListener(name, (event) => this.#show(rail, deck, memory));
+		this.#show(rail, deck, memory);
+	}
+	#show(rail, { open, lines, read }, { saved }) {
+		const divProgress = rail.getElement(HTMLElement, "div.progress");
+		const spanBar = divProgress.getElement(HTMLElement, "span.bar");
+		rail.toggleAttribute("data-unsaved", !saved);
+		divProgress.hidden = open.length === 0;
+		divProgress.toggleAttribute("data-answered", lines.length > 0);
+		divProgress.toggleAttribute("data-read", read);
+		spanBar.style.setProperty("--steps", String(open.length));
+		spanBar.replaceChildren(...open.map((card) => Progress.#step(card.line !== null)));
+		const text = `${lines.length} of ${open.length} answered. ${Progress.#word(saved, read)}`;
+		divProgress.title = text;
+		divProgress.getElement(HTMLElement, "span.unseen").textContent = text;
+	}
+	static #step(answered) {
+		const spanStep = Markup.create("span", "step", null);
+		spanStep.toggleAttribute("data-answered", answered);
+		return spanStep;
+	}
+	static #word(saved, read) {
+		if (!saved) return "Not saved: copy them into the chat";
+		return read ? "Claude has read them" : "Saved for Claude";
+	}
+};
 // cards/view/rail.ts
 var Rail = class Rail {
 	static #reach = .4;
@@ -6435,7 +6606,7 @@ var Rail = class Rail {
 			rail.querySelector(".items")?.remove();
 			rail.append(divItems);
 		}
-		divLinks.replaceChildren(...rounds.filter((round) => !round.empty).map((round) => round.rail));
+		divLinks.replaceChildren(...rounds.filter((round) => !round.empty).flatMap((round) => [round.button, round.rail]));
 		this.#links = links;
 		this.#watch();
 	}
@@ -6499,18 +6670,21 @@ var ReopenDialog = class {
 var SettingsForm = class {
 	#selectLook;
 	#selectDescribe;
+	#selectOpen;
 	#inputWrap;
 	#inputFold;
 	constructor(form, service) {
 		const { content } = service;
 		const selectLook = this.#selectLook = form.getElement(HTMLSelectElement, "select[name=\"look\"]");
 		const selectDescribe = this.#selectDescribe = form.getElement(HTMLSelectElement, "select[name=\"describe\"]");
+		const selectOpen = this.#selectOpen = form.getElement(HTMLSelectElement, "select[name=\"open\"]");
 		const inputWrap = this.#inputWrap = form.getElement(HTMLInputElement, "input[name=\"wrap\"]");
 		const inputFold = this.#inputFold = form.getElement(HTMLInputElement, "input[name=\"fold\"]");
 		if (!HintView.supported) selectDescribe.getElement(HTMLOptionElement, `option[value="${Visibility.hover}"]`).remove();
 		this.#fill(content);
 		selectLook.addEventListener("change", (event) => content.look = Enum.Of(Look).import(selectLook.value, "look"));
 		selectDescribe.addEventListener("change", (event) => content.describe = Enum.Of(Visibility).import(selectDescribe.value, "describe"));
+		selectOpen.addEventListener("change", (event) => content.open = Enum.Of(Opening).import(selectOpen.value, "open"));
 		inputWrap.addEventListener("change", (event) => content.wrap = inputWrap.checked ? Power.on : Power.off);
 		inputFold.addEventListener("change", (event) => content.fold = inputFold.checked ? Power.on : Power.off);
 		form.addEventListener("change", (event) => service.save());
@@ -6522,10 +6696,11 @@ var SettingsForm = class {
 		event.preventDefault();
 		this.#inputWrap.click();
 	}
-	#fill({ look, describe, wrap, fold }) {
+	#fill({ look, describe, open, wrap, fold }) {
 		if (!HintView.supported && describe === Visibility.hover) describe = Visibility.show;
 		this.#selectLook.value = look;
 		this.#selectDescribe.value = describe;
+		this.#selectOpen.value = open;
 		this.#inputWrap.checked = wrap === Power.on;
 		this.#inputFold.checked = fold === Power.on;
 		Object.assign(document.documentElement.dataset, {
@@ -6537,9 +6712,8 @@ var SettingsForm = class {
 	}
 };
 // cards/controllers/cards-controller.ts
-var { head, body } = document;
-await class CardsController extends Controller {
-	static #patience = 2e3;
+var { head, body, documentElement } = document;
+var CardsController = class extends Controller {
 	#read(main) {
 		try {
 			return Deck.parse(body.getElement(HTMLScriptElement, "script#cards").text);
@@ -6556,23 +6730,22 @@ await class CardsController extends Controller {
 			console.warn(`Shared settings are unavailable\n${Error.from(reason)}`);
 		}
 	}
-	async #remember(deck) {
-		const memory = new Memory();
-		const divUnsaved = body.getElement(HTMLElement, "div#unsaved");
-		memory.addEventListener("change", (event) => divUnsaved.hidden = memory.saved);
+	async #remember(deck, memory, { content }) {
 		await memory.connect(deck.cards);
-		deck.settle();
+		deck.settle(content);
 		body.removeAttribute("data-waiting");
 	}
 	async #prepare({ languages }, remembered) {
 		if (languages.size === 0) return null;
 		const theme = Theme.parse(body.getElement(HTMLScriptElement, "script#theme").text);
-		const [monaco] = await Promise.all([MonacoService.load(theme, languages), Promise.race([remembered, Promise.asTimeout(CardsController.#patience)])]);
+		const patience = 1e3 * parseFloat(getComputedStyle(documentElement).getPropertyValue("--time-waiting"));
+		const [monaco] = await Promise.all([MonacoService.load(theme, languages), Promise.race([remembered, Promise.asTimeout(patience)])]);
 		return monaco;
 	}
 	async #paint({ cards }, settings, monaco) {
 		for (const card of cards) {
 			card.addEventListener("pick", (event) => card.paint(monaco, settings));
+			card.addEventListener("present", (event) => card.paint(monaco, settings));
 			settings.addEventListener("change", (event) => card.paint(monaco, settings));
 			if (card.shown.length === 0) continue;
 			card.paint(monaco, settings);
@@ -6582,6 +6755,7 @@ await class CardsController extends Controller {
 	async run() {
 		const main = body.getElement(HTMLElement, "main");
 		const settings = new SettingsService();
+		const memory = new Memory();
 		new SettingsForm(body.getElement(HTMLFormElement, "form[name=\"settings\"]"), settings);
 		const deck = this.#read(main);
 		if (deck === null) return;
@@ -6590,8 +6764,9 @@ await class CardsController extends Controller {
 		if (HintView.supported) new HintView(body.getElement(HTMLElement, "p#hint"), settings);
 		new ReopenDialog(body.getElement(HTMLDialogElement, "dialog#reopen"), view.cards);
 		new CopyButton(body.getElement(HTMLButtonElement, "button.answer"), view);
+		new Progress(body.getElement(HTMLElement, "nav.rail"), view, memory);
 		new Rail(body.getElement(HTMLElement, "nav.rail div.links"), view, settings);
-		const remembered = this.#remember(view);
+		const remembered = this.#remember(view, memory, settings);
 		const shared = this.#share(settings);
 		const monaco = await this.#prepare(deck, remembered);
 		if (monaco !== null) {
@@ -6603,7 +6778,8 @@ await class CardsController extends Controller {
 	async catch(error) {
 		console.error(error);
 	}
-}.launch();</script>
+};
+await CardsController.launch();</script>
   <style rel="stylesheet" crossorigin>/* Main */
 * {
 	margin: 0;
@@ -7324,23 +7500,16 @@ pre {
 	}
 }
 * {
-	text-overflow: clip;
 	scroll-behavior: auto;
 }
 
-:is(summary, a):hover {
+a:hover {
 	opacity: 0.8;
 	transition: var(--time-duration);
 }
 
-:is(summary, a):active {
+a:active {
 	opacity: 0.6;
-}
-
-dialog {
-	width: clamp(calc(10 * var(--size-standart)), 40vw, calc(20 * var(--size-standart)));
-	min-width: 0;
-	max-width: calc(100vw - 2 * var(--size-large-gap));
 }
 
 dialog#reopen footer {
@@ -7353,19 +7522,16 @@ form > .section {
 
 /* Page: a look changes only the tokens of :root; each card is a grid, columns = solutions, rows = diffs; the leftmost shown column is the base; a code or output row is one flush VS Code diff strip */
 :root {
-	--size-column: calc(10 * var(--size-standart));
+	--size-column: 50ch;
 	--size-rail: 9em;
 	--size-label: 9em;
 	--size-arrow: 1em;
-	--size-number: 1.5em;
-	--size-gear: 1.5em;
+	--size-number: 3ch;
 	--size-hairline: 1px;
 	--size-code: 12px;
-	--size-code-line: 16px;
 	--size-diagram: 9px;
 	--size-bar: 0px;
 	scroll-padding-top: var(--size-bar);
-	scrollbar-color: var(--color-light-negative) transparent;
 	--color-page: var(--color-main);
 	--size-radius: 0;
 	--border-card: var(--size-separator) solid var(--color-heavy-main);
@@ -7376,6 +7542,8 @@ form > .section {
 	--border-row: 0;
 	--gap-row: var(--size-gap);
 	--time-waiting: 2s;
+	--share-verdict: 20%;
+	--share-fade: 50%;
 }
 
 :root[data-look="panel"] {
@@ -7402,7 +7570,7 @@ body {
 }
 
 main,
-.round::details-content,
+.round,
 .group {
 	display: grid;
 	gap: var(--gap-card);
@@ -7439,19 +7607,16 @@ main {
 .rail,
 .card {
 	border-radius: var(--size-radius);
-	background-color: var(--color-main);
 }
 
 .rail .links,
-.rail .part::details-content,
-div.part {
+.part {
 	display: grid;
 	gap: var(--size-gap);
 }
 
 .rail .links {
 	overflow-y: auto;
-	scrollbar-width: thin;
 }
 
 .rail .items {
@@ -7472,8 +7637,6 @@ div.part {
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M495.9%20166.6c3.2%208.7%20.5%2018.4-6.4%2024.6l-43.3%2039.4c1.1%208.3%201.7%2016.8%201.7%2025.4s-.6%2017.1-1.7%2025.4l43.3%2039.4c6.9%206.2%209.6%2015.9%206.4%2024.6c-4.4%2011.9-9.7%2023.3-15.8%2034.3l-4.7%208.1c-6.6%2011-14%2021.4-22.1%2031.2c-5.9%207.2-15.7%209.6-24.5%206.8l-55.7-17.7c-13.4%2010.3-28.2%2018.9-44%2025.4l-12.5%2057.1c-2%209.1-9%2016.3-18.2%2017.8c-13.8%202.3-28%203.5-42.5%203.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1%20425.9c-8.8%202.8-18.6%20.3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4%206.4-24.6l43.3-39.4C64.6%20273.1%2064%20264.6%2064%20256s.6-17.1%201.7-25.4L22.4%20191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9%209.7-23.3%2015.8-34.3l4.7-8.1c6.6-11%2014-21.4%2022.1-31.2c5.9-7.2%2015.7-9.6%2024.5-6.8l55.7%2017.7c13.4-10.3%2028.2-18.9%2044-25.4l12.5-57.1c2-9.1%209-16.3%2018.2-17.8C227.3%201.2%20241.5%200%20256%200s28.7%201.2%2042.5%203.5c9.2%201.5%2016.2%208.7%2018.2%2017.8l12.5%2057.1c15.8%206.5%2030.6%2015.1%2044%2025.4l55.7-17.7c8.8-2.8%2018.6-.3%2024.5%206.8c8.1%209.8%2015.5%2020.2%2022.1%2031.2l4.7%208.1c6.1%2011%2011.4%2022.4%2015.8%2034.3zM256%20336a80%2080%200%201%200%200-160%2080%2080%200%201%200%200%20160z'/%3e%3c/svg%3e");
 	display: block;
 	margin-inline: auto;
-	width: var(--size-gear);
-	height: var(--size-gear);
 }
 
 .answer {
@@ -7487,8 +7650,76 @@ div.part {
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M208%200L332.1%200c12.7%200%2024.9%205.1%2033.9%2014.1l67.9%2067.9c9%209%2014.1%2021.2%2014.1%2033.9L448%20336c0%2026.5-21.5%2048-48%2048l-192%200c-26.5%200-48-21.5-48-48l0-288c0-26.5%2021.5-48%2048-48zM48%20128l80%200%200%2064-64%200%200%20256%20192%200%200-32%2064%200%200%2048c0%2026.5-21.5%2048-48%2048L48%20512c-26.5%200-48-21.5-48-48L0%20176c0-26.5%2021.5-48%2048-48z'/%3e%3c/svg%3e");
 }
 
-#unsaved {
-	color: var(--color-error);
+/* Copy is only for a page that cannot save */
+.rail:not([data-unsaved]) > .answer {
+	display: none;
+}
+
+.progress {
+	--color-step: var(--color-highlight);
+	display: flex;
+	gap: var(--size-gap);
+	align-items: center;
+	color: var(--color-light-negative);
+}
+
+[data-unsaved] > .progress {
+	--color-step: var(--color-error);
+}
+
+.progress[data-answered] > .tick {
+	color: var(--color-step);
+}
+
+.tick {
+	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M438.6%20105.4c12.5%2012.5%2012.5%2032.8%200%2045.3l-256%20256c-12.5%2012.5-32.8%2012.5-45.3%200l-128-128c-12.5-12.5-12.5-32.8%200-45.3s32.8-12.5%2045.3%200L160%20338.7%20393.4%20105.4c12.5-12.5%2032.8-12.5%2045.3%200z'/%3e%3c/svg%3e");
+}
+
+[data-read] > .tick {
+	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M342.6%2086.6c12.5-12.5%2012.5-32.8%200-45.3s-32.8-12.5-45.3%200L160%20178.7l-57.4-57.4c-12.5-12.5-32.8-12.5-45.3%200s-12.5%2032.8%200%2045.3l80%2080c12.5%2012.5%2032.8%2012.5%2045.3%200l160-160zm96%20128c12.5-12.5%2012.5-32.8%200-45.3s-32.8-12.5-45.3%200L160%20402.7%2054.6%20297.4c-12.5-12.5-32.8-12.5-45.3%200s-12.5%2032.8%200%2045.3l128%20128c12.5%2012.5%2032.8%2012.5%2045.3%200l256-256z'/%3e%3c/svg%3e");
+}
+
+.bar {
+	display: flex;
+	flex: 1;
+	gap: min(var(--size-small-separator), 20% / var(--steps, 1));
+	min-width: var(--size-large-standart);
+}
+
+.step {
+	flex: 1;
+	height: var(--size-small-gap);
+	border-radius: var(--size-small-gap);
+	background-color: var(--color-light-negative);
+}
+
+.step[data-answered] {
+	background-color: var(--color-step);
+}
+
+/* Only a screen reader needs the words of the bar */
+.unseen {
+	position: absolute;
+	width: var(--size-hairline);
+	height: var(--size-hairline);
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.turn {
+	padding: 0;
+	text-align: left;
+	font-weight: 600;
+	white-space: nowrap;
+	color: var(--color-highlight);
+}
+
+.turn[data-finished] {
+	color: inherit;
+}
+
+.turn[aria-pressed="false"] {
+	color: var(--color-light-negative);
 }
 
 .card {
@@ -7497,7 +7728,7 @@ div.part {
 	border-bottom: var(--border-card);
 }
 
-.group:not(:has(~ .group:not([hidden]))) > :last-child {
+.group[data-last] > :last-child {
 	border-bottom: 0;
 }
 
@@ -7513,33 +7744,18 @@ div.part {
 	}
 }
 
-/* A round is the largest group: it holds topics, and topics hold questions, so its title is the largest text and its line the thickest */
-summary {
-	display: flex;
-	gap: var(--size-gap);
-	align-items: center;
-	white-space: nowrap;
-	cursor: pointer;
-}
-
-summary::before,
-button.fold::before {
-	content: "\eab4";
-	font: var(--size-arrow)/1 codicon;
-	align-self: center;
+.fold > .arrow {
+	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!Font%20Awesome%20Free%207.3.1%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20Copyright%202026%20Fonticons,%20Inc.--%3e%3cpath%20d='M201.4%20406.6c12.5%2012.5%2032.8%2012.5%2045.3%200l192-192c12.5-12.5%2012.5-32.8%200-45.3s-32.8-12.5-45.3%200L224%20338.7%2054.6%20169.4c-12.5-12.5-32.8-12.5-45.3%200s-12.5%2032.8%200%2045.3l192%20192z'/%3e%3c/svg%3e");
 	transition: rotate var(--time-duration);
 }
 
-details:not([open]) > summary::before,
-.fold[aria-expanded="false"]::before {
+.fold[aria-expanded="false"] > .arrow {
 	rotate: -90deg;
 }
 
-.round > summary {
-	padding: var(--size-large-gap) var(--padding-inline);
-}
-
+/* A round is the largest group: it holds topics, and topics hold questions, so its line is the thickest */
 .round:not([hidden]) ~ .round {
+	padding-top: var(--gap-card);
 	border-top: var(--size-large-separator) solid var(--color-light-negative);
 }
 
@@ -7550,7 +7766,6 @@ details:not([open]) > summary::before,
 	margin-inline: calc(-1 * var(--size-large-gap));
 	padding: var(--padding-block) var(--size-large-gap) 0;
 	border-radius: var(--size-radius) var(--size-radius) 0 0;
-	background-color: var(--color-main);
 	container-type: scroll-state;
 }
 
@@ -7558,7 +7773,7 @@ details:not([open]) > summary::before,
 .grid > .base::after {
 	position: absolute;
 	pointer-events: none;
-	--color-fade: color-mix(in srgb, var(--color-shadow) 50%, transparent);
+	--color-fade: color-mix(in srgb, var(--color-shadow) var(--share-fade), transparent);
 }
 
 .card > .head::after {
@@ -7616,6 +7831,10 @@ details:not([open]) > summary::before,
 	font-variant-numeric: tabular-nums;
 }
 
+.round[data-finished] :is(.num, .problem, .picked, .h) {
+	color: var(--color-light-negative);
+}
+
 .picked {
 	display: flex;
 	gap: var(--size-gap);
@@ -7662,7 +7881,7 @@ details:not([open]) > summary::before,
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M125.7%20160l50.3%200c17.7%200%2032%2014.3%2032%2032s-14.3%2032-32%2032L48%20224c-17.7%200-32-14.3-32-32L16%2064c0-17.7%2014.3-32%2032-32s32%2014.3%2032%2032l0%2051.2L97.6%2097.6c87.5-87.5%20229.3-87.5%20316.8%200s87.5%20229.3%200%20316.8s-229.3%2087.5-316.8%200c-12.5-12.5-12.5-32.8%200-45.3s32.8-12.5%2045.3%200c62.5%2062.5%20163.8%2062.5%20226.3%200s62.5-163.8%200-226.3s-163.8-62.5-226.3%200L125.7%20160z'/%3e%3c/svg%3e");
 }
 
-.card:has(.note:not(:placeholder-shown)) .annotate > .icon {
+.card[data-written] .annotate > .icon {
 	--url: url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20448%20512'%3e%3c!--!%20Font%20Awesome%20Free%206.7.2%20by%20@fontawesome%20-%20https://fontawesome.com%20License%20-%20https://fontawesome.com/license/free%20(Icons:%20CC%20BY%204.0,%20Fonts:%20SIL%20OFL%201.1,%20Code:%20MIT%20License)%20Copyright%202024%20Fonticons,%20Inc.%20--%3e%3cpath%20d='M64%2032C28.7%2032%200%2060.7%200%2096L0%20416c0%2035.3%2028.7%2064%2064%2064l224%200%200-112c0-26.5%2021.5-48%2048-48l112%200%200-224c0-35.3-28.7-64-64-64L64%2032zM448%20352l-45.3%200L336%20352c-8.8%200-16%207.2-16%2016l0%2066.7%200%2045.3%2032-32%2064-64%2032-32z'/%3e%3c/svg%3e");
 }
 
@@ -7700,7 +7919,6 @@ details:not([open]) > summary::before,
 	grid-template-columns: var(--size-label) repeat(var(--shown), minmax(var(--column), 1fr));
 	row-gap: var(--gap-row);
 	overflow-x: auto;
-	scrollbar-width: thin;
 	scroll-padding-inline-start: calc(var(--pinned) + var(--column));
 }
 
@@ -7767,7 +7985,7 @@ details:not([open]) > summary::before,
 }
 
 @media (orientation: landscape) {
-	/* The copy button sets the width of the rail, and longer texts wrap */
+	/* Only the copy button may widen the rail, and longer texts wrap */
 	.rail > :not(.answer) {
 		contain: inline-size;
 	}
@@ -7782,13 +8000,8 @@ details:not([open]) > summary::before,
 		align-self: start;
 	}
 
-	details.part ~ details.part {
-		padding-top: var(--size-gap);
-		border-top: var(--size-separator) solid var(--color-light-negative);
-	}
-
-	.part[open]:has(> summary:not([hidden]))::details-content {
-		padding: var(--size-gap) 0 0 calc(var(--size-arrow) + var(--size-gap));
+	.turn:not([hidden]) + .part {
+		padding-left: var(--size-gap);
 	}
 }
 
@@ -7883,7 +8096,7 @@ details:not([open]) > summary::before,
 }
 
 .grid > :is(.w, .c) {
-	background-color: color-mix(in srgb, var(--color-verdict) 20%, var(--color-main));
+	background-color: color-mix(in srgb, var(--color-verdict) var(--share-verdict), var(--color-main));
 }
 
 :is(.w, .c) > .delta,
@@ -7909,16 +8122,25 @@ details:not([open]) > summary::before,
 	border-left: var(--size-hairline) solid transparent;
 	padding-block: var(--size-gap);
 	height: var(--size-content, auto);
-	min-height: var(--size-code-line);
+	min-height: 1lh;
+	content-visibility: auto;
+	contain-intrinsic-size: auto none auto calc(var(--lines) * 1lh);
 	overflow: hidden;
 	white-space: pre;
-	font: var(--size-code)/var(--size-code-line) Consolas, monospace;
+	font-size: var(--size-code);
+	/* VS Code's own line height on Windows */
+	line-height: round(1.35em, 1px);
 	background-color: #1e1e1e;
 	color: #dcdcdc;
 }
 
-.editor:not(:has(.monaco-editor)) {
-	padding-left: calc(3ch + var(--size-code-line));
+.editor:not([data-built]) {
+	padding-left: calc(3ch + 1lh);
+}
+
+.window {
+	height: min(100vh, var(--size-content, 100vh));
+	translate: 0 var(--top, 0);
 }
 
 [data-wrap="on"] .editor {
@@ -8041,15 +8263,6 @@ details:not([open]) > summary::before,
 		flex-basis: calc(10 * var(--size-standart));
 	}
 
-	#unsaved {
-		position: fixed;
-		left: var(--size-large-gap);
-		bottom: var(--size-large-gap);
-		padding: var(--size-gap);
-		border-radius: var(--size-gap);
-		background-color: var(--color-heavy-main);
-	}
-
 	.side {
 		top: 0;
 		z-index: 5;
@@ -8066,10 +8279,12 @@ details:not([open]) > summary::before,
 
 	.rail {
 		flex: 1;
+		gap: var(--size-large-gap);
 		min-width: 0;
 		padding: 0;
 	}
 
+	.progress,
 	.answer {
 		order: 1;
 	}
@@ -8082,17 +8297,10 @@ details:not([open]) > summary::before,
 	}
 
 	.rail .links,
-	.rail .part::details-content,
-	div.part,
-	.part[open] {
+	.part {
 		display: flex;
 		align-items: center;
 		gap: var(--size-large-gap);
-	}
-
-	details.part ~ details.part {
-		padding-left: var(--size-large-gap);
-		border-left: var(--size-separator) solid var(--color-light-negative);
 	}
 
 	.grid {
@@ -8133,10 +8341,10 @@ details:not([open]) > summary::before,
 <body data-uncommentable data-waiting>
 	<div class="side">
 		<button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps long lines" aria-label="Settings"><span class="icon"></span></button>
-		<nav class="rail" aria-label="Cards">
+		<nav class="rail layer" aria-label="Cards">
+			<div class="progress" role="status"><span class="bar"></span><span class="tick icon in-line"></span><span class="unseen"></span></div>
 			<button class="answer rounded with-padding highlight-background" type="button" disabled><span class="icon in-line"></span><span>Copy</span></button>
 			<div class="links"></div>
-			<div id="unsaved" role="status" hidden>Answers are not saved</div>
 		</nav>
 	</div>
 	<main>
@@ -8162,6 +8370,11 @@ details:not([open]) > summary::before,
 					<label for="toggle-wrap" role="checkbox" class="value toggle depth" aria-label="Wrap long lines"><span class="knob layer"></span></label>
 				</section>
 				<h4 class="section description font-smaller-2">Answers</h4>
+				<section class="option">
+					<h4 class="title">Open questions</h4>
+					<span class="definition description font-smaller-2">Which questions without an answer are open when the page opens. One at a time also closes the open question when you open another.</span>
+					<select name="open" class="value depth rounded with-padding" aria-label="Open questions"><option value="all">All</option><option value="one">One at a time</option><option value="none">None</option></select>
+				</section>
 				<section class="option">
 					<h4 class="title">Close answered questions</h4>
 					<span class="definition description font-smaller-2">A question closes as soon as you pick its answer. Click the question to open it again.</span>

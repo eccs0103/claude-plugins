@@ -18,10 +18,10 @@
 <body data-uncommentable data-waiting>
 	<div class="side">
 		<button class="gear" type="button" commandfor="settings" command="show-modal" title="Settings · Alt+Z wraps long lines" aria-label="Settings"><span class="icon"></span></button>
-		<nav class="rail" aria-label="Cards">
+		<nav class="rail layer" aria-label="Cards">
+			<div class="progress" role="status"><span class="bar"></span><span class="tick icon in-line"></span><span class="unseen"></span></div>
 			<button class="answer rounded with-padding highlight-background" type="button" disabled><span class="icon in-line"></span><span>Copy</span></button>
 			<div class="links"></div>
-			<div id="unsaved" role="status" hidden>Answers are not saved</div>
 		</nav>
 	</div>
 	<main>
@@ -47,6 +47,11 @@
 					<label for="toggle-wrap" role="checkbox" class="value toggle depth" aria-label="Wrap long lines"><span class="knob layer"></span></label>
 				</section>
 				<h4 class="section description font-smaller-2">Answers</h4>
+				<section class="option">
+					<h4 class="title">Open questions</h4>
+					<span class="definition description font-smaller-2">Which questions without an answer are open when the page opens. One at a time also closes the open question when you open another.</span>
+					<select name="open" class="value depth rounded with-padding" aria-label="Open questions"><option value="all">All</option><option value="one">One at a time</option><option value="none">None</option></select>
+				</section>
 				<section class="option">
 					<h4 class="title">Close answered questions</h4>
 					<span class="definition description font-smaller-2">A question closes as soon as you pick its answer. Click the question to open it again.</span>

@@ -50,8 +50,9 @@ export class CardState extends Model {
 		this.seen = seen;
 	}
 
-	get spent(): boolean {
-		return this.seen !== null && this.answer === null;
+	// A read note is done when it was no comment on a picked answer, or when its card was redrawn since.
+	spent(columns: readonly string[]): boolean {
+		return this.seen !== null && (this.answer === null || !this.fits(columns));
 	}
 
 	confirms(state: CardState): boolean {

@@ -2,6 +2,7 @@
 
 import "adaptive-extender/web";
 import { type Deck } from "../models/deck.js";
+import { Opening, type Settings } from "../models/settings.js";
 import { type SettingsService } from "../services/settings-service.js";
 import { CardView } from "./card-view.js";
 import { DecisionView, type Entry } from "./entry.js";
@@ -71,38 +72,51 @@ class TopicView {
 
 //#region Round view
 class RoundView {
-	#titles: readonly HTMLElement[];
 	#topics: readonly TopicView[];
 	#holds: EntryFilter;
-	#element: HTMLDetailsElement;
-	#rail: HTMLDetailsElement;
+	#element: HTMLElement;
+	#rail: HTMLElement;
+	#button: HTMLButtonElement;
 
-	constructor(topics: readonly TopicEntries[], holds: EntryFilter) {
+	constructor(topics: readonly TopicEntries[], holds: EntryFilter, finished: boolean) {
 		const views = topics.map(topic => new TopicView(topic));
-		const titles = [Markup.create("h2", null, null), Markup.create("h3", null, null)];
-		const [h2Round, h3Rail] = titles;
-		const detailsRound = RoundView.#fold("round", h2Round, views.map(view => view.element));
-		const detailsRail = RoundView.#fold("part", h3Rail, views.map(view => view.rail));
-		detailsRound.addEventListener("toggle", event => detailsRail.open = detailsRound.open);
-		detailsRail.addEventListener("toggle", event => detailsRound.open = detailsRail.open);
-		this.#titles = titles;
+		const sectionRound = Markup.create("section", "round", null);
+		sectionRound.append(...views.map(view => view.element));
+		sectionRound.toggleAttribute("data-finished", finished);
+		const divRail = Markup.create("div", "part", null);
+		divRail.append(...views.map(view => view.rail));
+		const buttonTurn = Markup.button("turn", null);
+		buttonTurn.toggleAttribute("data-finished", finished);
+		buttonTurn.addEventListener("click", event => this.#press());
 		this.#topics = views;
 		this.#holds = holds;
-		this.#element = detailsRound;
-		this.#rail = detailsRail;
+		this.#element = sectionRound;
+		this.#rail = divRail;
+		this.#button = buttonTurn;
+		this.open = !finished;
 	}
 
-	static #fold(classes: string, title: HTMLElement, parts: readonly HTMLElement[]): HTMLDetailsElement {
-		const detailsFold = Markup.create("details", classes, null);
-		const summary = Markup.create("summary", null, null);
-		summary.append(title);
-		detailsFold.append(summary, ...parts);
-		return detailsFold;
+	// An older round can open below the screen, and the press would seem to do nothing.
+	#press(): void {
+		const open = this.#button.ariaPressed !== "true";
+		this.open = open;
+		const entry = this.#topics.flatMap(topic => topic.entries).at(0);
+		if (open && entry !== undefined) Markup.reveal(entry.element, "nearest");
+	}
+
+	// A round without questions would leave its line on the page.
+	#show(): void {
+		const hidden = this.empty || this.#button.ariaPressed !== "true";
+		this.#element.hidden = hidden;
+		this.#rail.hidden = hidden;
 	}
 
 	arrange(): void {
-		for (const topic of this.#topics) topic.arrange(this.#holds);
-		this.#element.hidden = this.empty;
+		const topics = this.#topics;
+		for (const topic of topics) topic.arrange(this.#holds);
+		const last = topics.findLast(topic => topic.entries.length > 0);
+		for (const topic of topics) topic.element.toggleAttribute("data-last", topic === last);
+		this.#show();
 	}
 
 	get topics(): readonly TopicView[] {
@@ -121,27 +135,69 @@ class RoundView {
 		return this.#rail;
 	}
 
+	get button(): HTMLButtonElement {
+		return this.#button;
+	}
+
 	set open(value: boolean) {
-		this.#element.open = value;
-		this.#rail.open = value;
+		this.#button.ariaPressed = String(value);
+		this.#show();
 	}
 
 	set number(value: number) {
-		for (const title of this.#titles) title.textContent = `Round ${value}`;
+		const name = `Round ${value}`;
+		this.#button.textContent = name;
+		this.#element.ariaLabel = name;
 	}
 
 	set titled(value: boolean) {
-		for (const { parentElement } of this.#titles) parentElement?.toggleAttribute("hidden", !value);
+		this.#button.hidden = !value;
 	}
 }
 //#endregion
 
 //#region Deck view
+class Folding {
+	#opening: Opening | null = null;
+
+	constructor(deck: DeckView, settings: SettingsService) {
+		settings.addEventListener("change", event => this.#change(deck, settings.content));
+		for (const card of deck.cards) card.addEventListener("pick", event => this.#yield(deck, card));
+	}
+
+	// The settings of all pages come seconds after the saved answers, so a new value opens and closes the questions again.
+	#change(deck: DeckView, { open }: Settings): void {
+		const opening = this.#opening;
+		if (opening === null || opening === open) return;
+		this.#opening = open;
+		this.#present(deck, open);
+	}
+
+	#present({ open }: DeckView, opening: Opening): void {
+		const waiting = open.filter(card => card.letter === null);
+		const shown = new Set(opening === Opening.all ? waiting : waiting.slice(0, opening === Opening.one ? 1 : 0));
+		for (const card of open) card.present(!shown.has(card));
+	}
+
+	#yield({ cards }: DeckView, card: CardView): void {
+		if (this.#opening !== Opening.one || card.shown.length === 0) return;
+		Markup.hold(card.element, () => {
+			for (const other of cards) if (other !== card) other.present(true);
+		});
+	}
+
+	settle(deck: DeckView, opening: Opening): void {
+		this.#opening = opening;
+		if (opening !== Opening.all) this.#present(deck, opening);
+	}
+}
+
 export class DeckView extends EventTarget {
 	#main: HTMLElement;
 	#cards: readonly CardView[];
 	#topics: readonly TopicEntries[];
 	#current: RoundView;
+	#folding: Folding;
 	#past: readonly RoundView[] = [];
 
 	constructor(main: HTMLElement, { topics, solved }: Deck, settings: SettingsService) {
@@ -155,11 +211,13 @@ export class DeckView extends EventTarget {
 			groups.push(new TopicEntries(topic.name, views));
 		}
 		groups.push(new TopicEntries(null, solved.map(decision => new DecisionView(decision))));
-		for (const card of cards) card.addEventListener("reopen", event => this.#reopen(card));
+		for (const card of cards) {
+			card.addEventListener("reopen", event => this.#reopen(card));
+		}
 		this.#cards = cards;
+		this.#folding = new Folding(this, settings);
 		this.#topics = groups;
-		this.#current = new RoundView(groups, entry => !entry.solved);
-		this.#current.open = true;
+		this.#current = new RoundView(groups, entry => !entry.solved, false);
 		this.#arrange();
 	}
 
@@ -195,14 +253,20 @@ export class DeckView extends EventTarget {
 		return this.open.map(card => card.line).filter(line => line !== null);
 	}
 
+	get read(): boolean {
+		const answered = this.open.filter(card => card.line !== null);
+		return answered.length > 0 && answered.every(card => card.seen !== null);
+	}
+
 	// Runs once, when the page opens, so no question moves under the reader's eyes.
-	settle(): void {
+	settle({ open }: Settings): void {
 		for (const card of this.#cards) card.settle();
 		const solved = this.#topics.flatMap(topic => topic.entries).filter(entry => entry.solved);
 		const times = Array.from(new Set(solved.map(entry => entry.seen))).sort((seen, seen2) => (seen ?? -Infinity) - (seen2 ?? -Infinity));
-		this.#past = times.map(seen => new RoundView(this.#topics, entry => entry.solved && entry.seen === seen)).reverse();
+		this.#past = times.map(seen => new RoundView(this.#topics, entry => entry.solved && entry.seen === seen, true)).reverse();
 		for (const [index, round] of this.rounds.toReversed().entries()) round.number = index + 1;
 		this.#arrange();
+		this.#folding.settle(this, open);
 	}
 
 	static report(main: HTMLElement, mistakes: readonly string[]): void {

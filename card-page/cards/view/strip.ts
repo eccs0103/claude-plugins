@@ -1,7 +1,7 @@
 "use strict";
 
 import "adaptive-extender/web";
-import { type IRange, type editor } from "monaco-editor";
+import { type IRange, type IScrollEvent, type editor } from "monaco-editor";
 import { type LineRange, type LineRangeMapping, type RangeMapping } from "vs/editor/common/diff/linesDiffComputers";
 import { Power, type Settings } from "../models/settings.js";
 import { type MonacoService, PaneOptions } from "../services/monaco-service.js";
@@ -12,19 +12,33 @@ import { Markup } from "./markup.js";
 class Pane {
 	#lines: string[];
 	#editor: editor.IStandaloneCodeEditor;
+	#divEditor: HTMLElement;
 	#marks: editor.IEditorDecorationsCollection;
 	#zones: string[] = [];
 	#changes: Map<Pane, readonly LineRangeMapping[]> = new Map();
+	#closing: AbortController = new AbortController();
+	#top: number = 0;
+	#sliding: boolean = false;
 
-	constructor(editor: editor.IStandaloneCodeEditor, text: string) {
-		const divEditor = editor.getContainerDomNode();
-		this.#lines = text.split(/\r\n|\r|\n/);
+	// The editor stands in a window as high as the screen at most, so long code never becomes thousands of elements.
+	constructor(monaco: MonacoService, divEditor: HTMLElement, options: PaneOptions) {
+		const divWindow = Markup.create("div", "window", null);
+		divEditor.replaceChildren(divWindow);
+		const editor = monaco.open(divWindow, options);
+		const { signal } = this.#closing;
+		this.#lines = options.value.split(/\r\n|\r|\n/);
 		this.#editor = editor;
+		this.#divEditor = divEditor;
 		this.#marks = editor.createDecorationsCollection();
-		editor.onDidContentSizeChange(event => this.#resize(divEditor));
-		this.#resize(divEditor);
-		editor.onMouseUp(event => this.#release(divEditor));
-		divEditor.addEventListener("keydown", event => this.#hush(event), { capture: true });
+		divEditor.toggleAttribute("data-built", true);
+		editor.onDidContentSizeChange(event => this.#resize());
+		editor.onDidLayoutChange(event => this.#slide());
+		editor.onDidScrollChange(event => this.#push(event));
+		this.#resize();
+		editor.onMouseUp(event => this.#release(divWindow));
+		divWindow.addEventListener("keydown", event => this.#hush(event), { capture: true });
+		divWindow.addEventListener("wheel", event => this.#shift(event));
+		addEventListener("scroll", event => this.#slide(), { signal, passive: true });
 	}
 
 	// Monaco answers F1, Ctrl+F and Ctrl+G with its own boxes; code that is only read needs nothing but select all and copy.
@@ -34,14 +48,54 @@ class Pane {
 	}
 
 	// Without selected text there is nothing to copy, so the keys go back to the page and scroll it.
-	#release(divEditor: HTMLElement): void {
+	#release(divWindow: HTMLElement): void {
 		if (this.#editor.getSelection()?.isEmpty() !== true) return;
 		const { activeElement } = document;
-		if (activeElement instanceof HTMLElement && divEditor.contains(activeElement)) activeElement.blur();
+		if (activeElement instanceof HTMLElement && divWindow.contains(activeElement)) activeElement.blur();
 	}
 
-	#resize(divEditor: HTMLElement): void {
-		divEditor.style.setProperty("--size-content", `${this.#editor.getContentHeight()}px`);
+	// The page scrolls up and down, so Monaco hears no wheel and the sideways one is passed on.
+	#shift(event: WheelEvent): void {
+		const { deltaX, deltaY } = event;
+		if (Math.abs(deltaX) <= Math.abs(deltaY)) return;
+		const editor = this.#editor;
+		const previous = editor.getScrollLeft();
+		editor.setScrollLeft(previous + deltaX);
+		if (editor.getScrollLeft() !== previous) event.preventDefault();
+	}
+
+	#resize(): void {
+		this.#divEditor.style.setProperty("--size-content", `${this.#editor.getContentHeight()}px`);
+		this.#slide();
+	}
+
+	// The window follows the screen down the code, and the editor inside shows the lines of that place.
+	#slide(): void {
+		const editor = this.#editor;
+		const divEditor = this.#divEditor;
+		const spare = editor.getContentHeight() - editor.getLayoutInfo().height;
+		const top = Math.trunc(Math.max(0, Math.min(spare, -divEditor.getBoundingClientRect().top)));
+		if (top === this.#top && top === editor.getScrollTop()) return;
+		divEditor.style.setProperty("--top", `${top}px`);
+		this.#sliding = true;
+		editor.setScrollTop(top);
+		this.#sliding = false;
+		this.#top = top;
+	}
+
+	// A selection dragged past the edge, or a finger, scrolls Monaco itself; the page takes that way instead.
+	#push({ scrollTop, scrollTopChanged, scrollHeightChanged }: IScrollEvent): void {
+		if (this.#sliding || !scrollTopChanged || scrollHeightChanged) return;
+		scrollBy({ top: scrollTop - this.#top, behavior: "instant" });
+		this.#slide();
+	}
+
+	close(text: string): void {
+		const divEditor = this.#divEditor;
+		this.#closing.abort();
+		this.#editor.dispose();
+		divEditor.toggleAttribute("data-built", false);
+		divEditor.textContent = text;
 	}
 
 	get editor(): editor.IStandaloneCodeEditor {
@@ -231,24 +285,38 @@ export class Strip {
 	#offset: number = 0;
 	#busy: boolean = false;
 	#painted: string | null = null;
+	#near: Set<HTMLElement> = new Set();
+	#draw: VoidFunction | null = null;
 
 	constructor(language: string | null, cells: readonly CellView[]) {
 		this.#language = language ?? "plaintext";
 		this.#cells = cells;
+		for (const { editor } of cells) editor?.addEventListener("contentvisibilityautostatechange", event => this.#move(editor, event));
+	}
+
+	// The browser says which code is near the screen; a row far from it goes back to plain text of the same height.
+	#move(editor: HTMLElement, event: Event): void {
+		if (!(event instanceof ContentVisibilityAutoStateChangeEvent)) return;
+		const near = this.#near;
+		near.toggle(editor, !event.skipped);
+		if (near.size > 0) return this.#draw?.();
+		const panes = this.#panes;
+		for (const [cell, pane] of panes) pane.close(cell.text);
+		panes.clear();
+		this.#painted = null;
 	}
 
 	#open(monaco: MonacoService, cells: readonly CellView[]): void {
 		const panes = this.#panes;
-		const language = this.#language;
 		const measures = new Map<CellView, PaneOptions>();
 		for (const cell of cells) {
-			const { editor } = cell;
-			if (editor !== null && !panes.has(cell)) measures.set(cell, new PaneOptions(editor, language));
+			const { editor, text } = cell;
+			if (editor !== null && !panes.has(cell)) measures.set(cell, new PaneOptions(editor, text, this.#language));
 		}
 		for (const [cell, options] of measures) {
-			const { editor, text } = cell;
+			const { editor } = cell;
 			if (editor === null) continue;
-			const pane = new Pane(monaco.open(editor, text, options), text);
+			const pane = new Pane(monaco, editor, options);
 			panes.set(cell, pane);
 			this.#link(pane);
 		}
@@ -269,7 +337,12 @@ export class Strip {
 		this.#busy = false;
 	}
 
-	paint(monaco: MonacoService, { wrap }: Settings, shown: readonly string[]): void {
+	paint(monaco: MonacoService, settings: Settings, shown: readonly string[]): void {
+		this.#draw = this.#render.bind(this, monaco, settings, shown);
+		if (this.#near.size > 0) this.#draw();
+	}
+
+	#render(monaco: MonacoService, { wrap }: Settings, shown: readonly string[]): void {
 		const wrapped = wrap === Power.on;
 		const painted = `${wrapped} ${shown.join()}`;
 		if (painted === this.#painted) return;
@@ -291,6 +364,8 @@ export class Strip {
 		// Wrapped lines break the line-count alignment, so the fill zones exist only while wrap is off.
 		if (!wrapped) Strip.#align(all);
 		for (const side of all) side.fill();
+		// Monaco draws its lines one frame later, and the code would blink.
+		for (const { editor } of panes) editor.render(true);
 		this.#painted = painted;
 	}
 

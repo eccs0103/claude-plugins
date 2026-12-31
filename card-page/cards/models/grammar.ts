@@ -1,20 +1,9 @@
 "use strict";
 
 import "adaptive-extender/core";
-import { Field, Model, Optional } from "adaptive-extender/core";
+import { Deferred, Field, Model, Optional } from "adaptive-extender/core";
 
 //#region Grammar rule
-// A rule holds rules, and a decorator cannot name its own class yet, so these two name it later.
-export class RuleList {
-	static import(source: any, name: string): GrammarRule[] {
-		return Array.Of<GrammarRule, GrammarRuleScheme>(GrammarRule).import(source, name);
-	}
-
-	static export(rules: GrammarRule[]): GrammarRuleScheme[] {
-		return rules.map(rule => GrammarRule.export(rule));
-	}
-}
-
 // A note such as "comment": "…" can stand between the captures; it is not a rule.
 export class RuleRecord {
 	static import(source: any, name: string): Map<string, GrammarRule> {
@@ -92,7 +81,7 @@ export class GrammarRule extends Model {
 	@Field(Optional.Of(RuleRecord), { name: "whileCaptures" })
 	whileCaptures: Map<string, GrammarRule> | undefined;
 
-	@Field(Optional.Of(RuleList), { name: "patterns" })
+	@Field(Optional.Of(Array.Of(Deferred<GrammarRule, GrammarRuleScheme>(_ => GrammarRule))), { name: "patterns" })
 	patterns: GrammarRule[] | undefined;
 
 	@Field(Optional.Of(RuleRecord), { name: "repository" })

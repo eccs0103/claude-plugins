@@ -1,3 +1,15 @@
+## 4.6.0 (31.12.2026)
+- **tools** `showing-examples`: the example page stays fast at any size. Code is built only near the screen, like in VS Code, and goes back to plain text when you scroll away: 100 questions with 5 code rows each block the page for under 2 seconds instead of 87, and 5000 lines cost as much as 50.
+- **tools** `showing-examples`: a round is a switch in the list. A closed round takes no space, finished rounds have grey text, and the page itself has no round titles.
+- **tools** `showing-examples`: finished rounds stay closed, also when every question is answered.
+- **tools** `showing-examples`: added a bar with one part for each open question. One tick after it means your answers are saved, two ticks mean Claude has read them.
+- **tools** `showing-examples`: added the setting Open questions: all, one at a time or none are open when the page opens.
+- **tools** `showing-examples`: the Copy button shows only when saving does not work, in red.
+- **tools** `showing-examples`: a read note is cleared when its question was redrawn.
+- **tools** `showing-examples`: a column is never narrower than 50 letters. With four columns the page scrolls sideways instead of squeezing the code.
+- **tools** `showing-examples`: scrollbars, the Settings and Reopen windows, the open and close arrow and the code font now come from the shared page styles.
+- **tools** `showing-examples`: update your settings artifact with the new [settings-page.html](./plugins/tools/skills/showing-examples/settings-page.html): the old one drops the setting Open questions.
+
 ## 4.5.0 (30.12.2026)
 - **policy** `safe-agent`: added *You are not alone on this PC*. Other agents, long jobs and the user work at the same time: an agent stops, deletes, reverts or commits only its own things, keeps changes it did not make, and repeats a strange result before calling it a bug.
 - **tools** `showing-examples`: a round is now the largest group on the example page: a large title that holds topics, which hold questions, in the page and in the list. Before, it was a line of small grey text, and the list showed no topics inside it.
