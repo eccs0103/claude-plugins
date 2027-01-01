@@ -1,6 +1,6 @@
 # Sources
 
-Read them in this order. When two disagree, the earlier source wins; within one source, the newest dated statement wins, and the older one may be a `superseded` or `deprecated` record. Below about 200 files and 100 commits read inline; above that, split sources 1–3, 4–5 and 6–8 over three parallel Explore subagents.
+Read them in this order. When two disagree, the earlier source wins; within one source, the newest dated statement wins, and the older one is left out. Below about 200 files and 100 commits read inline; above that, split sources 1–3, 4–5 and 6–8 over three parallel Explore subagents.
 
 | #   | Source                  | Where                                                                                                                                                                                                        |
 | --- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -20,12 +20,12 @@ Read them in this order. When two disagree, the earlier source wins; within one 
 | A contributor guide for one kind of item, with an example item                  | Openness: anyone adds one by touching only that item. Confirm that adding one needs no core edit |
 | Something every user shares: a global score, a public feed                      | The experience is collective                                                         |
 | "never", "always", "must", "only" about what users see, keep or decide          | An experience rule                                                                   |
-| A feature removed in the changelog or a reverted one                            | `deprecated` if it shipped, `rejected` if it never did                               |
-| An idea called declined or "do not propose again"                               | `rejected`                                                                           |
+| A feature removed in the changelog or a reverted one                            | A sentence saying what the product does not do, only when a source says it stays so  |
+| An idea called declined or "do not propose again"                               | Declined: what holds instead, and why                                                |
 | A mode or flag for one group                                                    | Who sees what                                                                        |
 | A stated budget or refused cost                                                 | A business constraint                                                                |
 | A sibling project that feeds or consumes this one                               | What users get from the relation                                                     |
-| A plan or an idea                                                               | `proposed` or the roadmap, never `accepted`                                          |
+| A plan or an idea                                                               | The roadmap. `Later:` in a rule only when a source calls it decided                  |
 
 - **Products with no screen** (services, libraries, command lines): the users are callers and operators. Keep the outcome they rely on ("a reward is granted at most once"), drop the mechanism.
 - **One word can name two things**: a `plugins/` folder may hold build tooling. Decide by who the item is for.
@@ -33,7 +33,7 @@ Read them in this order. When two disagree, the earlier source wins; within one 
 
 ## Candidate row
 
-| Decision (user words) | Status | Date | Where it is said | Private |
-| --------------------- | ------ | ---- | ---------------- | ------- |
+| Decision (user words) | Home | Where it is said | Private |
+| --------------------- | ---- | ---------------- | ------- |
 
 *Private* is `yes` when only agent memory, local notes or a chat say it. End with the sources found absent. This table is working material and never goes into `docs/product/`.

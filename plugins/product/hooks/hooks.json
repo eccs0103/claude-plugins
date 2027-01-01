@@ -6,7 +6,19 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SessionStart",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SessionStart 1",
+						"timeout": 5,
+						"statusMessage": "Loading product decisions..."
+					},
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SessionStart 2",
+						"timeout": 5,
+						"statusMessage": "Loading product decisions..."
+					},
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SessionStart 3",
 						"timeout": 5,
 						"statusMessage": "Loading product decisions..."
 					}
@@ -18,7 +30,19 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SubagentStart",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SubagentStart 1",
+						"timeout": 5,
+						"statusMessage": "Loading product decisions..."
+					},
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SubagentStart 2",
+						"timeout": 5,
+						"statusMessage": "Loading product decisions..."
+					},
+					{
+						"type": "command",
+						"command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/inject.mjs\" SubagentStart 3",
 						"timeout": 5,
 						"statusMessage": "Loading product decisions..."
 					}

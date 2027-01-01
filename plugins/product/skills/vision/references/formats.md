@@ -2,24 +2,24 @@
 
 ```
 docs/product/
-  README.md              vision and the rules in force
-  decisions/
-    README.md            index of every record
-    0001-<slug>.md       one record per decision
+  README.md              who the product is for and why it exists
+  rules/<topic>.md       one file per rule
   ROADMAP.md             only with content
   GLOSSARY.md            only with content
 ```
 
-Dates are `YYYY-MM-DD`. Links are relative. Text is in the language of the project's README. A section with nothing true to say is left out.
+Links are relative. Text is in the language of the project's README. A section with nothing true to say is left out, except the three of a rule.
 
 ## README.md
 
 ```markdown
+---
+format: 3
+---
+
 # Product vision
 
 > For <target users> who <need>, <product> is a <category> that <key benefit>. Unlike <alternative>, it <differentiator>.
-
-Updated YYYY-MM-DD · [Decisions](decisions/README.md)
 
 ## Target users
 
@@ -28,86 +28,42 @@ Updated YYYY-MM-DD · [Decisions](decisions/README.md)
 ## Needs
 
 - <problem the product solves>
-
-## Product
-
-- <what the product gives them>
-
-## Business goals
-
-- <goal, constraint or budget>
-
-## Non-goals
-
-- <what the product refuses to be> ([NNNN](decisions/NNNN-slug.md))
-
-## Rules in force
-
-1. <the rule, enough to follow it without opening the record> ([NNNN](decisions/NNNN-slug.md))
 ```
 
 - Drop any clause of the opening statement that no source supports.
-- *Rules in force* has one line for every `accepted` record.
-- This file plus one line per rejected or proposed record stays under 9,000 characters: that is what agents load.
+- What the product does, refuses or costs is a rule, so it is not here.
 
-## decisions/README.md
+## rules/<topic>.md
 
-```markdown
----
-format: 2
----
-
-# Decisions
-
-One record per product decision, numbered in the order they were made. A record is never deleted: when a decision changes, a new record supersedes it.
-
-| Number               | Date       | Decision | Status                             |
-| -------------------- | ---------- | -------- | ---------------------------------- |
-| [0001](0001-slug.md) | YYYY-MM-DD | <title>  | accepted                           |
-| [0002](0002-slug.md) | YYYY-MM-DD | <title>  | superseded by [0005](0005-slug.md) |
-```
-
-- Titles, dates and statuses equal the records'. A `|` inside a title is written `\|`.
-- A project with its own decision log (ADR and the like) gets one line above the table, `Earlier decisions: [<name>](<path>)`, and none of its records are copied.
-
-## decisions/NNNN-slug.md
-
-The sections follow Michael Nygard's ADR; the slug is the title in kebab-case.
+The topic is one plain word, two at most: what a user would look up. The file name is the topic in kebab-case.
 
 ```markdown
----
-status: accepted
-date: YYYY-MM-DD
-supersedes: [NNNN]
-related: [NNNN, NNNN]
----
+# <Topic>
 
-# <The decision as one short sentence>
+## Gives
 
-## Context
+<One sentence: what the facts below are good for, in the user's life.>
 
-<Why, and the alternative refused with its reason.>
+## Works
 
-## Decision
+- <one fact, with an example where words alone are not exact>
+- <a declined idea, as what holds instead, and its reason>
+- Later: <decided, not built yet>
 
-- <rule, with an example where words alone are not exact>
+## Neighbours
+
+- <a question close to this one that another rule answers>: [<Topic>](<topic>.md).
 ```
 
-- `supersedes`, `related` and *Context* appear only when they have content. *Decision* is always there.
-- `related` holds the live records this one needs to be understood, on both sides. A record named in the text is always in it.
-- `date` is the day of the decision, or of its earliest evidence, or `unknown`.
-
-| `status`             | Meaning                                                      |
-| -------------------- | ------------------------------------------------------------ |
-| `proposed`           | Open question.                                               |
-| `accepted`           | In force.                                                    |
-| `rejected`           | Declined; *Decision* says what holds instead.                |
-| `deprecated`         | Was in force and ended, with no successor.                   |
-| `superseded by NNNN` | Replaced by that record.                                     |
+- *Works* holds every fact, and a fact stands in one rule only; another rule that needs it links there. *Gives* is their effect: facts "costs nothing" and "shows no ads" give "Nobody is kept out by money or sold to advertisers."
+- A reason the user gave stands in the sentence it explains.
+- A list that may grow carries no count: "the commands are", never "there are three commands", so one more is an addition and not a contradiction.
+- *Neighbours* lists only rules a reader could take for this one.
+- The whole folder without the roadmap and the glossary stays under 9,000 characters where it can: that is what agents load whole. Above it they load each rule's *Gives* and open the file.
 
 ## ROADMAP.md
 
-Direction that a source names, under `## Now`, `## Next` and `## Later`, one product item per line. A project with a root `ROADMAP.md` links it from the README instead.
+Ideas nobody decided yet, one per line, under `# Roadmap`.
 
 ## GLOSSARY.md
 
@@ -116,7 +72,7 @@ Terms that users see, as a table: `Term`, `Meaning, in user words`.
 ## AGENTS.md section
 
 ```markdown
-## Product decisions
+## Product rules
 
-Read `docs/product/README.md` before planning or changing anything. Its accepted decisions are binding: when a task conflicts with one, stop and ask the user.
+Read `docs/product/README.md` and every file in `docs/product/rules/` before planning or changing anything. They are binding: when a task conflicts with one, stop and ask the user.
 ```

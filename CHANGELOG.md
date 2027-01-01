@@ -1,3 +1,10 @@
+## 5.0.0 (01.01.2027)
+- **product** `vision`: a decision is now a sentence in the rule of its topic, not a file of its own. What is already said is not written again, and a sentence that a new decision contradicts is shown to you before anything changes.
+- **product** `vision`: each rule says what it gives, how it works and which rules stand next to it. `ROADMAP.md` holds only ideas nobody decided yet; what is decided but not built starts with `Later:` in its rule.
+- **product**: every session and subagent gets the whole text of the rules, not only their titles, and gets it again after a compaction. What does not fit is loaded as one sentence for each rule.
+- **product** `vision`: the folder check also finds a fact that stands in two rules, a rule without its three parts and files that have no place in the folder.
+- **Breaking:** **product** `vision`: `docs/product/` has a new format, `rules/` instead of numbered records in `decisions/`. An old folder keeps working. The next time you use the skill there, it turns the records into rules, and deletes them only after your yes. Commit the folder first: git keeps the old text.
+
 ## 4.6.0 (31.12.2026)
 - **tools** `showing-examples`: the example page stays fast at any size. Code is built only near the screen, like in VS Code, and goes back to plain text when you scroll away: 100 questions with 5 code rows each block the page for under 2 seconds instead of 87, and 5000 lines cost as much as 50.
 - **tools** `showing-examples`: a round is a switch in the list. A closed round takes no space, finished rounds have grey text, and the page itself has no round titles.

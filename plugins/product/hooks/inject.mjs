@@ -3,12 +3,14 @@
 import FileSystem from "node:fs/promises";
 import Path from "node:path";
 import Process from "node:process";
+import { Charter } from "../shared/charter.mjs";
 import { Index } from "../shared/index.mjs";
 
 //#region Injection
 class Injection {
 	static #events = Object.freeze(["SessionStart", "SubagentStart"]);
 	static #limit = 9500;
+	static #count = 3;
 	static #notice = "docs/product/ is in an older format. It still binds. The next product:vision skill run remasters it first; other work leaves it as it is.";
 
 	static #preamble(folder) {
@@ -78,17 +80,30 @@ class Injection {
 		return [preamble, statement, ["## Rules in force", ...rules].join("\n"), ...declined].join("\n\n");
 	}
 
-	static async run(event) {
-		if (!Injection.#events.includes(event)) throw new TypeError(`Invalid '${event}' hook event`);
-		const folder = await Injection.#find(Process.cwd());
-		if (folder === null) return;
+	static async #legacy(event, folder) {
 		const readme = await FileSystem.readFile(Path.join(folder, "README.md"), "utf8");
 		const index = await Injection.#index(folder);
 		const parts = [Injection.#compose(folder, readme, index)];
-		if (event === "SessionStart" && index?.outdated) parts.push(Injection.#notice);
-		Process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: parts.join("\n\n") } }));
+		if (event === "SessionStart") parts.push(Injection.#notice);
+		return parts.join("\n\n");
+	}
+
+	static async #text(event, folder, part) {
+		if (await Injection.#exists(Path.join(folder, "rules"))) return (await Charter.read(folder)).part(part, Injection.#count);
+		if (part > 1) return null;
+		return await Injection.#legacy(event, folder);
+	}
+
+	static async run(event, part) {
+		if (!Injection.#events.includes(event)) throw new TypeError(`Invalid '${event}' hook event`);
+		const folder = await Injection.#find(Process.cwd());
+		if (folder === null) return;
+		const text = await Injection.#text(event, folder, part);
+		if (text === null) return;
+		Process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text } }));
 	}
 }
 //#endregion
 
-await Injection.run(Process.argv[2]);
+const [, , event, part] = Process.argv;
+await Injection.run(event, Number(part));

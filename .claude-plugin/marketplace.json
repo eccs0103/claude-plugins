@@ -9,7 +9,7 @@
 		{
 			"name": "product",
 			"source": "./plugins/product",
-			"description": "Collects a project's product decisions into docs/product/ and makes every session and subagent follow them."
+			"description": "Collects a project's product decisions into docs/product/, one rule per topic, and makes every session and subagent follow them."
 		},
 		{
 			"name": "policy",
